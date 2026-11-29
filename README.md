@@ -256,7 +256,7 @@ Without shared online storage, there is no cloud synchronization: the app only l
 
 ## Item Encyclopedia
 
-The **Items** tab on the left edge of the main page (below Ships) opens the Item Encyclopedia window; on the starmap it is reached from the Articles window (below). Categories are listed on the left (currently **Raw Materials**, with the subcategories **Mineral**, **Organic** and **Chemical**), the items in the chosen category in the middle, and the selected item's details on the right: rarity, typical value per tonne, where it is found, what it is used for and a short description. The search box searches names, sources, uses and descriptions; Esc or clicking outside closes it. It starts with 16 example raw materials. Items and categories are kept in `assets/items.js` (`ITEMS` and `CATEGORIES`, explained at the top of the file); edit that file and upload it to change them. Everyone sees the same list; it is not edited in the site itself yet.
+The **Items** tab on the left edge of the main page (below Ships) opens the Item Encyclopedia window; on the starmap it is reached from the Articles window (below). Categories are listed on the left (currently **Raw Materials**, with the subcategories **Mineral**, **Organic**, **Chemical** and **Digital**), the items in the chosen category in the middle, and the selected item's details on the right: scarcity, typical value, where it is found, what it is used for and a short description. The search box searches names, sources, uses and descriptions; Esc or clicking outside closes it. Scarcity has five levels: **Abundant** (white), **Plentiful** (green), **Limited** (blue), **Scarce** (red) and **Exotic** (pink); holding the mouse over an item's scarcity (or tabbing to it) shows the full scarcity chart with the item's level highlighted. The encyclopedia currently has one example item, **Iron** (Mineral, Abundant). Items and categories are kept in `assets/items.js` (`ITEMS` and `CATEGORIES`, explained at the top of the file); edit that file and upload it to change them. Everyone sees the same list; it is not edited in the site itself yet.
 
 ## Articles on the starmap
 
@@ -266,7 +266,7 @@ While the Articles window is open, the map behind it stops redrawing to save pro
 
 ## Version
 
-The current version is **alpha 0.1.13.0**. It appears next to the RELIQUARY title in the top banner of the Archive, the Starmap and the Message Board (hidden on narrow phone screens). The number is set in one place, `assets/version.js`, so a version change only needs that file uploaded.
+The current version is **alpha 0.1.13.2**. It appears next to the RELIQUARY title in the top banner of the Archive, the Starmap and the Message Board (hidden on narrow phone screens). The number is set in one place, `assets/version.js`, so a version change only needs that file uploaded.
 
 ## About the app
 

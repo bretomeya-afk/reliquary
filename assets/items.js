@@ -6,46 +6,23 @@
 if(window.ReliquaryItems)return;
 const CATEGORIES=[
  {key:'raw',name:'Raw Materials',desc:'Unprocessed resources gathered from planets, moons, asteroids and gas giants, traded by the tonne and refined into everything else.',
-  subs:[{key:'mineral',name:'Mineral'},{key:'organic',name:'Organic'},{key:'chemical',name:'Chemical'}]}
+  subs:[{key:'mineral',name:'Mineral'},{key:'organic',name:'Organic'},{key:'chemical',name:'Chemical'},{key:'digital',name:'Digital'}]}
 ];
-// rarity: Common, Uncommon, Rare, Very rare. value: typical price per tonne in credits (CR).
+// scarcity: Abundant, Plentiful, Limited, Scarce or Exotic (see SCARCITY). value: typical price per unit in credits (CR).
 const ITEMS=[
- {id:'iron-ore',name:'Iron Ore',cat:'raw',sub:'mineral',rarity:'Common',value:12,unit:'tonne',source:'Rocky planets, metallic and iron-rich asteroids',
-  uses:'Steel, hull plating, construction alloys',desc:'The most widely mined ore in settled space. Bulk freighters carry it from asteroid fields to the foundries in almost every system.'},
- {id:'nickel-ore',name:'Nickel Ore',cat:'raw',sub:'mineral',rarity:'Common',value:18,unit:'tonne',source:'Metallic asteroids',
-  uses:'Corrosion-resistant alloys, reactor casings',desc:'Usually found mixed with iron in metallic asteroids and separated at the refinery.'},
- {id:'titanium-ore',name:'Titanium Ore',cat:'raw',sub:'mineral',rarity:'Uncommon',value:64,unit:'tonne',source:'Volcanic and rocky worlds, some asteroid belts',
-  uses:'Lightweight hull frames, engine parts',desc:'Valued for its strength and low weight; most of it goes to shipyards.'},
- {id:'silicate-sand',name:'Silicate Sand',cat:'raw',sub:'mineral',rarity:'Common',value:6,unit:'tonne',source:'Desert worlds, rocky moons',
-  uses:'Glass, ceramics, solar panels',desc:'Cheap and plentiful. Shipped in volume to habitat and station builders.'},
- {id:'crystal-quartz',name:'Resonant Quartz',cat:'raw',sub:'mineral',rarity:'Rare',value:420,unit:'tonne',source:'Crystalline worlds and crystalline asteroids',
-  uses:'Sensor arrays, communication relays, navigation equipment',desc:'A naturally tuned crystal used in precision electronics. Large, flawless pieces are rare.'},
- {id:'water-ice',name:'Water Ice',cat:'raw',sub:'mineral',rarity:'Common',value:9,unit:'tonne',source:'Ice worlds, frozen moons, icy asteroids',
-  uses:'Drinking water, life support, reaction mass',desc:'Every station and habitat needs it. Ice haulers keep most systems supplied.'},
- {id:'grain',name:'Grain',cat:'raw',sub:'organic',rarity:'Common',value:20,unit:'tonne',source:'Terran and agricultural worlds, agri rings',
-  uses:'Food, livestock feed, fermentation',desc:'The staple food crop of settled space and one of the most common cargoes on the lanes.'},
- {id:'timber',name:'Timber',cat:'raw',sub:'organic',rarity:'Uncommon',value:55,unit:'tonne',source:'Jungle and terran worlds',
-  uses:'Construction on planets, furniture, luxury fittings',desc:'Heavy to ship, so most of it is used near where it grows. Fine hardwoods sell well on stations.'},
- {id:'algae-mass',name:'Algae Mass',cat:'raw',sub:'organic',rarity:'Common',value:8,unit:'tonne',source:'Ocean and swamp worlds, station vats',
-  uses:'Food paste, bio-plastics, oxygen production',desc:'Fast-growing and easy to farm, it feeds many stations and frontier outposts.'},
- {id:'fibre-crop',name:'Fibre Crop',cat:'raw',sub:'organic',rarity:'Common',value:16,unit:'tonne',source:'Terran and tundra worlds',
-  uses:'Textiles, rope, composite filler',desc:'Spun into the cloth used for uniforms, clothing and soft furnishings.'},
- {id:'coral-extract',name:'Coral Extract',cat:'raw',sub:'organic',rarity:'Rare',value:310,unit:'tonne',source:'Alien worlds with pink seas',
-  uses:'Medicines, dyes',desc:'Harvested from reef colonies in alien seas. Supply is limited and prices rise sharply in wartime.'},
- {id:'hydrogen',name:'Hydrogen',cat:'raw',sub:'chemical',rarity:'Common',value:5,unit:'tonne',source:'Gas giants, ice giants, water electrolysis',
-  uses:'Reactor fuel, reaction mass, chemical feedstock',desc:'Skimmed from gas giants by fuel depots. The most used fuel in settled space.'},
- {id:'helium-3',name:'Helium-3',cat:'raw',sub:'chemical',rarity:'Rare',value:880,unit:'tonne',source:'Gas giants, airless moons',
-  uses:'Fusion reactor fuel',desc:'Clean-burning fusion fuel. A small cargo is worth a great deal, so it often travels under escort.'},
- {id:'sulfur',name:'Sulfur',cat:'raw',sub:'chemical',rarity:'Common',value:14,unit:'tonne',source:'Volcanic worlds, toxic worlds',
-  uses:'Industrial acids, explosives, rubber treatment',desc:'Collected around volcanic vents. A basic ingredient of the chemical industry.'},
- {id:'ammonia',name:'Ammonia',cat:'raw',sub:'chemical',rarity:'Uncommon',value:38,unit:'tonne',source:'Ice giants, cold moons',
-  uses:'Fertiliser, coolant, industrial chemicals',desc:'Used on farming worlds as fertiliser and on stations as a coolant.'},
- {id:'xenon',name:'Xenon',cat:'raw',sub:'chemical',rarity:'Very rare',value:1500,unit:'tonne',source:'Trace amounts in gas giant atmospheres',
-  uses:'Ion drives, lighting, medical anaesthetic',desc:'Rare noble gas used as propellant in ion engines. Large stocks are usually held by navies.'}
+ {id:'iron',cat:'raw',sub:'mineral',name:'Iron',scarcity:'Abundant',value:12,unit:'tonne',source:'Rocky planets, moons and metallic asteroids',
+  uses:'Steel, hull plating, station frames, heavy machinery',desc:'The most widely mined metal in settled space. Nearly every rocky body holds some, and most industrial supply chains start with it.'},
 ];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RAR={Common:'#9fb3c4',Uncommon:'#7fe0a0',Rare:'#8fc4ff','Very rare':'#e7b6ff'};
-const ICON={mineral:'<path d="M12 3 4 9l3 11h10l3-11Z"/><path d="M4 9h16M9 9l3 11 3-11"/>',organic:'<path d="M12 21V10"/><path d="M12 14c-5 0-7-4-7-8 4 0 7 2 7 8Zm0-3c4 0 7-3 7-7-4 0-7 2-7 7Z"/>',chemical:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/>'};
+const SCARCITY=[ // lowest to highest; hovering an item's scarcity shows this chart
+ {name:'Abundant',color:'#f2f6fa',desc:'Found almost everywhere'},
+ {name:'Plentiful',color:'#6fe08f',desc:'Common in many systems'},
+ {name:'Limited',color:'#6fb2ff',desc:'Found in only some systems'},
+ {name:'Scarce',color:'#ff6464',desc:'Rare and hard to source'},
+ {name:'Exotic',color:'#ff8fd6',desc:'Extremely rare, few known sources'}];
+const SC_COL=n=>(SCARCITY.find(x=>x.name===n)||{}).color||'#9fb3c4';
+const scTag=(n,f)=>`<span class="rqi-sc" data-scar${f?' tabindex="0"':''} style="color:${SC_COL(n)}">${esc(n)}</span>`;
+const ICON={mineral:'<path d="M12 3 4 9l3 11h10l3-11Z"/><path d="M4 9h16M9 9l3 11 3-11"/>',organic:'<path d="M12 21V10"/><path d="M12 14c-5 0-7-4-7-8 4 0 7 2 7 8Zm0-3c4 0 7-3 7-7-4 0-7 2-7 7Z"/>',chemical:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/>',digital:'<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 10h4v4h-4zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]||ICON.mineral}</svg>`;
 let root=null,state={cat:'raw',sub:'',q:'',sel:null},lastFocus=null;
 function build(){
@@ -77,6 +54,13 @@ function build(){
 .rqi-det .rqi-big svg{width:62px;height:62px;color:#9fdcff;filter:drop-shadow(0 0 8px rgba(120,200,255,.6))}
 .rqi-det dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0}.rqi-det dt{font-size:11px;color:#8fb4cf}.rqi-det dd{margin:0}
 .rqi-det p{margin:0;color:#cfe3f2}
+.rqi-sc{cursor:help;border-bottom:1px dotted currentColor;font-style:normal}
+.rqi-tip{position:fixed;z-index:100;min-width:230px;padding:9px 11px;border:1px solid rgba(152,220,255,.35);border-radius:6px;background:rgba(4,12,24,.97);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:12px;line-height:1.35;color:#cfe3f2;pointer-events:none}
+.rqi-tip b{display:block;margin-bottom:6px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7fb6d8}
+.rqi-tip div{display:grid;grid-template-columns:12px 72px 1fr;align-items:center;gap:8px;padding:3px 4px;border-radius:3px}
+.rqi-tip div[aria-current="true"]{background:rgba(152,220,255,.12)}
+.rqi-tip i{width:10px;height:10px;border-radius:2px}
+.rqi-tip span{color:#8fb4cf}
 @media(max-width:900px){.rqi-win{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto}.rqi-nav{display:flex;flex-wrap:wrap;gap:4px;border-right:0;border-bottom:1px solid rgba(152,220,255,.2)}.rqi-nav button{width:auto}.rqi-nav .rqi-sub{padding-left:9px}.rqi-det{border-left:0;border-top:1px solid rgba(152,220,255,.2);max-height:40vh}}
 @media(prefers-reduced-transparency:reduce){#rq-items{backdrop-filter:none}}
 body.cmd-eisdon .rqi-win{border-color:#6f8f5a;background:linear-gradient(180deg,#232a22,#151a15)}body.cmd-eisdon .rqi-head h2{color:#d8f5c8}
@@ -98,18 +82,27 @@ body.cmd-secara .rqi-win{border-color:#7aa6d6;background:linear-gradient(180deg,
 const subName=(c,s)=>(CATEGORIES.find(x=>x.key===c)?.subs.find(x=>x.key===s)||{}).name||'';
 function render(){
  const nav=root.querySelector('.rqi-nav'),list=root.querySelector('.rqi-list'),det=root.querySelector('.rqi-det'),q=state.q;
- const match=it=>!q||[it.name,it.desc,it.source,it.uses,it.rarity,subName(it.cat,it.sub)].join(' ').toLowerCase().includes(q);
+ const match=it=>!q||[it.name,it.desc,it.source,it.uses,it.scarcity,subName(it.cat,it.sub)].join(' ').toLowerCase().includes(q);
  nav.innerHTML=CATEGORIES.map(c=>`<button type="button" class="rqi-cat" data-cat="${c.key}" aria-current="${state.cat===c.key&&!state.sub}">${esc(c.name)}<span class="rqi-n">${ITEMS.filter(i=>i.cat===c.key&&match(i)).length}</span></button>`+
   c.subs.map(s=>`<button type="button" class="rqi-sub" data-cat="${c.key}" data-sub="${s.key}" aria-current="${state.cat===c.key&&state.sub===s.key}">${icon(s.key)}${esc(s.name)}<span class="rqi-n">${ITEMS.filter(i=>i.cat===c.key&&i.sub===s.key&&match(i)).length}</span></button>`).join('')).join('');
  const shown=ITEMS.filter(i=>i.cat===state.cat&&(!state.sub||i.sub===state.sub)&&match(i)).sort((a,b)=>a.name.localeCompare(b.name));
  if(!shown.some(i=>i.id===state.sel))state.sel=shown[0]?.id||null;
- list.innerHTML=shown.length?shown.map(i=>`<button type="button" role="listitem" class="rqi-card" data-id="${i.id}" aria-current="${i.id===state.sel}"><b>${esc(i.name)}</b><span>${icon(i.sub)}${esc(subName(i.cat,i.sub))}</span><i style="color:${RAR[i.rarity]||'#9fb3c4'}">${esc(i.rarity)}</i></button>`).join(''):'<p class="rqi-none">No items match.</p>';
+ list.innerHTML=shown.length?shown.map(i=>`<button type="button" role="listitem" class="rqi-card" data-id="${i.id}" aria-current="${i.id===state.sel}"><b>${esc(i.name)}</b><span>${icon(i.sub)}${esc(subName(i.cat,i.sub))}</span><i>${scTag(i.scarcity)}</i></button>`).join(''):(ITEMS.length?'<p class="rqi-none">No items match.</p>':'<p class="rqi-none">No items have been added yet.</p>');
  const it=ITEMS.find(i=>i.id===state.sel),cat=CATEGORIES.find(c=>c.key===state.cat);
  det.innerHTML=it?`<span class="rqi-eb">${esc(cat?cat.name:'')} · ${esc(subName(it.cat,it.sub))}</span><h3>${esc(it.name)}</h3><div class="rqi-big">${icon(it.sub)}</div>
-<dl><dt>Rarity</dt><dd style="color:${RAR[it.rarity]||'inherit'}">${esc(it.rarity)}</dd><dt>Typical value</dt><dd>${Number(it.value).toLocaleString('en-US')} CR per ${esc(it.unit)}</dd><dt>Found in</dt><dd>${esc(it.source)}</dd><dt>Used for</dt><dd>${esc(it.uses)}</dd></dl><p>${esc(it.desc)}</p>`
+<dl><dt>Scarcity</dt><dd>${scTag(it.scarcity,1)}</dd><dt>Typical value</dt><dd>${Number(it.value).toLocaleString('en-US')} CR per ${esc(it.unit)}</dd><dt>Found in</dt><dd>${esc(it.source)}</dd><dt>Used for</dt><dd>${esc(it.uses)}</dd></dl><p>${esc(it.desc)}</p>`
   :`<span class="rqi-eb">${esc(cat?cat.name:'')}</span><p style="margin-top:8px">${esc(cat?cat.desc:'')}</p>`;
 }
 function open(){if(!root)build();lastFocus=document.activeElement;root.hidden=false;render();root.querySelector('input').focus({preventScroll:true});}
-function close(){if(!root)return;root.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
-window.ReliquaryItems={open,close,CATEGORIES,ITEMS};
+function close(){if(!root)return;root.hidden=true;hideTip();if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
+// scarcity chart shown while the pointer (or keyboard focus) is on an item's scarcity
+let tip=null;
+function showTip(el){if(!tip){tip=document.createElement('div');tip.className='rqi-tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);}
+ const cur=el.textContent;tip.innerHTML='<b>Scarcity</b>'+SCARCITY.map(x=>`<div aria-current="${x.name===cur}"><i style="background:${x.color}"></i><strong style="color:${x.color}">${esc(x.name)}</strong><span>${esc(x.desc)}</span></div>`).join('');
+ tip.hidden=false;const r=el.getBoundingClientRect(),t=tip.getBoundingClientRect();let x=r.left,y=r.bottom+6;
+ if(x+t.width>innerWidth-8)x=innerWidth-8-t.width;if(y+t.height>innerHeight-8)y=r.top-6-t.height;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';}
+function hideTip(){if(tip)tip.hidden=true;}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-scar]');if(el)showTip(el);else hideTip();});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-scar]');if(el)showTip(el);else hideTip();});
+window.ReliquaryItems={open,close,CATEGORIES,ITEMS,SCARCITY};
 })();
