@@ -525,6 +525,7 @@ body.sv-open .toast{z-index:30}
 #sv-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none;touch-action:none}
 .sv-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 .sv-top>*{pointer-events:auto}
+.sv-title-row{display:flex;align-items:flex-start;gap:8px}.sv-3d-btn{white-space:nowrap}.sv-3d-btn small{font-size:9px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-left:4px} /* 3D view */
 .sv-title{padding:8px 16px;border:1px solid rgba(120,180,230,.35);border-radius:6px;background:rgba(3,12,24,.78)}
 .sv-title h2{margin:0;font-size:19px;letter-spacing:.06em}
 .sv-title .eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.75}
@@ -587,7 +588,7 @@ body.sv-open .toast{z-index:30}
 .sv-ctx-cell{flex:none;font:600 11px Consolas,monospace;color:var(--muted)}
 .sv-ctx-none{padding:12px 6px;font-size:12px;color:var(--muted)}
 .sv-ctx-count{padding:6px 14px 10px;font-size:11px;color:var(--muted);border-top:1px solid rgba(120,180,230,.2)}
-@media(min-width:1100px){.sv-title{max-width:244px;box-sizing:border-box}.sv-title h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv-top-actions{flex-wrap:wrap;justify-content:flex-end;max-width:294px}.sv-radio,.sv-hint{left:calc((100% + 268px - 318px)/2)}.sv-radio{width:min(520px,calc(100% - 640px))}} /* panels in the side columns beside the zoomed-out sector */
+@media(min-width:1100px){.sv-title{max-width:244px;box-sizing:border-box}.sv-title-row{flex-direction:column;gap:6px}.sv-title h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv-top-actions{flex-wrap:wrap;justify-content:flex-end;max-width:294px}.sv-radio,.sv-hint{left:calc((100% + 268px - 318px)/2)}.sv-radio{width:min(520px,calc(100% - 640px))}} /* panels in the side columns beside the zoomed-out sector */
 @media(max-width:760px){.sv-ctx{left:12px;width:auto;bottom:110px}.sv.ctx-on .sv-info{right:12px}.sv-info{right:52px;width:calc(100% - 92px)}}
 @media(max-width:760px){.sv-tools{top:auto;bottom:56px;max-height:40vh;width:calc(100% - 48px)}.sv-info{width:calc(100% - 48px);max-height:45vh}.sv-hint{display:none}}
 </style>
@@ -621,7 +622,7 @@ body.sv-open .toast{z-index:30}
 <div class="zoom"><button class="btn" type="button" id="zoom-in" aria-label="Zoom in">+</button><button class="btn" type="button" id="zoom-out" aria-label="Zoom out">−</button><button class="btn" type="button" id="zoom-reset" aria-label="Reset view">⌂</button></div>
 <div class="sv" id="sv" hidden role="dialog" aria-modal="true" aria-label="Star system view">
 <canvas id="sv-canvas" tabindex="0" aria-label="Star system. Drag to move, mouse wheel to zoom, click objects for details."></canvas>
-<div class="sv-top"><div class="sv-title"><span class="eyebrow">Star system</span><h2 id="sv-name"></h2></div><div class="sv-top-actions"><button class="btn" type="button" id="sv-grid" aria-pressed="true" title="Show or hide the grid (G)" aria-label="Grid">#</button><button class="btn" type="button" id="sv-lanes" aria-pressed="false" title="Show or hide buoy lanes (L)" aria-label="Buoy lanes">⋯</button><button class="btn" type="button" id="sv-radio-btn" aria-pressed="false" title="Sector radio: traffic control, stations and ships (R)" aria-label="Sector radio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10 17 4"/><circle cx="9" cy="15" r="2.2"/><path d="M14 14h3M14 17h3"/></svg></button><button class="btn" type="button" id="sv-fit" title="Centre and zoom all the way out (Home)" aria-label="Centre and zoom all the way out">⌂</button><button class="btn" type="button" id="sv-close" title="Back to the starmap (Esc)" aria-label="Back to the starmap">✕</button></div></div>
+<div class="sv-top"><div class="sv-title-row"><div class="sv-title"><span class="eyebrow">Star system</span><h2 id="sv-name"></h2></div><button class="btn sv-3d-btn" type="button" id="sv-3d" title="Experimental 3D view: fly around the system as a drone">3D view <small>beta</small></button></div><!-- 3D view --><div class="sv-top-actions"><button class="btn" type="button" id="sv-grid" aria-pressed="true" title="Show or hide the grid (G)" aria-label="Grid">#</button><button class="btn" type="button" id="sv-lanes" aria-pressed="false" title="Show or hide buoy lanes (L)" aria-label="Buoy lanes">⋯</button><button class="btn" type="button" id="sv-radio-btn" aria-pressed="false" title="Sector radio: traffic control, stations and ships (R)" aria-label="Sector radio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10 17 4"/><circle cx="9" cy="15" r="2.2"/><path d="M14 14h3M14 17h3"/></svg></button><button class="btn" type="button" id="sv-fit" title="Centre and zoom all the way out (Home)" aria-label="Centre and zoom all the way out">⌂</button><button class="btn" type="button" id="sv-close" title="Back to the starmap (Esc)" aria-label="Back to the starmap">✕</button></div></div>
 <div class="sv-tools" id="sv-tools" hidden></div>
 <aside class="sv-info" id="sv-info" hidden aria-live="polite"></aside>
 <button class="sv-ctx-tab" id="sv-ctx-open" type="button" aria-controls="sv-ctx" aria-expanded="false" aria-label="Open the Context Menu: search this system" title="Context Menu: search this system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
@@ -2531,7 +2532,10 @@ function svOpen(id){svGridUI();
  $('sv').hidden=false;document.body.classList.add('sv-open');$('sv-name').textContent=s.name;svFit();svTools();svInfo();svHint();svCtxUI();
  svCanvas().focus({preventScroll:true});requestAnimationFrame(svFrame);svRemember();
 }
-function svClose(){SV.open=false;svRemember();svRadioStop(false);$('sv').hidden=true;document.body.classList.remove('sv-open');clearTimeout(SV.saveTimer);if(SV.saveTimer&&isAdmin())save();SV.saveTimer=0;dirty=true;}
+// 3D view (experimental): the drone view lives in assets/sector3d.js, loaded the first time the 3D button is pressed.
+// To remove the feature: delete that file and the lines marked "3D view" in this file.
+function sv3dOpen(){if(window.SV3D){SV3D.open();return;}const sc=document.createElement('script');sc.src='assets/sector3d.js?v=1';sc.onload=()=>window.SV3D?SV3D.open():toast('The 3D view could not start.');sc.onerror=()=>toast('The 3D view could not load. Make sure assets/sector3d.js is uploaded with the site.');document.head.appendChild(sc);}
+function svClose(){if(SV.v3d&&window.SV3D)SV3D.close(); /* 3D view */SV.open=false;svRemember();svRadioStop(false);$('sv').hidden=true;document.body.classList.remove('sv-open');clearTimeout(SV.saveTimer);if(SV.saveTimer&&isAdmin())save();SV.saveTimer=0;dirty=true;}
 // The view never goes past the edge of the grid: all the way out, the whole sector fits the frame between the side
 // panels, and the camera is held so the grid always fills that frame.
 const SV_ZOOM_MIN=.08,SV_ZOOM_MAX=45;
@@ -2570,8 +2574,8 @@ function svTools(){
 // ---------- details panel ----------
 const SV_SHIP_NAMES={shuttle:'Shuttle',courier:'Courier',transport:'Transport',freighter:'Freighter',train:'Cargo train',liner:'Liner',gunboat:'Gunboat',miner:'Miner'};
 function svShipStatus(sh){const s=svSys(),it=svInterior(s),gates=svGates(s),to=sh.to||{};
- const dest=to.kind==='station'?svName(it.objects.find(o=>o.id===to.id)||{type:'station'},s):to.kind==='dock'?(o=>o&&o.type!=='planet'?`${svName(o,s)} (${(svStationDocks(o).find(d=>d.key===to.id)||{}).kind==='moor'?'docking moor':'hangar bay'})`:`${(o||{}).name||'a planet'} docking station`)(it.objects.find(o=>o.id===String(to.id).split('#')[0])):to.kind==='ring'?`Gate to ${(gates.find(g=>String(to.id).startsWith(g.id+'@'))||{to:{name:'another system'}}).to.name}`:'';
- const st={muster:sh.grp&&sh.grp.spawned<sh.grp.n?'Waiting for the rest of its group':'Forming up',form:'Flying in formation',home:'Docking',gate:'Arrived through a gate',undock:'Leaving',fly:sh.wp&&sh.wp.length?'Following a buoy lane':'Under way',queue:'Waiting in line',enter:'Docking',moored:'Moored at the station',exit:sh.ex0?'Undocking from the moor':'Leaving the dock',jump:'Jumping out',dockst:'Docking'}[sh.mode]||'Under way';
+ const dest=to.kind==='station'?svName(it.objects.find(o=>o.id===to.id)||{type:'station'},s):to.kind==='dock'?(o=>o&&o.type!=='planet'?`${svName(o,s)} (${SV_DOCK_LABEL[(svStationDocks(o).find(d=>d.key===to.id)||{}).kind]||'dock'})`:`${(o||{}).name||'a planet'} docking station`)(it.objects.find(o=>o.id===String(to.id).split('#')[0])):to.kind==='ring'?`Gate to ${(gates.find(g=>String(to.id).startsWith(g.id+'@'))||{to:{name:'another system'}}).to.name}`:'';
+ const st={muster:sh.grp&&sh.grp.spawned<sh.grp.n?'Waiting for the rest of its group':'Forming up',form:'Flying in formation',home:'Docking',gate:'Arrived through a gate',undock:'Leaving',fly:sh.wp&&sh.wp.length?'Following a buoy lane':'Under way',queue:'Waiting in line',enter:'Docking',moored:'Docked at the station',exit:sh.ex0?'Undocking from the moor':'Leaving the dock',jump:'Jumping out',dockst:'Docking'}[sh.mode]||'Under way';
  return [dest,st];}
 function svShipInfo(){const el=$('sv-info'),sh=SV.follow;if(!sh)return false;const [dest,st]=svShipStatus(sh);
  el.innerHTML=`<div class="sv-ih"><div><span class="eyebrow">${esc(SV_SHIP_NAMES[sh.kind]||'Ship')} · camera locked</span><h3>${esc(sh.call)}</h3></div><button class="btn sv-x" type="button" data-sv-desel aria-label="Close details">✕</button></div><dl class="sv-dl">${sh.grp?`<dt>Group</dt><dd>${esc(sh.grp.name)} · ${sh.grp.n} ships</dd><dt>Formation</dt><dd>${esc(SV_FORMS[sh.grp.form])}</dd>`:''}<dt>Heading to</dt><dd data-sv-ship-dest>${esc(dest)}</dd><dt>Status</dt><dd data-sv-ship-st>${esc(st)}</dd></dl><button class="btn" type="button" data-sv-unfollow>Unlock camera</button><p class="sv-small">Dragging or W A S D also unlocks the camera. Zoom still works.</p>`;return true;}
@@ -3093,51 +3097,106 @@ function svRings(g){ // the rings of a gate array, side by side across the lane 
  return out;
 }
 // ---------- station docks ----------
-// Every station design has places for ships: hangar BAYS (a lit opening in the hull behind a force field; ships fly
-// in and disappear inside) and docking MOORS (an arm with a clamp cradle; ships park nose-in and stay a while before
-// backing out). Military and industrial designs use bays, habitats and research stations use moors, and trade
-// stations mix both. A small station has 2, medium 3, large 4 and huge 6. They sit where the hull is, found from each
-// design's outline (measured once per design), so they never float in space or poke out of a spar.
-const SV_DOCK_N={small:2,medium:3,large:4,huge:6}; // traffic control gets two more
-function svStationProfile(style){ // hull radius (design units) at 72 angles
- SV.sprof=SV.sprof||new Map();let p=SV.sprof.get(style);if(p)return p;p=new Float32Array(72).fill(70);
+// Every station design has its own way of taking ships in, matched to what it is:
+//  hatch - deck hatches on top of the hull; the two doors slide open, the ship flies over, settles in and sinks out of
+//          sight, and the doors close (battleships, forts, citadels and other military hulls)
+//  box   - docking modules bolted to the hull, each with a front door that slides open; ships fly in and out
+//  bay   - a hangar opening recessed into the hull behind a force field
+//  iris  - a round port on top of the hull whose petal doors spiral open; the ship settles in and sinks out of sight
+//  pad   - a landing pad on top of the hull; ships land, sit a while, then lift off
+//  moor  - an arm with a clamp cradle; ships park nose-in, stay a while, then back off
+// SV_DOCK_STYLE lists each design's dock types (used in turn when a station has several). Hatches, irises and pads are
+// placed on solid hull (found from the design's outline and shape); the rest on its edge. A small station has 2 docks,
+// medium 3, large 4 and huge 6 (traffic control two more, as the busiest).
+const SV_DOCK_N={small:2,medium:3,large:4,huge:6};
+const SV_DOCK_STYLE={ring:['moor'],spindle:['box'],hub:['iris'],outpost:['pad'],twinring:['moor'],wheel:['moor','pad'],cylinder:['box'],sphere:['iris'],cross:['hatch'],trident:['hatch','box'],lattice:['moor'],
+ shipyard:['box','moor'],fueldepot:['moor'],relay:['pad'],habitat:['pad','moor'],tower:['box'],hexhub:['iris'],saucer:['iris'],crescent:['bay'],starport:['box','bay','pad'],refinery:['moor','box'],observatory:['pad'],gyroscope:['iris'],dockring:['box'],
+ 'eis-foundry':['bay'],'eis-bastion':['hatch'],'eis-mine':['moor'],'eis-drydock':['bay','box'],'eis-silo':['hatch'],'eis-bulwark':['bay'],'eis-ironworks':['box'],'eis-oredepot':['box','moor'],'eis-frontier':['pad'],'eis-citadel':['hatch','bay'],
+ 'gal-battleship':['hatch'],'gal-dockring':['box'],'gal-fort':['hatch'],'gal-trade':['box','moor'],'gal-mining':['moor'],'gal-prison':['hatch'],'gal-research':['iris'],'gal-shipyard':['box','bay'],'gal-depot':['box'],'gal-freeport':['box','moor','pad'],
+ 'sec-spire':['hatch'],'sec-halo':['moor'],'sec-nexus':['iris'],'sec-crescent':['bay'],'sec-prism':['hatch'],'sec-lotus':['pad'],'sec-arcology':['box','pad'],'sec-sentinel':['hatch'],'sec-sensor':['pad'],'sec-ark':['bay','pad']};
+const SV_DOCK_LABEL={hatch:'deck hatch',box:'docking module',bay:'hangar bay',iris:'iris port',pad:'landing pad',moor:'docking moor'};
+const SV_DOCK_TIME={hatch:1.1,box:1.3,bay:.9,iris:.8,pad:.3,moor:.3}; // seconds for doors to open
+const svDockTop=k=>k==='hatch'||k==='iris'||k==='pad'; // on top of the hull rather than at its edge
+function svStationProfile(style){ // hull radius (design units) at 72 angles, plus a mask of where the hull is solid
+ SV.sprof=SV.sprof||new Map();let p=SV.sprof.get(style);if(p)return p;const S=360,K=1.4;p={r:new Float32Array(72).fill(70),mask:null,S,K,axis:0,long:1};
  const des=SV_STATION_DESIGNS[style];
- if(des){try{const S=360,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.translate(S/2,S/2);x.scale(1.4,1.4);
-  des[2](svKit(x,SV_PAL[des[1]],0,1,{light:0,detail:false,shadow:0}));const D=x.getImageData(0,0,S,S).data;
-  for(let i=0;i<72;i++){const a=i*Math.PI/36;let r=0;for(let q=S/2-2;q>4;q-=1){const px=Math.round(S/2+Math.cos(a)*q),py=Math.round(S/2+Math.sin(a)*q);if(D[(py*S+px)*4+3]>60){r=q/1.4;break;}}p[i]=Math.max(18,r);}}catch(e){}}
+ if(des){try{const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.translate(S/2,S/2);x.scale(K,K);
+  des[2](svKit(x,SV_PAL[des[1]],0,1,{light:0,detail:false,shadow:0}));const D=x.getImageData(0,0,S,S).data,M=new Uint8Array(S*S);for(let i=0;i<S*S;i++)M[i]=D[i*4+3]>90?1:0;p.mask=M;
+  {let n=0,mx=0,my=0;for(let i=0;i<S*S;i++)if(M[i]){n++;mx+=i%S;my+=(i/S)|0;}mx/=n||1;my/=n||1;let cxx=0,cyy=0,cxy=0;for(let i=0;i<S*S;i++)if(M[i]){const u=i%S-mx,v=((i/S)|0)-my;cxx+=u*u;cyy+=v*v;cxy+=u*v;}
+   const tr=cxx+cyy,dt=Math.sqrt(Math.max(0,(cxx-cyy)**2/4+cxy*cxy)),l1=tr/2+dt,l2=Math.max(1e-6,tr/2-dt);p.axis=.5*Math.atan2(2*cxy,cxx-cyy);p.long=Math.sqrt(l1/l2);} // the hull's long axis (for hatches on long hulls)
+  for(let i=0;i<72;i++){const a=i*Math.PI/36;let r=0;for(let q=S/2-2;q>4;q-=1){const px=Math.round(S/2+Math.cos(a)*q),py=Math.round(S/2+Math.sin(a)*q);if(M[py*S+px]){r=q/K;break;}}p.r[i]=Math.max(18,r);}}catch(e){}}
  SV.sprof.set(style,p);return p;}
-function svStationDockKind(o,i){const role=Object.entries(STATION_ROLES).find(([,v])=>v[1].includes(o.style));const k=role?role[0]:'trade';
- return k==='military'||k==='industry'?'bay':k==='trade'?(i%2?'moor':'bay'):'moor';}
+// up to n places on solid hull for features of radius rad (design units), spread as far apart as possible
+function svHullSpots(p,n,rad,have=[]){if(!p.mask||n<=0)return [];const S=p.S,K=p.K,M=p.mask,R=rad*K,dirs=[...Array(12)].map((_,i)=>[Math.cos(i*Math.PI/6),Math.sin(i*Math.PI/6)]),ok=(px,py)=>px>=0&&py>=0&&px<S&&py<S&&M[(py|0)*S+(px|0)];
+ const cand=[];for(let py=4;py<S-4;py+=3)for(let px=4;px<S-4;px+=3){if(!ok(px,py))continue;if(dirs.every(([u,v])=>ok(px+u*R,py+v*R)&&ok(px+u*R*.5,py+v*R*.5)))cand.push([(px-S/2)/K,(py-S/2)/K]);}
+ const all=have.slice(),out=[],gap=q=>Math.min(...all.map(o=>Math.hypot(q[0]-o[0],q[1]-o[1])-o[2]-rad));
+ while(out.length<n&&cand.length){let best=null,bd=-1e9;for(const q of cand){const d=all.length?gap(q):Math.hypot(q[0],q[1]);if(d>bd){bd=d;best=q;}}if(!best||(all.length&&bd<rad*.35))break;const s=[best[0],best[1],rad];out.push(s);all.push(s);}
+ return out;}
 function svStationDocks(o){
  SV.sdocks=SV.sdocks||new Map();const key=[o.style,o.size,o.seed,o.x,o.y].join('|'),hit=SV.sdocks.get(o.id);if(hit&&hit.key===key)return hit.list;
- const prof=svStationProfile(o.style),S=svStR(o)/100,n=(SV_DOCK_N[o.size]||3)+(o.type==='control'?2:0),a0=((o.seed>>>0)%360)*Math.PI/180,rad=a=>prof[((Math.round(a/(Math.PI/36))%72)+72)%72],list=[];
- for(let i=0;i<n;i++){let a=a0+i*Math.PI*2/n,best=a,br=1e9;for(let k=-3;k<=3;k++){const b=a+k*Math.PI/36,rr=rad(b);if(rr<br-4){br=rr;best=b;}}a=best;
-  const r=rad(a),u=[Math.cos(a),Math.sin(a)],pt=d=>[o.x+u[0]*d,o.y+u[1]*d],kind=svStationDockKind(o,i),hullW=r*S;
-  if(kind==='bay'){const W=Math.max(6,22*S),app=hullW+Math.max(9,14*S);
-   list.push({key:o.id+'#'+i,st:o,kind,a,face:a+Math.PI,r,Wd:W/S,inside:pt(Math.max(0,hullW-Math.max(6,18*S))),door:pt(hullW),approach:pt(app),slot:k=>pt(app+k*SV_SLOT)});}
-  else{const A=Math.max(4,26*S),end=hullW+A,app=end+16;
-   list.push({key:o.id+'#'+i,st:o,kind,a,face:a+Math.PI,r,Ad:A/S,inside:pt(end+4),end:pt(end),park:sh=>pt(end+2.75*((SV_SHIP_KINDS[sh.kind]||SV_SHIP_KINDS.shuttle)[1])*(sh.scale??1)+.5),approach:pt(app),slot:k=>pt(app+k*SV_SLOT)});}}
+ const prof=svStationProfile(o.style),S=svStR(o)/100,n=(SV_DOCK_N[o.size]||3)+(o.type==='control'?2:0),styles=SV_DOCK_STYLE[o.style]||['moor'],rad=Math.min(26,Math.max(14,7/S));
+ const rAt=a=>prof.r[((Math.round(a/(Math.PI/36))%72)+72)%72],list=[],U=a=>[Math.cos(a),Math.sin(a)],W=(dx,dy)=>[o.x+dx*S,o.y+dy*S];
+ let kinds=[...Array(n)].map((_,i)=>styles[i%styles.length]);const topN=kinds.filter(svDockTop).length;let spots=svHullSpots(prof,topN,rad);if(spots.length<topN)spots=spots.concat(svHullSpots(prof,topN-spots.length,rad*.72,spots)); // smaller ones if the hull is narrow; any that still do not fit become docking modules
+ // docks that do not fit on top become the design's edge kind (if it has one); a design with only top docks just has fewer (at least 2)
+ const edgeK=styles.find(k=>!svDockTop(k));let si=0;kinds=kinds.map(k=>svDockTop(k)&&si>=spots.length?(edgeK||null):(svDockTop(k)?(si++,k):k));
+ while(kinds.includes(null)&&kinds.filter(Boolean).length<2)kinds[kinds.indexOf(null)]='box';kinds=kinds.filter(Boolean);si=0;
+ const topA=spots.filter(q=>Math.hypot(q[0],q[1])>8).map(q=>Math.atan2(q[1],q[0])),angGap=a=>topA.length?Math.min(...topA.map(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))))):9;
+ const edgeN=kinds.filter(k=>!svDockTop(k)).length,a0=((o.seed>>>0)%360)*Math.PI/180;let ei=0;
+ kinds.forEach((kind,i)=>{const base={key:o.id+'#'+i,st:o,kind,rad,face:0};
+  if(svDockTop(kind)){const [dx,dy,sr]=spots[si++];base.rad=sr;const a=Math.hypot(dx,dy)>4?Math.atan2(dy,dx):a0+i,u=U(a),hullW=rAt(a)*S,app=hullW+Math.max(9,14*S),spot=W(dx,dy);
+   Object.assign(base,{a,face:a+Math.PI,dx,dy,o:prof.long>1.35?prof.axis:a,spot,inside:spot,approach:[o.x+u[0]*app,o.y+u[1]*app],slot:k=>[o.x+u[0]*(app+k*SV_SLOT),o.y+u[1]*(app+k*SV_SLOT)],park:()=>spot});}
+  else{let a=a0+(ei++)*Math.PI*2/Math.max(1,edgeN),best=a,bs=-1e9;for(let k=-8;k<=8;k++){const b=a+k*Math.PI/36,sc=Math.min(.45,angGap(b))*40-rAt(b)*.05-Math.abs(k)*.3;if(sc>bs){bs=sc;best=b;}}a=best; // clear of the top docks, on a recessed part of the edge
+   const r=rAt(a),u=U(a),hullW=r*S,pt=d=>[o.x+u[0]*d,o.y+u[1]*d];Object.assign(base,{a,face:a+Math.PI,r});
+   if(kind==='moor'){const A=Math.max(4,26*S),end=hullW+A,app=end+16;Object.assign(base,{Ad:A/S,inside:pt(end+4),approach:pt(app),slot:k=>pt(app+k*SV_SLOT),park:sh=>pt(end+2.75*((SV_SHIP_KINDS[sh.kind]||SV_SHIP_KINDS.shuttle)[1])*(sh.scale??1)+.5)});}
+   else if(kind==='box'){const L=rad*1.7,outer=hullW+L*S,app=outer+Math.max(9,14*S);Object.assign(base,{Ld:L,inside:pt(hullW+L*.45*S),approach:pt(app),slot:k=>pt(app+k*SV_SLOT)});}
+   else{const app=hullW+Math.max(9,14*S);Object.assign(base,{inside:pt(Math.max(0,hullW-Math.max(6,18*S))),approach:pt(app),slot:k=>pt(app+k*SV_SLOT)});}}
+  list.push(base);});
  SV.sdocks.set(o.id,{key,list});return list;}
 // where a ship bound for a station goes: the dock with the shortest line
 function svStationTo(T,o){const ds=svStationDocks(o);if(!ds.length)return {kind:'station',id:o.id};let best=ds[0],bn=1e9;
  for(const d of ds){const st=T.ports.get(d.key),n=(st?st.q.length+(st.busy?1:0):0)+T.ships.reduce((a,sh)=>a+(sh.to&&sh.to.id===d.key&&sh.mode!=='queue'?1:0),0);if(n<bn){bn=n;best=d;}}
  return {kind:'dock',id:best.key};}
-// drawn with the station, in its design units (100 = the station's radius), +x along each dock's outward direction
+// drawn with the station, in its design units (100 = the station's radius)
 function svDrawStationDocks(x,o,t,scr){
- const T=SV.tr,S=svStR(o)/100;for(const d of svStationDocks(o)){const st=T&&T.ports.get(d.key),busy=!!(st&&(st.busy||st.d>0));x.save();x.rotate(d.a);
-  if(d.kind==='bay'){const W=d.Wd,r=d.r,h=W/2;
-   x.fillStyle='#3b444e';x.beginPath();x.roundRect(r-20,-h-6,26,W+12,3);x.fill();x.strokeStyle='#1d242c';x.lineWidth=1.2;x.stroke(); // frame
-   x.fillStyle='#070a0f';x.fillRect(r-16,-h,20,W); // the opening
-   const g=x.createLinearGradient(r-16,0,r+4,0);g.addColorStop(0,'rgba(255,200,120,.75)');g.addColorStop(1,'rgba(255,200,120,.08)');x.fillStyle=g;x.fillRect(r-16,-h,20,W); // lit hangar inside
-   const f=busy?.18:.38+.1*Math.sin(t*3+o.seed);x.fillStyle=`rgba(120,200,255,${f})`;x.fillRect(r+2,-h,2.5,W); // force field across the mouth
-   x.fillStyle='#d4a21e';for(const sy of[-1,1])x.fillRect(r-18,sy>0?h:-h-3,22,3); // hazard trim
-   const col=busy?'90,255,140':'255,190,60';for(const sy of[-1,1]){x.fillStyle=`rgb(${col})`;x.beginPath();x.arc(r+5,sy*(h+4),2,0,Math.PI*2);x.fill();}
-   if(scr>24)for(let i=0;i<5;i++){const on=Math.floor(t*6+o.seed)%5===i;for(const sy of[-1,1]){x.fillStyle=on?'rgba(150,255,180,1)':'rgba(150,200,255,.35)';x.fillRect(r+10+i*8,sy*h*.7-1,2,2);}}} // approach lights
-  else{const r=d.r,A=d.Ad,e=r+A;
-   x.fillStyle='#55606c';x.fillRect(r-6,-3.5,A+6,7);x.strokeStyle='#1d242c';x.lineWidth=1;x.strokeRect(r-6,-3.5,A+6,7); // arm
-   if(scr>24){x.strokeStyle='rgba(0,0,0,.35)';x.beginPath();for(let q=r;q<e;q+=6){x.moveTo(q,-3.5);x.lineTo(q+3,3.5);}x.stroke();}
-   x.fillStyle='#7f8b97';x.beginPath();x.moveTo(e-2,-9);x.lineTo(e+8,-9);x.lineTo(e+8,-5);x.lineTo(e+2,-5);x.lineTo(e+2,5);x.lineTo(e+8,5);x.lineTo(e+8,9);x.lineTo(e-2,9);x.closePath();x.fill();x.strokeStyle='#1d242c';x.stroke(); // clamp cradle
-   const occ=!!(st&&st.busy&&st.busy.mode==='moored'),col=occ?'90,255,140':'255,190,60';for(const sy of[-1,1]){x.fillStyle=`rgb(${col})`;x.beginPath();x.arc(e+8,sy*9,1.8,0,Math.PI*2);x.fill();const g=x.createRadialGradient(e+8,sy*9,0,e+8,sy*9,6);g.addColorStop(0,`rgba(${col},.5)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(e+2,sy*9-6,12,12);}}
+ const T=SV.tr,det=scr>24,lit=(lx,ly,col,r=2)=>{x.fillStyle=`rgb(${col})`;x.beginPath();x.arc(lx,ly,r,0,Math.PI*2);x.fill();if(det){const g=x.createRadialGradient(lx,ly,0,lx,ly,r*3.2);g.addColorStop(0,`rgba(${col},.5)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(lx-r*3.2,ly-r*3.2,r*6.4,r*6.4);}};
+ const metal=(x0,y0,x1,y1,c0='#a3adb8',c1='#6c7783',c2='#3b444e')=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,c0);g.addColorStop(.5,c1);g.addColorStop(1,c2);return g;};
+ for(const d of svStationDocks(o)){const st=T&&T.ports.get(d.key),op=st?st.d:0,busy=!!(st&&st.busy),moving=op>0&&op<1,stat=op>=1?'90,255,140':moving?((t*4)%1<.5?'255,190,60':'70,55,20'):'255,80,60',R=d.rad;x.save();
+  if(svDockTop(d.kind)){x.translate(d.dx,d.dy);x.rotate(d.o);
+   if(d.kind==='hatch'){const L=R*.8,H=R*.52; // two doors sliding apart along the hatch
+    x.fillStyle='#2a3139';x.fillRect(-L-3,-H-3,2*L+6,2*H+6);x.strokeStyle='#161b21';x.lineWidth=1.2;x.strokeRect(-L-3,-H-3,2*L+6,2*H+6);
+    if(op>0){const g=x.createRadialGradient(0,0,0,0,0,L);g.addColorStop(0,`rgba(255,220,160,${.85*op})`);g.addColorStop(1,`rgba(120,70,30,${.6*op})`);x.fillStyle=g;x.fillRect(-L,-H,2*L,2*H);}else{x.fillStyle='#0b0f14';x.fillRect(-L,-H,2*L,2*H);}
+    const lw=L*(1-op);for(const sd of[-1,1]){x.fillStyle=metal(0,-H,0,H,'#9aa5b1','#717c88','#46505b');const x0=sd<0?-L:L-lw;x.fillRect(x0,-H,lw,2*H);x.strokeStyle='#161b21';x.strokeRect(x0,-H,lw,2*H);
+     if(det&&lw>3){x.fillStyle='#d4a21e';for(let k=0;k<4;k++)x.fillRect(sd<0?-L+lw-3:L-lw,-H+k*H/2+1,3,H/4);}}
+    for(const [lx,ly] of [[-L-1.5,-H-1.5],[L+1.5,-H-1.5],[-L-1.5,H+1.5],[L+1.5,H+1.5]])lit(lx,ly,stat,1.5);}
+   else if(d.kind==='iris'){const r0=R-5; // petal doors that spiral open
+    x.fillStyle='#2f3640';x.beginPath();x.arc(0,0,r0+5,0,Math.PI*2);x.fill();x.strokeStyle='#161b21';x.lineWidth=1.2;x.stroke();
+    const g=x.createRadialGradient(0,0,0,0,0,r0);g.addColorStop(0,`rgba(190,230,255,${.2+.7*op})`);g.addColorStop(1,`rgba(40,80,120,${.3+.4*op})`);x.fillStyle=g;x.beginPath();x.arc(0,0,r0,0,Math.PI*2);x.fill();
+    const N=8,hole=r0*op*.92;for(let i=0;i<N;i++){const a=i*Math.PI*2/N+op*.9;x.fillStyle=i%2?'#7d8894':'#8c97a3';x.beginPath();x.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);x.lineTo(Math.cos(a+Math.PI*2/N)*r0,Math.sin(a+Math.PI*2/N)*r0);x.lineTo(Math.cos(a+Math.PI*2/N+.6)*hole,Math.sin(a+Math.PI*2/N+.6)*hole);x.lineTo(Math.cos(a+.6)*hole,Math.sin(a+.6)*hole);x.closePath();x.fill();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=.8;x.stroke();}
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;lit(Math.cos(a)*(r0+3),Math.sin(a)*(r0+3),stat,1.5);}}
+   else{const r0=R-1; // landing pad
+    x.fillStyle='#333b45';x.beginPath();x.arc(0,0,r0,0,Math.PI*2);x.fill();x.strokeStyle='#d4a21e';x.lineWidth=2;x.stroke();x.strokeStyle='rgba(212,162,30,.55)';x.lineWidth=1;x.beginPath();x.arc(0,0,r0*.72,0,Math.PI*2);x.stroke();
+    if(det){x.fillStyle='rgba(220,230,240,.55)';x.font=`bold ${Math.round(r0*.8)}px Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText('H',0,1);x.textBaseline='alphabetic';}
+    const on=busy;for(let i=0;i<8;i++){const a=i*Math.PI/4,blink=on||Math.floor(t*4+i)%8===0;lit(Math.cos(a)*(r0-2.5),Math.sin(a)*(r0-2.5),blink?(on?'90,255,140':'150,200,255'):'60,80,100',1.4);}}}
+  else{x.rotate(d.a);const r=d.r;
+   if(d.kind==='moor'){const A=d.Ad,e=r+A;
+    x.fillStyle='#55606c';x.fillRect(r-6,-3.5,A+6,7);x.strokeStyle='#1d242c';x.lineWidth=1;x.strokeRect(r-6,-3.5,A+6,7);
+    if(det){x.strokeStyle='rgba(0,0,0,.35)';x.beginPath();for(let q=r;q<e;q+=6){x.moveTo(q,-3.5);x.lineTo(q+3,3.5);}x.stroke();}
+    x.fillStyle='#7f8b97';x.beginPath();x.moveTo(e-2,-9);x.lineTo(e+8,-9);x.lineTo(e+8,-5);x.lineTo(e+2,-5);x.lineTo(e+2,5);x.lineTo(e+8,5);x.lineTo(e+8,9);x.lineTo(e-2,9);x.closePath();x.fill();x.strokeStyle='#1d242c';x.stroke();
+    const occ=!!(st&&st.busy&&st.busy.mode==='moored');for(const sy of[-1,1])lit(e+8,sy*9,occ?'90,255,140':'255,190,60',1.8);}
+   else if(d.kind==='box'){const L=d.Ld,W2=R*.75,x0=r-6,x1=r+L; // a docking module with a front door
+    x.fillStyle=metal(0,-W2,0,W2);x.beginPath();x.roundRect(x0,-W2,x1-x0,2*W2,3);x.fill();x.strokeStyle='#1d242c';x.lineWidth=1.2;x.stroke();
+    if(det){x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;x.beginPath();for(let q=x0+8;q<x1-6;q+=8){x.moveTo(q,-W2+1);x.lineTo(q,W2-1);}x.stroke();}
+    x.fillStyle='#0a0e14';x.fillRect(x1-3,-W2+3,4,2*W2-6);
+    if(op>0){const g=x.createLinearGradient(x1-14,0,x1+2,0);g.addColorStop(0,`rgba(255,214,150,${.8*op})`);g.addColorStop(1,`rgba(255,214,150,${.15*op})`);x.fillStyle=g;x.fillRect(x1-3,(-W2+3)*op,4,(2*W2-6)*op);}
+    const leaf=(W2-3)*(1-op);x.fillStyle='#6f7b88';x.fillRect(x1-2,-W2+3,4,leaf);x.fillRect(x1-2,W2-3-leaf,4,leaf);x.strokeStyle='#1d242c';x.lineWidth=.8;x.strokeRect(x1-2,-W2+3,4,leaf);x.strokeRect(x1-2,W2-3-leaf,4,leaf);
+    for(const sy of[-1,1])lit(x1+1,sy*(W2+1),stat,1.8);
+    if(det)for(let i=0;i<4;i++){const on=op>=1&&Math.floor(t*6)%4===3-i;for(const sy of[-1,1]){x.fillStyle=on?'rgba(150,255,180,1)':'rgba(150,200,255,.35)';x.fillRect(x1+6+i*7,sy*W2*.6-1,2,2);}}}
+   else{const W=R*1.6,h=W/2; // a hangar bay in the hull behind a force field
+    x.fillStyle='#3b444e';x.beginPath();x.roundRect(r-20,-h-6,26,W+12,3);x.fill();x.strokeStyle='#1d242c';x.lineWidth=1.2;x.stroke();
+    x.fillStyle='#070a0f';x.fillRect(r-16,-h,20,W);const g=x.createLinearGradient(r-16,0,r+4,0);g.addColorStop(0,'rgba(255,200,120,.75)');g.addColorStop(1,'rgba(255,200,120,.08)');x.fillStyle=g;x.fillRect(r-16,-h,20,W);
+    x.fillStyle=`rgba(120,200,255,${(1-op)*.38+.06+.08*Math.sin(t*3+o.seed)})`;x.fillRect(r+2,-h,2.5,W);
+    x.fillStyle='#d4a21e';for(const sy of[-1,1])x.fillRect(r-18,sy>0?h:-h-3,22,3);
+    for(const sy of[-1,1])lit(r+5,sy*(h+4),busy?'90,255,140':'255,190,60',2);}}
   x.restore();}}
 function svDocks(o){ // docking stations spaced evenly around a habitable planet, sitting just off its surface; stations: their bays and moors
  if(o.type==='station'||o.type==='control')return svStationDocks(o);
@@ -3392,7 +3451,7 @@ function svTrafficStep(s,it,gates,dt){
  // dock doors: open for the ship at the front of the line or one waiting inside, and shut after every ship
  for(const [key,d] of ports){if(rings.has(key))continue;const st=svPort(T,key),front=st.q[0],ready=!!(front&&front.ready);
   if(st.outG)while(st.outG.length&&st.outG[0].spawned>=st.outG[0].n)st.outG.shift();const outN=st.out+(st.outG&&st.outG.length?1:0);
-  const DT=d.kind==='moor'?.3:d.kind==='bay'?.9:SV_DOOR_TIME; // moors have no doors; a bay's force field drops quickly
+  const DT=SV_DOCK_TIME[d.kind]||SV_DOOR_TIME; // each kind of dock opens at its own pace (moors and pads have no doors)
   if(st.mustClose&&!st.busy){st.d=Math.max(0,st.d-dt/DT);if(st.d<=0)st.mustClose=false;}
   else if(ready||outN>0||st.busy){st.hold=.6;st.d=Math.min(1,st.d+dt/DT);}else{st.hold-=dt;if(st.hold<=0)st.d=Math.max(0,st.d-dt/DT);}
   if(!st.busy&&!st.mustClose&&st.d>=1){
@@ -3420,16 +3479,22 @@ function svTrafficStep(s,it,gates,dt){
   if(sh.mode==='dockst'){sh.alpha-=dt/.8;sh.scale=Math.max(.3,sh.alpha);if(sh.alpha<=0)sh.dead=true;continue;}
   if(sh.mode==='jump'){const r=rings.get(sh.port);if(!r){sh.dead=true;continue;}if(sh.timer===0){sh.jx=sh.x;sh.jy=sh.y;}sh.timer+=dt/SV_JUMP_TIME;const f=Math.min(1,sh.timer),e=f*f;
    sh.x=sh.jx+(r.x-sh.jx)*e;sh.y=sh.jy+(r.y-sh.jy)*e;sh.ang=r.face;sh.speed=.3+e*.7;sh.scale=1-e*.5;if(f>=1){T.flashes.push({x:r.x,y:r.y,t:0});sh.dead=true;done(sh);}continue;}
-  if(sh.mode==='moored'){const d=ports.get(sh.port);if(!d){sh.dead=true;continue;}const [px,py]=d.park(sh);sh.x=px;sh.y=py;sh.ang=d.a+Math.PI;sh.speed=0;sh.timer-=dt; // parked at a station's moor
-   if(sh.timer<=0){sh.mode='exit';sh.timer=0;sh.ex0=[sh.x,sh.y];sh.to=toGate();if(sh.grp){sh.grp=null;}svRadioEvent(T,{k:'depart',sh,from:{dock:d}});}continue;}
-  if(sh.mode==='enter'||sh.mode==='exit'){const d=ports.get(sh.port);if(!d){sh.dead=true;continue;}const moor=d.kind==='moor';sh.timer+=dt/(moor?SV_TRANSIT*1.3:SV_TRANSIT);const f=Math.min(1,sh.timer),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,[a,b]=sh.mode==='enter'?[d.approach,moor?d.park(sh):d.inside]:[sh.ex0||d.inside,d.approach];
-   sh.x=a[0]+(b[0]-a[0])*e;sh.y=a[1]+(b[1]-a[1])*e;
-   if(sh.mode==='enter'){sh.ang=d.a+Math.PI;sh.alpha=moor?1:Math.max(0,Math.min(1,(.85-f)/.25));}
-   else if(sh.ex0){sh.ang=svTurn(sh.ang,f<.45?d.a+Math.PI:d.a,dt*2);sh.alpha=1;} // backs off the moor, then turns away
-   else{sh.ang=d.a;sh.alpha=Math.max(0,Math.min(1,(f-.15)/.25));}
+  if(sh.mode==='moored'){const d=ports.get(sh.port);if(!d){sh.dead=true;continue;}const [px,py]=d.park(sh);sh.x=px;sh.y=py;if(d.kind==='moor')sh.ang=d.a+Math.PI;sh.speed=0;sh.timer-=dt; // parked at a moor or on a landing pad
+   if(sh.timer<=0){sh.mode='exit';sh.timer=0;sh.ex0=d.kind==='moor'?[sh.x,sh.y]:null;sh.to=toGate();if(sh.grp){sh.grp=null;}svRadioEvent(T,{k:'depart',sh,from:{dock:d}});}continue;}
+  if(sh.mode==='enter'||sh.mode==='exit'){const d=ports.get(sh.port);if(!d){sh.dead=true;continue;}const k=d.kind,park=k==='moor'||k==='pad',top=k==='hatch'||k==='iris'||k==='pad';
+   sh.timer+=dt/(park||top?SV_TRANSIT*1.3:SV_TRANSIT);const f=Math.min(1,sh.timer),inn=sh.mode==='enter';
+   if(top){ // hatches, irises and pads: fly over the hull to the spot, then settle in (or land), or the reverse when leaving
+    const g=inn?Math.min(1,f/.68):Math.max(0,(f-.32)/.68),e=g<.5?2*g*g:1-Math.pow(-2*g+2,2)/2,s0=inn?d.approach:d.spot,s1=inn?d.spot:d.approach,dn=inn?Math.max(0,(f-.68)/.32):Math.max(0,1-f/.32); // dn: how far down
+    sh.x=s0[0]+(s1[0]-s0[0])*e;sh.y=s0[1]+(s1[1]-s0[1])*e;if(g>0&&g<1)sh.ang=svTurn(sh.ang,Math.atan2(s1[1]-s0[1],s1[0]-s0[0]),dt*3);
+    if(k==='pad'){sh.scale=1-.15*dn;sh.alpha=1;}else{sh.scale=1-.55*dn;sh.alpha=Math.max(0,Math.min(1,(1-dn)/.45));}}
+   else{const e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,[a,b]=inn?[d.approach,park?d.park(sh):d.inside]:[sh.ex0||d.inside,d.approach];
+    sh.x=a[0]+(b[0]-a[0])*e;sh.y=a[1]+(b[1]-a[1])*e;
+    if(inn){sh.ang=d.a+Math.PI;sh.alpha=park?1:Math.max(0,Math.min(1,(.85-f)/.25));}
+    else if(sh.ex0){sh.ang=svTurn(sh.ang,f<.45?d.a+Math.PI:d.a,dt*2);sh.alpha=1;} // backs off the moor, then turns away
+    else{sh.ang=d.a;sh.alpha=Math.max(0,Math.min(1,(f-.15)/.25));}}
    sh.speed=f<1?.15:0;
-   if(f>=1){if(sh.mode==='enter'&&moor){sh.mode='moored';sh.timer=6+Math.random()*8;continue;} // stays at the moor a while
-    done(sh);if(sh.mode==='enter')sh.dead=true;else{sh.alpha=1;sh.port=null;sh.ex0=null;if(sh.grp)svJoinGroup(sh);else svStartFly(sh);}}continue;}
+   if(f>=1){if(inn&&park){sh.mode='moored';sh.timer=6+Math.random()*8;continue;} // stays at the moor or on the pad a while
+    done(sh);if(inn)sh.dead=true;else{sh.alpha=1;sh.scale=1;sh.port=null;sh.ex0=null;if(sh.grp)svJoinGroup(sh);else svStartFly(sh);}}continue;}
   if(sh.mode==='queue'){const d=ports.get(sh.to.id),st=d&&T.ports.get(d.key);if(!d||!st){sh.dead=true;continue;}const i=st.q.indexOf(sh),[tx,ty]=d.slot(Math.max(0,i)),dx=tx-sh.x,dy=ty-sh.y,dist=Math.hypot(dx,dy),step=(22+Math.min(60,dist*.5))*dt; // keeps up with a moving planet
    if(dist>step){sh.x+=dx/dist*step;sh.y+=dy/dist*step;sh.ang=svTurn(sh.ang,Math.atan2(dy,dx),dt*3);sh.speed=.25;}else{sh.x=tx;sh.y=ty;sh.ang=svTurn(sh.ang,d.face,dt*2);sh.speed=0;}sh.ready=i===0&&dist<=Math.max(2,step);continue;}
   // flying along a gentle curve; slow at the start and the end
@@ -3559,6 +3624,7 @@ function svFrame(now){
  if(svApplyScale(s)){SV.cache.clear();SV.tr=null;svClampCam();svTools();}
  const c=svCanvas(),dpr=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
  const x=c.getContext('2d'),t=now/1000,dt=Math.min(.05,(now-(SV.last||now))/1000);SV.last=now;
+ if(SV.v3d&&window.SV3D){const it=svInterior(s),gates=svGates(s),st=svStars(s);SV.starsNow=st;svSetBeltC(st);const T=svTrafficStep(s,it,gates,dt);svRadioTick(now,T,s,it,gates);SV3D.frame(s,it,gates,T,t,dt);return;} // 3D view: the same live traffic, drawn in 3D
  if(SV.keys&&SV.keys.size){const sp=600/SV.cam.z*dt;let dx=0,dy=0;if(SV.keys.has('w')||SV.keys.has('arrowup'))dy--;if(SV.keys.has('s')||SV.keys.has('arrowdown'))dy++;if(SV.keys.has('a')||SV.keys.has('arrowleft'))dx--;if(SV.keys.has('d')||SV.keys.has('arrowright'))dx++;if(dx||dy){SV.fly=null;if(SV.follow){SV.follow=null;if(SV.sel==='ship')svSelect(null);}}SV.cam.x+=dx*sp;SV.cam.y+=dy*sp;
   if(SV.keys.has('q'))svZoom(1+dt*1.5,w/2,h/2);if(SV.keys.has('e'))svZoom(1/(1+dt*1.5),w/2,h/2);}
  if(SV.fly){const f=SV.fly,k=Math.min(1,(now-(f.t0??(f.t0=now)))/650),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;SV.cam.x=f.a.x+(f.b.x-f.a.x)*e;SV.cam.y=f.a.y+(f.b.y-f.a.y)*e;SV.cam.z=Math.exp(Math.log(f.a.z)+(Math.log(f.b.z)-Math.log(f.a.z))*e);if(k>=1)SV.fly=null;}
@@ -3831,6 +3897,7 @@ function svWire(){
  document.addEventListener('keyup',e=>{if(SV.keys)SV.keys.delete(e.key.toLowerCase());},true);
  window.addEventListener('blur',()=>SV.keys&&SV.keys.clear());
  new MutationObserver(()=>{svArrows($('sv-info'));svArrows($('sv-tools'));}).observe($('sv'),{childList:true,subtree:true});
+ $('sv-3d').onclick=sv3dOpen; // 3D view
  $('sv-lanes').onclick=()=>svSetLanes(!SV.lanes);svSetLanes(SV.lanes);$('sv-radio-btn').onclick=()=>svRadioSet(!SVR.on);
  $('sv-grid').onclick=()=>{SV.grid=!SV.grid;svSetPref('grid',SV.grid);svGridUI();svClampCam();};
  $('sv-close').onclick=svClose;$('sv-fit').onclick=svFit;$('sv-zin').onclick=()=>{const c=svCanvas();svZoom(1.4,c.clientWidth/2,c.clientHeight/2);};$('sv-zout').onclick=()=>{const c=svCanvas();svZoom(1/1.4,c.clientWidth/2,c.clientHeight/2);};
