@@ -25,6 +25,7 @@ body.mode-lane #map{cursor:cell}
 .brand{display:flex;flex-direction:column;line-height:1;min-width:0}
 .brand-kicker{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
 .brand-name{font-family:'Copperplate Gothic Bold','Copperplate Gothic','Copperplate','Bank Gothic','Eurostile Extended','Eurostile','Segoe UI',sans-serif;font-size:22px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#d8f2ff;text-shadow:0 0 10px rgba(120,210,255,.55);white-space:nowrap}
+.brand-ver{font-family:'Segoe UI',Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:none;color:var(--muted);margin-left:10px;text-shadow:none;vertical-align:middle;white-space:nowrap}
 .brand-name small{font-family:'Segoe UI',Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:.3em;color:var(--accent);margin-left:12px;text-shadow:none}
 .bar-tools{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .audio-ctl{display:flex;align-items:center;gap:6px}
@@ -412,7 +413,7 @@ body.mode-nebula #map{cursor:crosshair}
 .cond-text-open{color:#9fdcff}.cond-text-caution{color:#ffd56e}.cond-text-closed{color:#ff8a7c}
 .traffic-meter.cond-caution span{background:linear-gradient(90deg,#d99a1a,#ffe2a0)}
 .traffic-meter span{display:block;height:100%;background:linear-gradient(90deg,#5bbfff,#d8f2ff);box-shadow:0 0 8px rgba(152,220,255,.6)}
-@media(max-width:700px){.brand-name{font-size:17px}.brand-name small{display:none}.panel{top:auto;bottom:64px;left:16px;right:16px;width:auto;max-height:42vh}.hud .keys{display:none}}
+@media(max-width:700px){.brand-name{font-size:17px}.brand-name small,.brand-ver{display:none}.panel{top:auto;bottom:64px;left:16px;right:16px;width:auto;max-height:42vh}.hud .keys{display:none}}
 @media(prefers-reduced-transparency:reduce){.bar,.panel,.hud{background:#041a2e;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(forced-colors:active){.btn,.panel,.hud,.bar{border-color:CanvasText}.brand-name{text-shadow:none}}
 
@@ -593,7 +594,7 @@ body.sv-open .toast{z-index:30}
 <script>/* Command Module α: Eisdon commanders get the industrial interface, Gallia the polished-steel interface and the Secaran Republic the space-grey Republic interface (set on the main page). */try{const c=localStorage.getItem('reliquary-commander');if(localStorage.getItem('reliquary-command-alpha')==='1'&&['eisdon','gallia','secara'].includes(c))document.body.classList.add('is-commander','cmd-'+c);}catch(e){}</script>
 <header class="bar" id="bar">
 <a class="home-icon" href="index.html" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg></a>
-<div class="brand"><span class="brand-kicker">Project</span><span class="brand-name">RELIQUARY<small>STARMAP</small></span></div><div class="cmd-ident"><div class="cmd-id-row"><span class="cmd-badge" id="cmd-badge">Eisdon Command</span><span class="cmd-treasury" id="cmd-treasury" role="status" title="Treasury and hourly income"></span></div><button class="cmd-change" id="cmd-change" type="button" aria-haspopup="dialog">Change Command</button></div>
+<div class="brand"><span class="brand-kicker">Project</span><span class="brand-name">RELIQUARY<small>STARMAP</small><span class="brand-ver" data-rq-version></span></span></div><script src="assets/version.js"></script><div class="cmd-ident"><div class="cmd-id-row"><span class="cmd-badge" id="cmd-badge">Eisdon Command</span><span class="cmd-treasury" id="cmd-treasury" role="status" title="Treasury and hourly income"></span></div><button class="cmd-change" id="cmd-change" type="button" aria-haspopup="dialog">Change Command</button></div>
 <div class="bar-tools">
 <div class="admin-tools" role="group" aria-label="Map editing tools">
 <button class="btn" type="button" data-mode="select" aria-pressed="true">Select / move</button>
@@ -809,6 +810,7 @@ function applySharedMap(v){
  let next;try{next=validate(v);}catch(e){return;}
  keepLocalBackup();data=next;shared.map='live';
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}catch(e){}
+ if(typeof svReopen==='function')setTimeout(svReopen,0);
  const exists=r=>r&&(r.type==='system'?sys(r.id):r.type==='lane'?data.lanes.some(l=>l.id===r.id):data.nebulae.some(n=>n.id===r.id));
  if(selected&&!exists(selected))selected=null;if(hover&&!exists(hover))hover=null;
  if(laneStart&&!sys(laneStart))laneStart=null;
@@ -2408,12 +2410,13 @@ function sanitizeInterior(v,oldK){
  for(const o of v.objects.slice(0,300)){
   if(!o||!SV_TYPES[o.type]||typeof o.id!=='string'||!o.id||ids.has(o.id))continue;ids.add(o.id);
   const c={id:o.id.slice(0,24),type:o.type,name:str(o.name,80),x:num(o.x,0,-SV_ABS,SV_ABS),y:num(o.y,0,-SV_ABS,SV_ABS),seed:Number.isInteger(o.seed)?o.seed:svHash(o.id)};
-  if(o.type==='planet'){c.style=PLANET_STYLES[o.style]?o.style:'rocky';c.size=Math.round(num(o.size,1000,40,40000));c.moon=!!o.moon;c.rings=!!o.rings;c.habitable=!!o.habitable;c.docks=Math.round(num(o.docks,2,1,4));c.traffic=Math.round(num(o.traffic,5,0,10));}
+  const orb=()=>{if(typeof o.orbit==='string'&&o.orbit){c.orbit=o.orbit.slice(0,24);c.orbitR=Math.round(num(o.orbitR,3000,100,120000));if(o.orbitT!=null||o.orbit!=='star')c.orbitT=Math.round(num(o.orbitT,360,60,10800));c.orbitA=num(o.orbitA,0,0,360);c.orbitDir=+o.orbitDir===-1?-1:1;if(['star','star2','bary'].includes(o.orbitC))c.orbitC=o.orbitC;}}; // orbits (see svOrbitPlan)
+  if(o.type==='planet'){c.style=PLANET_STYLES[o.style]?o.style:'rocky';c.size=Math.round(num(o.size,1000,40,40000));c.moon=!!o.moon;c.rings=!!o.rings;c.habitable=!!o.habitable;c.docks=Math.round(num(o.docks,2,1,4));c.traffic=Math.round(num(o.traffic,5,0,10));orb();}
   else if(o.type==='asteroid'){c.size=Math.round(num(o.size,120,10,800));c.style=SV_ROCK_STYLES[o.style]?o.style:'rocky';c.rot=Math.round(num(o.rot,0,0,359));}
-  else if(o.type==='cluster'){c.count=Math.round(num(o.count,60,5,3000));c.spread=Math.round(num(o.spread,800,150,30000));c.style=SV_ROCK_STYLES[o.style]?o.style:'rocky';c.shape=o.shape==='belt'?'belt':'field';c.ecc=num(o.ecc,1,1,4);c.tilt=Math.round(num(o.tilt,0,0,180));c.arc=Math.round(num(o.arc,360,20,360));c.clump=num(o.clump,.3,0,1);c.rot=Math.round(num(o.rot,0,0,359));}
+  else if(o.type==='cluster'){c.count=Math.round(num(o.count,60,5,3000));c.spread=Math.round(num(o.spread,800,150,30000));c.style=SV_ROCK_STYLES[o.style]?o.style:'rocky';c.shape=o.shape==='belt'?'belt':'field';c.ecc=num(o.ecc,1,1,4);c.tilt=Math.round(num(o.tilt,0,0,180));c.arc=Math.round(num(o.arc,360,20,360));c.clump=num(o.clump,.3,0,1);c.rot=Math.round(num(o.rot,0,0,359));if(c.shape==='field')orb();}
   else if(o.type==='buoy')c.links=Array.isArray(o.links)?o.links.filter(x=>typeof x==='string').slice(0,8).map(x=>x.slice(0,24)):[];
   else{c.style=STATION_STYLES[o.style]?o.style:'ring';c.size=STATION_SIZES[o.size]?o.size:'medium';
-   if(typeof o.orbit==='string'&&o.orbit){c.orbit=o.orbit.slice(0,24);c.orbitR=Math.round(num(o.orbitR,3000,100,60000));c.orbitT=Math.round(num(o.orbitT,360,60,3600));c.orbitA=num(o.orbitA,0,0,360);c.orbitDir=+o.orbitDir===-1?-1:1;}}
+   if(o.orbit!=='star')orb();}
   out.objects.push(c);
  }
  const bu=new Set(out.objects.filter(o=>o.type==='buoy').map(o=>o.id));for(const o of out.objects)if(o.type==='buoy')o.links=[...new Set(o.links.filter(x=>bu.has(x)&&x!==o.id))];
@@ -2423,6 +2426,8 @@ function sanitizeInterior(v,oldK){
  if(ver===3)for(const o of out.objects)if(o.type==='planet'){ // the previous size ranges map onto the new ones
   const old=o.moon?[60,1000]:SV_GIANTS.includes(o.style)?[1800,4500]:[500,2000],[a,b]=svSizeRange(o),f=clamp((o.size-old[0])/(old[1]-old[0]),0,1);o.size=Math.round(a+f*(b-a));}
  if(ver===2){const k=+oldK>=1&&+oldK<=8?+oldK:2;for(const o of out.objects)if(o.type==='planet'){o.size=o.size/k;const [a,b]=svSizeRange(o);o.size=Math.round(clamp(o.size,a,b));}} // sizes from the short-lived ×1-×8 version
+
+ if(v.orb&&typeof v.orb==='object')out.orb={speed:num(v.orb.speed,4,0,10)}; // planet orbit speed (0 = still)
  if(!out.objects.some(o=>o.type==='control'))out.objects.unshift({id:'control',type:'control',name:'',x:9000,y:0,seed:1,style:'ring',size:'large'});
  return out;
 }
@@ -2445,10 +2450,10 @@ function svGenerate(s,seed){
 const SV={K:0,linking:null,linkTool:false,lanes:svPref('lanes',false),mouse:null,grid:svPref('grid',true),snap:svPref('snap',false),open:false,id:null,cam:{x:0,y:0,z:.2},sel:null,placing:null,drag:null,down:null,gen:new Map(),cache:new Map(),bgKey:'',bgCanvas:null,stars:null,tr:null,admin:null,last:0,saveTimer:0};
 const svCanvas=()=>$('sv-canvas');
 function svSys(){return sys(SV.id);}
-function svInterior(s=svSys()){if(!s)return null;if(s.interior)return s.interior;const gk=s.id+'|'+svGridN(s)+'|'+(s.design==='binary'?'b':'');let g=SV.gen.get(gk);if(!g){g=svGenerate(s);SV.gen.set(gk,g);}return g;}
+function svInterior(s=svSys()){if(!s)return null;if(s.interior){if(!s.interior.orb)svOrbitSetup(s.interior,s);return s.interior;}const gk=s.id+'|'+svGridN(s)+'|'+(s.design==='binary'?'b':'');let g=SV.gen.get(gk);if(!g){g=svGenerate(s);svOrbitSetup(g,s);SV.gen.set(gk,g);}return g;}
 function svOwn(){const s=svSys();if(!s)return null;if(!s.interior)s.interior=JSON.parse(JSON.stringify(svInterior(s)));return s.interior;} // the editable copy
 function svCommit(msg){ // admin edits save to the shared starmap (batched)
- if(!isAdmin())return;clearTimeout(SV.saveTimer);SV.saveTimer=setTimeout(()=>{save();dirty=true;},350);if(msg)toast(msg);
+ if(!isAdmin())return;clearTimeout(SV.saveTimer);SV.saveTimer=setTimeout(()=>{const s=SV.open&&svSys();if(s&&s.interior)svOrbitTick(s.interior,s);save();dirty=true;},350);if(msg)toast(msg);
 }
 function svObj(id){const it=svInterior();return it&&it.objects.find(o=>o.id===id);}
 function svGates(s){
@@ -2484,12 +2489,23 @@ function svSetSecSize(s,N){N=Math.round(+N);if(!s||!isAdmin()||!(N>=SV_GRID_MIN&
  save();dirty=true;if(typeof renderPanel==='function'&&!SV.open)renderPanel();toast(`${s.name}: ${N} × ${N} grid squares (A-1 to ${svCol(N-1)}-${N}).`);}
 // ---------- opening and closing ----------
 function svGridUI(){$('sv').classList.toggle('grid-on',SV.grid);$('sv-grid').setAttribute('aria-pressed',String(SV.grid));if(!SV.grid)$('sv-cell').textContent='';}
-function svOpen(id){svGridUI();
- const s=sys(id);if(!s)return;svApplyScale(s);SV.open=true;SV.id=id;SV.sel=null;SV.placing=null;SV.drag=null;SV.tr=null;SV.bgKey='';
- $('sv').hidden=false;document.body.classList.add('sv-open');$('sv-name').textContent=s.name;svFit();svTools();svInfo();svHint();svCtxUI();
- svCanvas().focus({preventScroll:true});requestAnimationFrame(svFrame);
+// The open sector is remembered for this browser tab, so refreshing the page reopens it at the same view.
+const SV_REOPEN_KEY='reliquary-open-sector';
+function svRemember(){try{if(SV.open&&SV.id)sessionStorage.setItem(SV_REOPEN_KEY,JSON.stringify({id:SV.id,x:SV.cam?.x,y:SV.cam?.y,z:SV.cam?.z}));else sessionStorage.removeItem(SV_REOPEN_KEY);}catch(e){}}
+function svReopen(){ // after a refresh: reopen the sector once its system is on the map
+ if(SV.reopenDone||SV.open)return;let v=null;try{v=JSON.parse(sessionStorage.getItem(SV_REOPEN_KEY)||'null');}catch(e){}
+ if(!v||!v.id){SV.reopenDone=true;return;}
+ if(!sys(v.id))return; // the shared map may still be loading; tried again when it arrives
+ SV.reopenDone=true;svOpen(v.id);
+ if([v.x,v.y,v.z].every(Number.isFinite)&&v.z>0){SV.cam={x:v.x,y:v.y,z:v.z};svClampCam();}
 }
-function svClose(){SV.open=false;svRadioStop(false);$('sv').hidden=true;document.body.classList.remove('sv-open');clearTimeout(SV.saveTimer);if(SV.saveTimer&&isAdmin())save();SV.saveTimer=0;dirty=true;}
+addEventListener('pagehide',svRemember);
+function svOpen(id){svGridUI();
+ const s=sys(id);if(!s)return;SV.reopenDone=true;svApplyScale(s);SV.open=true;SV.id=id;SV.sel=null;SV.placing=null;SV.drag=null;SV.tr=null;SV.bgKey='';
+ $('sv').hidden=false;document.body.classList.add('sv-open');$('sv-name').textContent=s.name;svFit();svTools();svInfo();svHint();svCtxUI();
+ svCanvas().focus({preventScroll:true});requestAnimationFrame(svFrame);svRemember();
+}
+function svClose(){SV.open=false;svRemember();svRadioStop(false);$('sv').hidden=true;document.body.classList.remove('sv-open');clearTimeout(SV.saveTimer);if(SV.saveTimer&&isAdmin())save();SV.saveTimer=0;dirty=true;}
 // The view never goes past the edge of the grid: the furthest zoom-out shows about 24 × 12 squares on a
 // 1920 × 1080 screen (never less than the screen), and the camera is held so the grid always fills the view.
 const SV_ZOOM_MIN=.08,SV_ZOOM_MAX=45;
@@ -2511,6 +2527,7 @@ function svTools(){
   `<div class="sv-group"><span class="sv-lbl">Add</span><div class="sv-add">${Object.entries(SV_ADD).map(([t,l])=>`<button class="btn" type="button" data-sv-add="${t}" aria-pressed="${SV.placing===t}">${l}</button>`).join('')}</div></div>`+
   `<div class="sv-group"><span class="sv-lbl">Buoy lanes</span><button class="btn" type="button" data-sv-linktool aria-pressed="${SV.linkTool}">Link buoys</button><label class="sv-check"><input type="checkbox" data-sv-lanes${SV.lanes?' checked':''}> Show buoy lanes</label><span class="sv-small">Place buoys with Add, then use Link buoys: click one buoy, then the next. Clicking two connected buoys disconnects them.</span></div>`+
   `<div class="sv-group"><span class="sv-lbl">Sector size</span><label class="sv-field">Grid squares per side (${SV_GRID_MIN} to ${SV_GRID_MAX})<input type="number" min="${SV_GRID_MIN}" max="${SV_GRID_MAX}" step="1" value="${svGridN(s)}" data-sv-secsize></label><span class="sv-small">${svGridN(s)} × ${svGridN(s)} squares, A-1 to ${svCol(svGridN(s)-1)}-${svGridN(s)}. Squares stay the same size; the sector grows or shrinks around the star, and the gates stay near its edge.</span></div>`+
+  `<div class="sv-group"><span class="sv-lbl">Orbits</span><label class="sv-field">Planet speed: <b data-sv-osv>${esc(svOrbSpeedText(it,s))}</b><input type="range" min="0" max="10" value="${it.orb?it.orb.speed:0}" data-sv-orbspeed></label><span class="sv-small">How fast planets travel around the star (0 stops them). Inner planets move faster than outer ones. Even the top speed is slow enough for shuttles to catch up. Moons and stations are set on each one.</span></div>`+
   `<div class="sv-group"><span class="sv-lbl">Background nebula</span><label class="sv-field">Colour<select data-sv-bg="color">${colOpts(bg.color,true)}</select></label><label class="sv-field">Accent<select data-sv-bg="accent">${colOpts(bg.accent)}</select></label>`+
   `<label class="sv-field">Pattern<select data-sv-bg="pattern">${Object.entries(SV_NEB_PATTERNS).map(([k,l])=>`<option value="${k}"${(bg.pattern||'clouds')===k?' selected':''}>${l}</option>`).join('')}</select></label>`+
   [['density','Density',bg.density],['bright','Brightness',(bg.bright??1)/2],['scale','Cloud size',((bg.scale??1)-.3)/2.2],['mix','Accent amount',bg.mix??.32],['dust','Dark dust lanes',bg.dust??.5],['stars','Star field',bg.stars]].map(([k,l,v])=>`<label class="sv-field">${l}<input type="range" min="0" max="100" value="${Math.round(v*100)}" data-sv-bg="${k}"></label>`).join('')+
@@ -2544,12 +2561,12 @@ function svInfo(){
  const gridRow=row('Grid',svCell(o.x,o.y));
  if(o.type==='planet'){const [s0,s1]=svSizeRange(o);view=row('Type',(o.moon?'Moon · ':SV_GIANTS.includes(o.style)?'Gas giant · ':'')+PLANET_STYLES[o.style])+row('Width',`${(o.size*2/SV_CELL).toFixed(2)} grid squares`)+(o.rings?row('Rings','Yes'):'')+(o.habitable?row('Habitable',`Yes · ${o.docks} docking station${o.docks>1?'s':''}`)+row('Traffic',`${o.traffic} / 10`):'');
   edit=`<label class="sv-field">Type<select data-sv-f="style">${opt(PLANET_STYLES,o.style)}</select></label><span class="sv-field">Size</span><div class="sv-add">${['Small','Medium','Large'].map((l,i)=>{const v=Math.round(SV_PSIZE[svPKind(o)][i]*SV_CELL/2);return `<button class="btn" type="button" data-sv-psize="${v}" aria-pressed="${o.size===v}">${l}<br><small>${SV_PSIZE[svPKind(o)][i]}×${SV_PSIZE[svPKind(o)][i]}</small></button>`;}).join('')}</div><label class="sv-field"><b data-sv-sv>${(o.size*2/SV_CELL).toFixed(2)} squares across</b><input type="range" min="${s0}" max="${s1}" step="5" value="${o.size}" data-sv-f="size"></label><label class="sv-check"><input type="checkbox" data-sv-f="moon"${o.moon?' checked':''}> Moon (¼ to 1 square across)</label><label class="sv-check"><input type="checkbox" data-sv-f="rings"${o.rings?' checked':''}> Rings</label><label class="sv-check"><input type="checkbox" data-sv-f="habitable"${o.habitable?' checked':''}> Habitable (docking stations and traffic)</label>`+
-  (o.habitable?`<label class="sv-field">Docking stations<select data-sv-f="docks">${[1,2,3,4].map(n=>`<option value="${n}"${n===o.docks?' selected':''}>${n}</option>`).join('')}</select></label><label class="sv-field">Traffic: <b data-sv-tv>${o.traffic} / 10</b><input type="range" min="0" max="10" value="${o.traffic}" data-sv-f="traffic"></label>`:'');}
+  (o.habitable?`<label class="sv-field">Docking stations<select data-sv-f="docks">${[1,2,3,4].map(n=>`<option value="${n}"${n===o.docks?' selected':''}>${n}</option>`).join('')}</select></label><label class="sv-field">Traffic: <b data-sv-tv>${o.traffic} / 10</b><input type="range" min="0" max="10" value="${o.traffic}" data-sv-f="traffic"></label>`:'')+svOrbitEdit(o,s);view+=svOrbitRows(o,s,row);}
  else if(o.type==='asteroid'){view=row('Style',SV_ROCK_STYLES[o.style]?.[0]||'Rocky')+row('Size',`${(o.size*15).toLocaleString('en-US')} m across`);edit=`<label class="sv-field">Style<select data-sv-f="style">${Object.entries(SV_ROCK_STYLES).map(([k,v])=>`<option value="${k}"${k===o.style?' selected':''}>${esc(v[0])}</option>`).join('')}</select></label><label class="sv-field">Size<input type="range" min="10" max="800" value="${o.size}" data-sv-f="size"></label><label class="sv-field">Rotation: <b data-sv-av>${o.rot||0}°</b><input type="range" min="0" max="359" value="${o.rot||0}" data-sv-f="rot"></label>`;}
- else if(o.type==='cluster'){const belt=o.shape==='belt',sq=v=>(v/SV_CELL).toFixed(1);view=row('Kind',belt?'Asteroid belt':'Asteroid field')+row('Style',SV_ROCK_STYLES[o.style]?.[0]||'Rocky')+row('Asteroids',`About ${o.count}`)+row(belt?'Belt width':'Width',`${sq(belt?o.spread:o.spread*2)} squares`)+(belt?row('Orbit radius',`${sq(Math.hypot(o.x,o.y))} squares`):'');
+ else if(o.type==='cluster'){const belt=o.shape==='belt',sq=v=>(v/SV_CELL).toFixed(1);view=row('Kind',belt?'Asteroid belt':'Asteroid field')+row('Style',SV_ROCK_STYLES[o.style]?.[0]||'Rocky')+row('Asteroids',`About ${o.count}`)+row(belt?'Belt width':'Width',`${sq(belt?o.spread:o.spread*2)} squares`)+(belt?row('Orbit radius',`${sq(Math.hypot(o.x,o.y))} squares`):svOrbitRows(o,s,row));
   edit=`<label class="sv-field">Kind<select data-sv-f="shape">${opt(SV_ROCK_SHAPES,o.shape)}</select></label><label class="sv-field">Style<select data-sv-f="style">${Object.entries(SV_ROCK_STYLES).map(([k,v])=>`<option value="${k}"${k===o.style?' selected':''}>${esc(v[0])}</option>`).join('')}</select></label>`+
   `<label class="sv-field">Number of asteroids: <b data-sv-cv>${o.count}</b><input type="range" min="5" max="3000" step="5" value="${o.count}" data-sv-f="count"></label>`+
-  (belt?'':`<label class="sv-field">Rotation: <b data-sv-av>${o.rot||0}°</b><input type="range" min="0" max="359" value="${o.rot||0}" data-sv-f="rot"></label>`)+
+  (belt?'':`<label class="sv-field">Rotation: <b data-sv-av>${o.rot||0}°</b><input type="range" min="0" max="359" value="${o.rot||0}" data-sv-f="rot"></label>`+svOrbitEdit(o,s))+
   `<label class="sv-field">${belt?'Belt width':'Width'}: <b data-sv-wv>${sq(belt?o.spread:o.spread*2)} squares</b><input type="range" min="150" max="30000" step="50" value="${o.spread}" data-sv-f="spread"></label>`+
   (belt?`<label class="sv-field">Orbit radius: <b data-sv-rv>${sq(svBeltLocal(o,o.x,o.y)[0])} squares</b><input type="range" min="${Math.round(svStar(s).r+500)}" max="${SV_GRID_HALF}" step="50" value="${Math.round(svBeltLocal(o,o.x,o.y)[0])}" data-sv-f="orbit"></label><p class="sv-small">Or drag the belt in or out (or around, to move a partial arc).</p>`+
    `<span class="sv-field">Belt shape</span><label class="sv-field">Stretch (oval): <b data-sv-bv="ecc">${(o.ecc||1).toFixed(2)}</b><input type="range" min="1" max="4" step=".05" value="${o.ecc||1}" data-sv-f="ecc"></label><label class="sv-field">Rotation: <b data-sv-bv="tilt">${o.tilt||0}°</b><input type="range" min="0" max="180" value="${o.tilt||0}" data-sv-f="tilt"></label>`+
@@ -2557,10 +2574,9 @@ function svInfo(){
  else if(o.type==='buoy'){const n=svBuoyNet(svInterior()).adj.get(o.id)?.size||0;view=row('Connected to',`${n} buoy${n===1?'':'s'}`)+row('Role','Marks a traffic lane');
   edit=`<p class="sv-small">Connected to ${n} buoy${n===1?'':'s'}. Ships follow connected buoys as lanes between stations, planets and gates. Use Link buoys in the admin tools to connect it.</p>${n?'<button class="btn" type="button" data-sv-unlink>Remove its connections</button>':''}`;}
  else{view=row('Design',STATION_STYLES[o.style])+row('Size',STATION_SIZES[o.size][0])+(o.type==='control'?row('Role','Issues gate clearance and controls traffic'):'');
-  const pls=svInterior().objects.filter(q=>q.type==='planet'),op=o.orbit&&pls.find(q=>q.id===o.orbit);if(op)view+=row('Orbits',svName(op,s))+row('One orbit',`${Math.round(o.orbitT/60)} min`);
+  view+=svOrbitRows(o,s,row);
   edit=`<label class="sv-field">Design<select data-sv-f="style">${STATION_GROUPS.map(([g,m])=>`<optgroup label="${esc(g)}">${opt(m,o.style)}</optgroup>`).join('')}</select></label><label class="sv-field">Size<select data-sv-f="size">${opt(STATION_SIZES,o.size)}</select></label>`+
-   `<label class="sv-field">Orbit<select data-sv-f="porbit"><option value="">Fixed position</option>${pls.map(q=>`<option value="${esc(q.id)}"${q.id===o.orbit?' selected':''}>Orbit ${esc(svName(q,s))}</option>`).join('')}</select></label>`+
-   (op?`<label class="sv-field">Distance from the planet's centre: <b data-sv-ov="r">${(o.orbitR/SV_CELL).toFixed(2)} squares</b><input type="range" min="${svOrbitMin(o,op)}" max="${svOrbitMax(op)}" step="10" value="${Math.round(o.orbitR)}" data-sv-f="porbR"></label><label class="sv-field">One orbit takes: <b data-sv-ov="t">${Math.round(o.orbitT/60)} min</b><input type="range" min="1" max="60" value="${Math.round(o.orbitT/60)}" data-sv-f="porbT"></label><label class="sv-field">Direction<select data-sv-f="porbDir"><option value="1"${o.orbitDir!==-1?' selected':''}>Clockwise</option><option value="-1"${o.orbitDir===-1?' selected':''}>Anticlockwise</option></select></label>`:'');}
+   svOrbitEdit(o,s);}
  el.innerHTML=`<div class="sv-ih"><div><span class="eyebrow">${esc(SV_TYPES[o.type])}</span><h3>${esc(svName(o,s))}</h3></div>${x}</div>`+(admin?'':`<dl class="sv-dl">${gridRow}${view}</dl>`)+
   (admin?`<div class="sv-edit"><label class="sv-field">Name<input maxlength="80" value="${esc(o.name)}" placeholder="${esc(svName(o,s))}" data-sv-f="name"></label>${edit}<p class="sv-small">Grid ${svCell(o.x,o.y)}. ${o.orbit?'Drag it to change its distance and place on the orbit.':`Drag it in the view to move it${SV.snap?' (snaps to the grid)':''}.`}</p>${o.type==='control'?'':`<button class="btn danger" type="button" data-sv-del>Delete</button>`}</div>`:'');
 }
@@ -2613,9 +2629,12 @@ const svSm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2
 function svRamp(stops){return t=>{if(t<=stops[0][0])return stops[0][1];for(let i=1;i<stops.length;i++)if(t<=stops[i][0]){const [t0,a]=stops[i-1],[t1,b]=stops[i],k=(t-t0)/(t1-t0);return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];}return stops[stops.length-1][1];};}
 const SV_PR=[48,96,160,240,340,480,640];
 function svPlanetBase(o,star){return [o.style,o.size,o.rings,o.seed,o.habitable?1:0,Math.round(Math.atan2(star.y-o.y,star.x-o.x)*20)].join('|');}
+function svSameLook(a,b){return a.slice(0,a.lastIndexOf('|'))===b.slice(0,b.lastIndexOf('|'));}
 function svPlanetImage(o,star){
  const base=svPlanetBase(o,star);let hit=SV.cache.get(o.id);
  if(hit&&SV.down&&SV.down.moved&&SV.down.obj&&SV.down.obj.id===o.id)return hit; // keep the current image while it is dragged
+ if(hit&&hit.base!==base&&svSameLook(hit.base,base)){ // only the light has moved (the planet is orbiting): relight it in the background and keep the old image meanwhile
+  SV.pjobs=SV.pjobs||new Map();const j=SV.pjobs.get(o.id);if(!j||j.base!==base)SV.pjobs.set(o.id,{base,R:hit.R,gen:svPlanetRender(o,star,hit.R,base),relight:true});return hit;}
  if(!hit||hit.base!==base){const g=svPlanetRender(o,star,SV_PR[0],base);let s;do s=g.next();while(!s.done);hit=s.value;SV.cache.set(o.id,hit);}
  const dpr=Math.min(2,devicePixelRatio||1),want=SV_PR.find(v=>v>=o.size*SV.cam.z*dpr)||SV_PR[SV_PR.length-1];
  if(hit.R<want){SV.pjobs=SV.pjobs||new Map();const j=SV.pjobs.get(o.id),next=SV_PR.find(v=>v>hit.R&&v<=want)||want;if(!j||j.base!==base)SV.pjobs.set(o.id,{base,R:next,gen:svPlanetRender(o,star,next,base)});} // sharpen one step at a time
@@ -2630,7 +2649,7 @@ function svPlanetDetail(x,o,px,py,z,w,h,img){
  const vx0=Math.max(px-Rs,0),vy0=Math.max(py-Rs,0),vx1=Math.min(px+Rs,w),vy1=Math.min(py+Rs,h);if(vx1<=vx0||vy1<=vy0)return;
  const q=Math.max(1.6,dpr*1.1,Math.sqrt((vx1-vx0)*(vy1-vy0)*2.25/520000)); // keep the close-up to about half a million points so it finishes in a second or two
  const toN=(sxp,syp)=>[(sxp-px)/Rs,(syp-py)/Rs];
- if(d&&d.base===base&&d.done){x.drawImage(d.c,px+d.view.x0*Rs,py+d.view.y0*Rs,d.view.W*d.view.step*Rs,d.view.H*d.view.step*Rs);}
+ if(d&&d.done&&svSameLook(d.base,base)){x.drawImage(d.c,px+d.view.x0*Rs,py+d.view.y0*Rs,d.view.W*d.view.step*Rs,d.view.H*d.view.step*Rs);}
  const [n0x,n0y]=toN(vx0,vy0),[n1x,n1y]=toN(vx1,vy1),covers=d&&d.base===base&&n0x>=d.view.x0-1e-6&&n0y>=d.view.y0-1e-6&&n1x<=d.view.x0+d.view.W*d.view.step+1e-6&&n1y<=d.view.y0+d.view.H*d.view.step+1e-6,sharp=d&&Rs/(1/d.view.step)<1.6*q;
  if(covers&&sharp)return;
  const moving=SV.lastCam&&(Math.abs(SV.lastCam.x-SV.cam.x)*z>1||Math.abs(SV.lastCam.y-SV.cam.y)*z>1||SV.lastCam.z!==z);if(moving){SV.camStill=performance.now();return;}
@@ -2644,7 +2663,7 @@ function svPlanetDetail(x,o,px,py,z,w,h,img){
 function svPlanetWork(ms){ // refine planet images a little each frame so zooming never stalls
  const t0=performance.now();if(SV.pdetJobs&&SV.pdetJobs.size)for(const [id,j] of SV.pdetJobs){while(performance.now()-t0<ms){const r=j.gen.next();if(r.done){j.c=r.value.c;j.done=true;SV.pdet.set(id,j);SV.pdetJobs.delete(id);break;}}if(performance.now()-t0>=ms)return;}
  if(!SV.pjobs||!SV.pjobs.size)return;
- for(const [id,j] of SV.pjobs){while(performance.now()-t0<ms){const s=j.gen.next();if(s.done){const cur=SV.cache.get(id);if(!cur||cur.base===j.base)SV.cache.set(id,s.value);SV.pjobs.delete(id);break;}}if(performance.now()-t0>=ms)break;}
+ for(const [id,j] of SV.pjobs){while(performance.now()-t0<ms){const s=j.gen.next();if(s.done){const cur=SV.cache.get(id);if(!cur||cur.base===j.base||(j.relight&&svSameLook(cur.base,j.base)))SV.cache.set(id,s.value);SV.pjobs.delete(id);break;}}if(performance.now()-t0>=ms)break;}
 }
 function svPlanetRings(x,m,R,rot,tilt,pal,seed,front){
  const r=rng(seed^0x51ed),bands=[];for(let k=0;k<64;k++){const f=k/63,gap=f>.52&&f<.58;bands.push([R*(1.32+f*.62),gap?.03:.08+r()*.42*(1-f*.4),r()]);}
@@ -3082,19 +3101,87 @@ function svRadioMark(x,z,sx,sy){const c=SVR.cur;if(!c||!c.ref)return;let sh=c.re
 // A station can orbit a planet (admin: Orbit in its details): distance, time for one orbit and direction. Its
 // position follows the clock, so everyone sees it in the same place; ships fly to where it is now.
 function svStR(o){return (STATION_SIZES[o.size]||STATION_SIZES.medium)[1];}
-function svOrbitMin(o,p){return Math.round(p.size+svStR(o)+150);}
+// ---------- orbits ----------
+// Planets orbit the star (or, in a binary system, one star or both); asteroid fields that share a planet's path move
+// with it. Moons and stations can orbit a planet. Every position comes from the shared clock, so all visitors see the
+// same thing. Speeds stay well below shuttle speed (80-130 units a second) so traffic can always catch a moving planet,
+// moon or station. Things whose paths overlap orbit together at the same rate, so they never run into each other.
+function svSatR(o){return o.type==='planet'?o.size*(o.rings?1.9:1):svStR(o);}
+function svOrbitMin(o,p){return Math.round(p.size*(p.rings?1.9:1)+svSatR(o)+150);}
 function svOrbitMax(p){return Math.round(p.size*8+4000);}
-function svOrbitAngle(o,now){const T=o.orbitT||360;return (o.orbitA||0)*Math.PI/180+(o.orbitDir===-1?-1:1)*Math.PI*2*((now%T)/T);}
-function svOrbitPhase(o,a,now){const T=o.orbitT||360;let d=(a-(o.orbitDir===-1?-1:1)*Math.PI*2*((now%T)/T))*180/Math.PI;d=((d%360)+360)%360;o.orbitA=Math.round(d*100)/100;}
-function svOrbitStations(it){const now=Date.now()/1000;for(const o of it.objects){if(!o.orbit||(o.type!=='station'&&o.type!=='control'))continue;const p=it.objects.find(q=>q.id===o.orbit&&q.type==='planet');if(!p)continue;
- const a=svOrbitAngle(o,now);o.x=p.x+Math.cos(a)*o.orbitR;o.y=p.y+Math.sin(a)*o.orbitR;}}
-function svStationOrbit(o,f,v){const it=svInterior(),now=Date.now()/1000;
- if(f==='porbit'){if(!v){for(const k of ['orbit','orbitR','orbitT','orbitA','orbitDir'])delete o[k];o.x=Math.round(o.x);o.y=Math.round(o.y);return;}
-  const p=it.objects.find(q=>q.id===v&&q.type==='planet');if(!p)return;o.orbit=v;o.orbitT=o.orbitT||360;o.orbitDir=o.orbitDir===-1?-1:1;
-  const d=Math.hypot(o.x-p.x,o.y-p.y),lo=svOrbitMin(o,p),hi=svOrbitMax(p);o.orbitR=Math.round(d>=lo&&d<=hi?d:clamp(p.size*2.2+svStR(o),lo,hi));svOrbitPhase(o,Math.atan2(o.y-p.y,o.x-p.x)||0,now);return;}
- const p=it.objects.find(q=>q.id===o.orbit);if(!p)return;const a=svOrbitAngle(o,now);
- if(f==='porbR')o.orbitR=Math.round(clamp(+v,svOrbitMin(o,p),svOrbitMax(p)));else if(f==='porbT')o.orbitT=clamp(Math.round(+v),1,60)*60;else o.orbitDir=+v===-1?-1:1;
- svOrbitPhase(o,a,now);}
+const svOrbVcap=()=>30*Math.sqrt((SV.K||2)/2),svSatVcap=()=>20*Math.sqrt((SV.K||2)/2); // fastest a planet, and a moon or station around its planet, can move
+const svNormDeg=d=>((d%360)+360)%360;
+function svSatTmin(o,K){return Math.ceil(2*Math.PI*(o.orbitR||1000)/(K?20*Math.sqrt(K/2):svSatVcap()));} // shortest orbit (seconds) at this distance
+function svOrbitCentres(s){const st=svStars(s);return st.length>1?{star:st[0],star2:st[1],bary:{x:0,y:0}}:{star:{x:0,y:0}};}
+function svStarOrbiter(o){return (o.type==='planet'&&!o.moon)||(o.type==='cluster'&&o.shape!=='belt')||o.type==='station'||o.type==='control';}
+function svOrbitPlan(it,s){
+ const plan=new Map(),C=svOrbitCentres(s),speed=it.orb?it.orb.speed:0,byC=new Map(),sats=new Map(),K=(SV.K||svGridN(s)/26);
+ for(const o of it.objects){if(!o.orbit||o.orbit==='star')continue;const p=it.objects.find(q=>q.id===o.orbit&&q.type==='planet'&&q!==o);
+  if(!p||(o.type==='planet'&&(!o.moon||p.moon))||(o.type!=='planet'&&o.type!=='station'&&o.type!=='control'))continue;
+  const T=Math.max(o.orbitT||360,svSatTmin(o));plan.set(o.id,{o,p,r:o.orbitR,w:2*Math.PI/T,T});sats.set(p.id,Math.max(sats.get(p.id)||0,o.orbitR+svSatR(o)));}
+ const vcap=30*Math.sqrt(K/2);
+ for(const o of it.objects){if(o.orbit!=='star'||!svStarOrbiter(o))continue;const ck=C[o.orbitC]?o.orbitC:'star',c=C[ck],r=Math.max(500,o.orbitR||1),v=Math.min(vcap,speed/10*vcap*Math.sqrt(8000*K/2/r));
+  const e={o,c,ck,r,ext:(o.type==='cluster'?o.spread*1.2:o.type==='planet'?Math.max(svSatR(o),sats.get(o.id)||0):svStR(o))+300,w:v/r};plan.set(o.id,e);if(!byC.has(ck))byC.set(ck,[]);byC.get(ck).push(e);}
+ for(const list of byC.values()){list.sort((a,b)=>a.r-b.r);let g=[],top=-1e9;const flush=()=>{if(!g.length)return;const w=Math.min(...g.map(e=>e.w));for(const e of g){e.w=w;e.T=w>0?2*Math.PI/w:0;}g=[];};
+  for(const e of list){if(g.length&&e.r-e.ext>top)flush();if(!g.length)top=-1e9;g.push(e);top=Math.max(top,e.r+e.ext);}flush();}
+ return plan;
+}
+// moves everything that orbits to where it is now; when a speed or distance changes, it carries on from where it was
+function svOrbitTick(it,s){if(!it||!s)return;const now=Date.now()/1000,plan=svOrbitPlan(it,s);if(SV.orbSid!==s.id){SV.orbSid=s.id;SV.orbW=new Map();}
+ const done=new Set(),place=(e,depth)=>{const o=e.o;if(done.has(o.id))return;done.add(o.id);let cx,cy;
+  if(e.p){const pe=plan.get(e.p.id);if(pe&&depth<3)place(pe,depth+1);cx=e.p.x;cy=e.p.y;}else{cx=e.c.x;cy=e.c.y;}
+  const dir=o.orbitDir===-1?-1:1,prev=SV.orbW.get(o.id);
+  if(prev&&prev.A===o.orbitA&&(Math.abs(prev.w-e.w)>1e-12||prev.d!==dir))o.orbitA=svNormDeg((prev.a-dir*e.w*now)*180/Math.PI);
+  const a=(o.orbitA||0)*Math.PI/180+dir*e.w*now;o.x=cx+Math.cos(a)*e.r;o.y=cy+Math.sin(a)*e.r;SV.orbW.set(o.id,{w:e.w,d:dir,A:o.orbitA,a:Math.atan2(Math.sin(a),Math.cos(a))});};
+ for(const e of plan.values())place(e,0);SV.orbPlan=plan;return plan;}
+// puts something on its orbit at angle a (radians) from its centre, now
+function svOrbitSet(o,a){const s=svSys(),it=svInterior(s),e=svOrbitPlan(it,s).get(o.id);if(!e)return;const dir=o.orbitDir===-1?-1:1,now=Date.now()/1000;
+ o.orbitA=svNormDeg((a-dir*e.w*now)*180/Math.PI);if(SV.orbSid===s.id&&SV.orbW)SV.orbW.set(o.id,{w:e.w,d:dir,A:o.orbitA,a});}
+function svOrbitCentreOf(o,s){const C=svOrbitCentres(s);return o.orbit==='star'?C[C[o.orbitC]?o.orbitC:'star']:null;}
+// the centre a planet or field would naturally orbit: the star, or in a binary system the nearer star, or both
+function svPickCentre(o,s){const C=svOrbitCentres(s);if(!C.star2)return 'star';const D=Math.hypot(C.star.x,C.star.y),st=svStars(s),dA=Math.hypot(o.x-C.star.x,o.y-C.star.y),dB=Math.hypot(o.x-C.star2.x,o.y-C.star2.y);
+ if(Math.min(dA,dB)<D*.6)return dA<dB?'star':'star2';return Math.hypot(o.x,o.y)>D+st[0].r*2.2+svSatR(o)?'bary':null;}
+function svOrbitStar(o,ck){const s=svSys();if(!ck){for(const k of ['orbit','orbitR','orbitT','orbitA','orbitDir','orbitC'])delete o[k];o.x=Math.round(o.x);o.y=Math.round(o.y);return;}
+ o.orbit='star';o.orbitC=ck;o.orbitDir=o.orbitDir===-1?-1:1;delete o.orbitT;const c=svOrbitCentreOf(o,s);o.orbitR=Math.round(Math.max(500,Math.hypot(o.x-c.x,o.y-c.y)));svOrbitSet(o,Math.atan2(o.y-c.y,o.x-c.x));}
+function svSatOrbit(o,f,v){const it=svInterior();
+ if(f==='porbit'){if(!v){for(const k of ['orbit','orbitR','orbitT','orbitA','orbitDir','orbitC'])delete o[k];o.x=Math.round(o.x);o.y=Math.round(o.y);return;}
+  const p=it.objects.find(q=>q.id===v&&q.type==='planet'&&q!==o&&!(o.type==='planet'&&q.moon));if(!p)return;o.orbit=v;delete o.orbitC;o.orbitDir=o.orbitDir===-1?-1:1;
+  const d=Math.hypot(o.x-p.x,o.y-p.y),lo=svOrbitMin(o,p),hi=svOrbitMax(p);o.orbitR=Math.round(d>=lo&&d<=hi?d:clamp(p.size*2.2+svSatR(o),lo,hi));o.orbitT=o.orbitT>=svSatTmin(o)?o.orbitT:Math.max(360,Math.round(2*Math.PI*o.orbitR/(svSatVcap()*.45)/60)*60);svOrbitSet(o,Math.atan2(o.y-p.y,o.x-p.x)||0);return;}
+ const p=it.objects.find(q=>q.id===o.orbit);if(!p)return;
+ if(f==='porbR')o.orbitR=Math.round(clamp(+v,svOrbitMin(o,p),svOrbitMax(p)));else if(f==='porbT')o.orbitT=Math.max(clamp(Math.round(+v),1,180)*60,svSatTmin(o));else o.orbitDir=+v===-1?-1:1;}
+function svDur(T){if(!(T>0))return 'Not moving';const m=Math.round(T/60);return m<90?`${Math.max(1,m)} min`:`${Math.floor(m/60)} h ${m%60?(m%60)+' min':''}`.trim();}
+// Layouts made before planets moved: planets start orbiting (unless their path would run through a station or a gate),
+// moons orbit the planet they sit beside, and asteroid fields on a planet's path move with it. Worked out the same way
+// for everyone, so the system looks the same to all visitors until an administrator changes it.
+function svOrbitSetup(it,s){if(it.orb)return;it.orb={speed:4};const K=svGridN(s)/26,C=svOrbitCentres(s),gates=svGates(s);
+ const crosses=(ck,r,ext)=>{const c=C[ck];return gates.some(q=>Math.abs(Math.hypot(q.x-c.x,q.y-c.y)-r)<ext+SV_GATE_SIZE*3+900);};
+ const pls=it.objects.filter(o=>o.type==='planet'&&!o.moon);
+ for(const m of it.objects)if(m.type==='planet'&&m.moon&&!m.orbit){let best=null,bd=1e9;for(const p of pls){const d=Math.hypot(m.x-p.x,m.y-p.y);if(d<bd&&d<=svOrbitMax(p)){bd=d;best=p;}}
+  if(best){m.orbit=best.id;m.orbitR=Math.round(clamp(bd,svOrbitMin(m,best),svOrbitMax(best)));m.orbitDir=1;m.orbitT=Math.max(svSatTmin(m,K),Math.round(2*Math.PI*m.orbitR/(20*Math.sqrt(K/2)*.45)/60)*60);m.orbitA=svNormDeg(Math.atan2(m.y-best.y,m.x-best.x)*180/Math.PI);}}
+ const band=o=>{const ck=svPickCentre(o,s);if(!ck)return null;const c=C[ck],r=Math.hypot(o.x-c.x,o.y-c.y);let ext=o.type==='cluster'?o.spread*1.2:o.type==='planet'?svSatR(o):svStR(o);
+  for(const q of it.objects)if(q.orbit===o.id)ext=Math.max(ext,q.orbitR+svSatR(q));return {ck,r,ext:ext+300};};
+ const set=(o,b)=>{o.orbit='star';o.orbitC=b.ck;o.orbitR=Math.round(b.r);o.orbitDir=1;o.orbitA=svNormDeg(Math.atan2(o.y-C[b.ck].y,o.x-C[b.ck].x)*180/Math.PI);};
+ const moving=[];for(const p of pls){if(p.orbit)continue;const b=band(p);if(b&&!crosses(b.ck,b.r,b.ext)){set(p,b);moving.push([p,b]);}}
+ // asteroid fields and stations sitting on a moving planet's path travel with it (so nothing collides); repeated until settled
+ for(let pass=0;pass<5;pass++){let changed=false;for(const f of it.objects){if(f.orbit||!(svStarOrbiter(f)&&f.type!=='planet'))continue;const b=band(f);if(!b)continue;
+  const hit=moving.filter(([,pb])=>pb.ck===b.ck&&Math.abs(pb.r-b.r)<pb.ext+b.ext);if(!hit.length)continue;
+  if(!crosses(b.ck,b.r,b.ext)){set(f,b);moving.push([f,b]);changed=true;}else for(const [p] of hit)if(p.type==='planet')svOrbitStarClear(p);}if(!changed)break;}}
+function svOrbitStarClear(o){for(const k of ['orbit','orbitR','orbitT','orbitA','orbitDir','orbitC'])delete o[k];}
+function svCentreName(ck,s){const C=svOrbitCentres(s);return !C.star2?'The star':ck==='star2'?'Star B':ck==='bary'?'Both stars':'Star A';}
+function svOrbitRows(o,s,row){const e=SV.orbPlan&&SV.orbPlan.get(o.id);if(!o.orbit||!e)return '';return row('Orbits',e.p?svName(e.p,s):svCentreName(o.orbitC,s))+row('One orbit',svDur(e.T));}
+function svOrbitEdit(o,s){const it=svInterior(s),e=SV.orbPlan&&SV.orbPlan.get(o.id),dirSel=`<label class="sv-field">Direction<select data-sv-f="porbDir"><option value="1"${o.orbitDir!==-1?' selected':''}>Clockwise</option><option value="-1"${o.orbitDir===-1?' selected':''}>Anticlockwise</option></select></label>`;
+ if(svStarOrbiter(o)&&o.type!=='station'&&o.type!=='control'){const C=svOrbitCentres(s),opts=C.star2?[['star','Orbit star A'],['star2','Orbit star B'],['bary','Orbit both stars']]:[['star','Orbit the star']],cur=o.orbit==='star'?(C[o.orbitC]?o.orbitC:'star'):'';
+  return `<label class="sv-field">Orbit<select data-sv-f="sorbit"><option value="">Fixed position</option>${opts.map(([k,l])=>`<option value="${k}"${k===cur?' selected':''}>${l}</option>`).join('')}</select></label>`+
+   (cur?dirSel+`<p class="sv-small">One orbit takes <b data-sv-ot>${svDur(e?e.T:0)}</b>. Set the speed for the whole system under Orbits in the admin tools. Planets and fields whose paths overlap move at the same rate, so they never collide.</p>`:'');}
+ const pls=it.objects.filter(q=>q.type==='planet'&&q!==o&&!(o.type==='planet'&&q.moon)),op=o.orbit&&pls.find(q=>q.id===o.orbit),T=Math.max(o.orbitT||0,svSatTmin(o));
+ const C=svOrbitCentres(s),sOpts=o.type==='planet'?[]:C.star2?[['star','Orbit star A'],['star2','Orbit star B'],['bary','Orbit both stars']]:[['star','Orbit the star']],cur=o.orbit==='star'?(C[o.orbitC]?o.orbitC:'star'):'';
+ return `<label class="sv-field">Orbit<select data-sv-f="porbit"><option value="">Fixed position</option>${sOpts.map(([k,l])=>`<option value="*${k}"${k===cur?' selected':''}>${l}</option>`).join('')}${pls.map(q=>`<option value="${esc(q.id)}"${q.id===o.orbit?' selected':''}>Orbit ${esc(svName(q,s))}</option>`).join('')}</select></label>`+
+  (op?`<label class="sv-field">Distance from the planet's centre: <b data-sv-ov="r">${(o.orbitR/SV_CELL).toFixed(2)} squares</b><input type="range" min="${svOrbitMin(o,op)}" max="${svOrbitMax(op)}" step="10" value="${Math.round(o.orbitR)}" data-sv-f="porbR"></label>`+
+   `<label class="sv-field">One orbit takes: <b data-sv-ov="t">${svDur(T)}</b><input type="range" min="${Math.ceil(svSatTmin(o)/60)}" max="180" value="${Math.round(T/60)}" data-sv-f="porbT"></label>${dirSel}<p class="sv-small">At this distance the quickest orbit is <b data-sv-ov="m">${svDur(svSatTmin(o))}</b>, so shuttles can keep up.</p>`:cur?dirSel+`<p class="sv-small">One orbit takes <b data-sv-ot>${svDur(e?e.T:0)}</b>, at the system's planet speed (Orbits in the admin tools).</p>`:'');}
+function svOrbSpeedText(it,s){const sp=it.orb?it.orb.speed:0;if(!sp)return 'Stopped';const T=[...svOrbitPlan(it,s).values()].filter(e=>e.c&&e.o.type==='planet').map(e=>e.T);return `${sp} / 10`+(T.length?` · inner planet ${svDur(Math.min(...T))}, outer ${svDur(Math.max(...T))}`:'');}
+function svOrbitAuto(o){const s=svSys(),it=svInterior(s);if(!it.orb)return;svOrbitStarClear(o);
+ if(o.type==='planet'&&!o.moon){const ck=svPickCentre(o,s);if(ck)svOrbitStar(o,ck);return;}
+ if(o.type==='planet'&&o.moon){let best=null,bd=1e9;for(const p of it.objects)if(p.type==='planet'&&!p.moon&&p!==o){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<bd&&d<=svOrbitMax(p)){bd=d;best=p;}}if(best)svSatOrbit(o,'porbit',best.id);}}
 function svTrafficState(s){if(!SV.tr||SV.tr.id!==s.id)SV.tr={id:s.id,ships:[],flashes:[],ports:new Map(),timers:new Map(),pending:[],warm:false,groups:new Set(),radio:[],clock:0,live:false};return SV.tr;}
 function svPort(T,key){let st=T.ports.get(key);if(!st){st={d:0,hold:0,q:[],out:0,busy:null,turn:0,cool:0,mustClose:false};T.ports.set(key,st);}return st;}
 const svExp=rate=>-Math.log(1-Math.random())/rate;
@@ -3210,18 +3297,18 @@ function svTrafficStep(s,it,gates,dt){
    if(!L||L.dead||L.mode!=='fly'){g.lead=sh;svStartFly(sh);sh.v=g.v;continue;} // the lead is gone: the next ship takes over
    const [ax,ay]=g.slots[L.slot],[f0,f1]=g.slots[sh.slot],wb=g.sp*(sh.wa||0),ph=T.clock*(sh.wf||0)+(sh.wph||0),fx=f0-ax+Math.sin(ph)*wb*.8,fy=f1-ay+Math.cos(ph*1.3)*wb,c=Math.cos(L.ang),sn=Math.sin(L.ang),tx=L.x+c*fx-sn*fy,ty=L.y+sn*fx+c*fy,dx=tx-sh.x,dy=ty-sh.y,d=Math.hypot(dx,dy),lv=g.v*(L.speed||0);
    const v=Math.min(d,(lv*1.02+Math.min(d*.6*(sh.lag||1),g.v*.8))*dt);if(d>.01){sh.x+=dx/d*v;sh.y+=dy/d*v;}sh.ang=svTurn(sh.ang,d>g.sp*.8?Math.atan2(dy,dx):L.ang+(sh.hdo||0),dt*2);sh.speed=Math.max(.2,L.speed||0);continue;}
-  if(sh.mode==='home'){const o=it.objects.find(q=>q.id===sh.to.id);if(!o){sh.dead=true;continue;}const dx=o.x-sh.x,dy=o.y-sh.y,d=Math.hypot(dx,dy),v=Math.min(d,(sh.grp?sh.grp.v:60)*.5*dt);if(d>.01){sh.x+=dx/d*v;sh.y+=dy/d*v;}sh.ang=svTurn(sh.ang,Math.atan2(dy,dx),dt*3);sh.speed=.4;if(d<Math.max(20,svStR(o)*.5))sh.mode='dockst';continue;}
+  if(sh.mode==='home'){const o=it.objects.find(q=>q.id===sh.to.id);if(!o){sh.dead=true;continue;}const dx=o.x-sh.x,dy=o.y-sh.y,d=Math.hypot(dx,dy),v=Math.min(d,((sh.grp?sh.grp.v:60)*.5+60)*dt);if(d>.01){sh.x+=dx/d*v;sh.y+=dy/d*v;}sh.ang=svTurn(sh.ang,Math.atan2(dy,dx),dt*3);sh.speed=.4;if(d<Math.max(20,svStR(o)*.5))sh.mode='dockst';continue;}
   if(sh.mode==='dockst'){sh.alpha-=dt/.8;sh.scale=Math.max(.3,sh.alpha);if(sh.alpha<=0)sh.dead=true;continue;}
   if(sh.mode==='jump'){const r=rings.get(sh.port);if(!r){sh.dead=true;continue;}if(sh.timer===0){sh.jx=sh.x;sh.jy=sh.y;}sh.timer+=dt/SV_JUMP_TIME;const f=Math.min(1,sh.timer),e=f*f;
    sh.x=sh.jx+(r.x-sh.jx)*e;sh.y=sh.jy+(r.y-sh.jy)*e;sh.ang=r.face;sh.speed=.3+e*.7;sh.scale=1-e*.5;if(f>=1){T.flashes.push({x:r.x,y:r.y,t:0});sh.dead=true;done(sh);}continue;}
   if(sh.mode==='enter'||sh.mode==='exit'){const d=ports.get(sh.port);if(!d){sh.dead=true;continue;}sh.timer+=dt/SV_TRANSIT;const f=Math.min(1,sh.timer),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,[a,b]=sh.mode==='enter'?[d.approach,d.inside]:[d.inside,d.approach];
    sh.x=a[0]+(b[0]-a[0])*e;sh.y=a[1]+(b[1]-a[1])*e;sh.ang=sh.mode==='enter'?d.a+Math.PI:d.a;sh.alpha=sh.mode==='enter'?Math.max(0,Math.min(1,(.85-f)/.25)):Math.max(0,Math.min(1,(f-.15)/.25));
    if(f>=1){done(sh);if(sh.mode==='enter')sh.dead=true;else{sh.alpha=1;sh.port=null;if(sh.grp)svJoinGroup(sh);else svStartFly(sh);}}continue;}
-  if(sh.mode==='queue'){const d=ports.get(sh.to.id),st=d&&T.ports.get(d.key);if(!d||!st){sh.dead=true;continue;}const i=st.q.indexOf(sh),[tx,ty]=d.slot(Math.max(0,i)),dx=tx-sh.x,dy=ty-sh.y,dist=Math.hypot(dx,dy),step=22*dt;
-   if(dist>step){sh.x+=dx/dist*step;sh.y+=dy/dist*step;sh.ang=svTurn(sh.ang,Math.atan2(dy,dx),dt*3);sh.speed=.25;}else{sh.x=tx;sh.y=ty;sh.ang=svTurn(sh.ang,d.face,dt*2);sh.speed=0;}sh.ready=i===0&&dist<2;continue;}
+  if(sh.mode==='queue'){const d=ports.get(sh.to.id),st=d&&T.ports.get(d.key);if(!d||!st){sh.dead=true;continue;}const i=st.q.indexOf(sh),[tx,ty]=d.slot(Math.max(0,i)),dx=tx-sh.x,dy=ty-sh.y,dist=Math.hypot(dx,dy),step=(22+Math.min(60,dist*.5))*dt; // keeps up with a moving planet
+   if(dist>step){sh.x+=dx/dist*step;sh.y+=dy/dist*step;sh.ang=svTurn(sh.ang,Math.atan2(dy,dx),dt*3);sh.speed=.25;}else{sh.x=tx;sh.y=ty;sh.ang=svTurn(sh.ang,d.face,dt*2);sh.speed=0;}sh.ready=i===0&&dist<=Math.max(2,step);continue;}
   // flying along a gentle curve; slow at the start and the end
   if(sh.wp===undefined){const t0=svShipTarget(T,sh,it,ports);let wp=t0?svRoute(net,sh.x,sh.y,t0[0],t0[1]):null;if(wp)wp=svLaneJitter(sh,wp,t0);
-   if(t0){let full=[[sh.x,sh.y],...(wp||[]),t0];for(const st of T.stars)full=svAroundStar(full,st.r*2.15+600+Math.random()*600,st.x,st.y);wp=full.slice(1,-1);} /* clear of the star and its glow */sh.wp=wp&&wp.length?wp:null;if(sh.wp)sh.bend=(Math.random()-.5)*.2;} // lanes, then steer clear of the star // join the buoy lanes when they help
+   if(t0){let full=[[sh.x,sh.y],...(wp||[]),t0];for(const f of it.objects)if(f.type==='cluster'&&f.shape!=='belt')full=svAroundStar(full,f.spread*1.25+350+Math.random()*450,f.x,f.y); /* around asteroid fields */for(const st of T.stars)full=svAroundStar(full,st.r*2.15+600+Math.random()*600,st.x,st.y);wp=full.slice(1,-1);} /* clear of the star and its glow */sh.wp=wp&&wp.length?wp:null;if(sh.wp)sh.bend=(Math.random()-.5)*.2;} // lanes, then steer clear of the star // join the buoy lanes when they help
   const fin=!(sh.wp&&sh.wp.length),tg=fin?svShipTarget(T,sh,it,ports):sh.wp[0];if(!tg){sh.dead=true;continue;}
   const [bx,by]=tg,dx=bx-sh.ax,dy=by-sh.ay,L=Math.hypot(dx,dy)||1,mx=(sh.ax+bx)/2-dy*sh.bend*.5,my=(sh.ay+by)/2+dx*sh.bend*.5,gone=sh.p*L,left=(1-sh.p)*L,ease=Math.max(.12,Math.min(1,Math.min(sh.leg?1e9:gone+40,fin?left+15:1e9)/400));
   sh.p=Math.min(1,sh.p+sh.v*ease*dt/(L*1.05));sh.speed=ease;const p=sh.p,q=1-p;
@@ -3281,7 +3368,7 @@ function svShipSprite(kind,liv){
   x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(cx+w*.15,cy-h*.35,w*.45,h*.22,0,0,Math.PI*2);x.fill();};
  const nozzle=(cx,cy,w,h)=>{x.fillStyle='#3a4048';x.fillRect(cx-w,cy-h/2,w,h);x.fillStyle='#141619';x.fillRect(cx-w-1.5,cy-h/2+1,2.5,h-2);x.strokeStyle=dark;x.lineWidth=1;x.strokeRect(cx-w,cy-h/2,w,h);};
  const stripe=(x0,x1,y,h)=>{x.fillStyle=LC;x.fillRect(x0,y-h/2,x1-x0,h);};
- const lamp=(cx,cy,col)=>{x.fillStyle=col;x.beginPath();x.arc(cx,cy,1.6,0,Math.PI*2);x.fill();};
+ const lamp=(cx,cy,col)=>{x.globalAlpha=.7;x.fillStyle=col;x.beginPath();x.arc(cx,cy,1.5,0,Math.PI*2);x.fill();x.globalAlpha=1;};
  switch(kind){
   case 'shuttle':fill([[-36,-16],[2,-20],[30,-14],[46,-5],[48,0],[46,5],[30,14],[2,20],[-36,16],[-40,8],[-40,-8]]);
    for(const s of[-1,1])fill([[-26,s*16],[4,s*18],[-6,s*30],[-30,s*31]].map(([a,b])=>[a,b]),sh(hullC,.9));stripe(-30,14,0,5);lines(-34,40,-14,14,5);canopy(32,0,10,7);nozzle(-38,0,6,14);
@@ -3318,13 +3405,13 @@ function svDrawShips(x,T,z,sx,sy,w,h){
  for(const sh of T.ships){const px=sx(sh.x),py=sy(sh.y);if(px<-30||px>w+30||py<-30||py>h+30||sh.alpha<=0)continue;const k=k0*(sh.scale??1);if(k<.3)continue;x.globalAlpha=Math.max(0,Math.min(1,sh.alpha));
   const c=Math.cos(sh.ang),s=Math.sin(sh.ang),kd=SV_SHIP_KINDS[sh.kind]||SV_SHIP_KINDS.shuttle,Lp=2.2*k*kd[1],moving=(sh.mode==='fly'||sh.mode==='jump')&&sh.speed>.2;
   if(Lp<7||!sh.kind){ // zoomed out: a bluish-white dot with an engine flare trail
-   if(moving){const tl=(8+14*sh.speed)*(sh.scale??1),ex=px-c*tl,ey=py-s*tl,g=x.createLinearGradient(px,py,ex,ey);g.addColorStop(0,'rgba(170,210,255,.75)');g.addColorStop(.35,'rgba(110,170,255,.35)');g.addColorStop(1,'rgba(90,150,255,0)');
+   if(moving){const tl=(8+14*sh.speed)*(sh.scale??1),ex=px-c*tl,ey=py-s*tl,g=x.createLinearGradient(px,py,ex,ey);g.addColorStop(0,'rgba(170,210,255,.5)');g.addColorStop(.35,'rgba(110,170,255,.22)');g.addColorStop(1,'rgba(90,150,255,0)');
     x.strokeStyle=g;x.lineCap='round';x.lineWidth=1.6;x.beginPath();x.moveTo(px,py);x.lineTo(ex,ey);x.stroke();}
-   const gl=x.createRadialGradient(px,py,0,px,py,4.5);gl.addColorStop(0,'rgba(190,220,255,.55)');gl.addColorStop(1,'rgba(150,200,255,0)');x.fillStyle=gl;x.fillRect(px-4.5,py-4.5,9,9);
-   x.fillStyle='#e4f0ff';x.beginPath();x.arc(px,py,1.3,0,Math.PI*2);x.fill();continue;}
-  if(moving){const tl=Lp*.45;x.strokeStyle=`rgba(${sh.col},${.4*sh.speed})`;x.lineWidth=Math.max(1,k*.35);x.beginPath();x.moveTo(px-c*tl,py-s*tl);x.lineTo(px-c*(tl+k*3*sh.speed),py-s*(tl+k*3*sh.speed));x.stroke();}
+   const gl=x.createRadialGradient(px,py,0,px,py,4.5);gl.addColorStop(0,'rgba(190,220,255,.32)');gl.addColorStop(1,'rgba(150,200,255,0)');x.fillStyle=gl;x.fillRect(px-4.5,py-4.5,9,9);
+   x.fillStyle='rgba(214,230,250,.78)';x.beginPath();x.arc(px,py,1.2,0,Math.PI*2);x.fill();continue;}
+  if(moving){const tl=Lp*.45;x.strokeStyle=`rgba(${sh.col},${.26*sh.speed})`;x.lineWidth=Math.max(1,k*.35);x.beginPath();x.moveTo(px-c*tl,py-s*tl);x.lineTo(px-c*(tl+k*3*sh.speed),py-s*(tl+k*3*sh.speed));x.stroke();}
   {const sc=Lp/112;x.save();x.translate(px,py);x.rotate(sh.ang); // a detailed sprite when big enough to see
-   if(sh.mode!=='queue'||sh.speed>0)for(const [ex,ey] of kd[2]){const R=Math.max(2,9*sc*(.6+.4*(sh.speed||0))),g=x.createRadialGradient(ex*sc,ey*sc,0,ex*sc,ey*sc,R);g.addColorStop(0,`rgba(${sh.col},.9)`);g.addColorStop(1,`rgba(${sh.col},0)`);x.fillStyle=g;x.fillRect(ex*sc-R,ey*sc-R,R*2,R*2);}
+   if(sh.mode!=='queue'||sh.speed>0)for(const [ex,ey] of kd[2]){const R=Math.max(2,9*sc*(.6+.4*(sh.speed||0))),g=x.createRadialGradient(ex*sc,ey*sc,0,ex*sc,ey*sc,R);g.addColorStop(0,`rgba(${sh.col},.58)`);g.addColorStop(1,`rgba(${sh.col},0)`);x.fillStyle=g;x.fillRect(ex*sc-R,ey*sc-R,R*2,R*2);}
    x.drawImage(svShipSprite(sh.kind,sh.liv),-64*sc,-40*sc,128*sc,80*sc);x.restore();continue;}
   }
  x.globalAlpha=1;
@@ -3345,7 +3432,7 @@ function svFrame(now){
  if(SV.follow){const sh=SV.follow;if(sh.dead||!SV.tr||!SV.tr.ships.includes(sh)){const msg=sh.mode==='jump'?'left the system':'docked';SV.follow=null;if(SV.sel==='ship'){SV.sel=null;svInfo();}toast(`${sh.call} ${msg}.`);}
   else{SV.cam.x+=(sh.x-SV.cam.x)*Math.min(1,dt*6);SV.cam.y+=(sh.y-SV.cam.y)*Math.min(1,dt*6);if(now-(SV.shipT||0)>500){SV.shipT=now;const [dest,st]=svShipStatus(sh),a=$('sv-info').querySelector('[data-sv-ship-dest]'),b=$('sv-info').querySelector('[data-sv-ship-st]');if(a)a.textContent=dest;if(b)b.textContent=st;}}}
  svClampCam(w,h);if(SV.ctxOpen&&now-(SV.ctxT||0)>1000){SV.ctxT=now;svCtxList();}
- const it=svInterior(s);svOrbitStations(it);const z=SV.cam.z,sx=wx=>(wx-SV.cam.x)*z+w/2,sy=wy=>(wy-SV.cam.y)*z+h/2;
+ const it=svInterior(s);svOrbitTick(it,s);const z=SV.cam.z,sx=wx=>(wx-SV.cam.x)*z+w/2,sy=wy=>(wy-SV.cam.y)*z+h/2;
  x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#01030a';x.fillRect(0,0,w,h);
  // background nebula (slow parallax) and stars
  const bgc=svBackground(w,h,s,it);x.globalAlpha=1;x.drawImage(bgc,-32,-32,bgc.width*2,bgc.height*2); // the nebula and star field stay still
@@ -3364,8 +3451,10 @@ function svFrame(now){
  const gates=svGates(s),labels=[];
  // orbits (faint) and objects: fields, planets, asteroids, stations
  if(SV.grid)svDrawGrid(x,w,h,z,sx,sy);
- x.strokeStyle='rgba(150,190,230,.07)';x.lineWidth=1;for(const o of it.objects)if(o.type==='planet'||(o.type==='control'&&!o.orbit)){x.beginPath();x.arc(spx,spy,Math.hypot(o.x,o.y)*z,0,Math.PI*2);x.stroke();}
- x.setLineDash([6,8]);x.strokeStyle='rgba(170,215,255,.32)';for(const o of it.objects)if(o.orbit&&(o.type==='station'||o.type==='control')){const p=it.objects.find(q=>q.id===o.orbit);if(p){x.beginPath();x.arc(sx(p.x),sy(p.y),o.orbitR*z,0,Math.PI*2);x.stroke();}}x.setLineDash([]); // station orbits around planets
+ const plan=SV.orbPlan||new Map();x.lineWidth=1;
+ x.strokeStyle='rgba(150,190,230,.07)';for(const o of it.objects)if((o.type==='planet'&&!plan.has(o.id))||(o.type==='control'&&!o.orbit)){x.beginPath();x.arc(spx,spy,Math.hypot(o.x,o.y)*z,0,Math.PI*2);x.stroke();}
+ x.strokeStyle='rgba(160,200,240,.13)';for(const e of plan.values())if(e.c&&e.o.type==='planet'){x.beginPath();x.arc(sx(e.c.x),sy(e.c.y),e.r*z,0,Math.PI*2);x.stroke();} // planets' paths around the star
+ x.setLineDash([6,8]);x.strokeStyle='rgba(170,215,255,.32)';for(const e of plan.values())if(e.p){x.beginPath();x.arc(sx(e.p.x),sy(e.p.y),e.r*z,0,Math.PI*2);x.stroke();}x.setLineDash([]); // moon and station orbits around planets
  for(const o of it.objects)if(o.type==='cluster')svDrawCluster(x,o,z,sx,sy,w,h,t,star,labels,s);
  for(const o of it.objects){
   const px=sx(o.x),py=sy(o.y);
@@ -3544,7 +3633,7 @@ function svAdd(type,wx,wy){
  else if(type==='buoy')Object.assign(o,{name:'',links:[]});else if(type==='asteroid')Object.assign(o,{name:'Asteroid',size:140});
  else if(type==='cluster')Object.assign(o,{name:'Asteroid field',count:160,spread:1500,style:'rocky',shape:'field'});
  else if(type==='belt'){const d=Math.max(Math.hypot(px,py),svStar(svSys()).r+2000),a=Math.atan2(py,px);Object.assign(o,{type:'cluster',name:'Asteroid belt',count:1200,spread:3000,style:'rocky',shape:'belt',x:Math.round(Math.cos(a)*d),y:Math.round(Math.sin(a)*d)});}else Object.assign(o,{name:'New station',style:'ring',size:'medium'});
- it.objects.push(o);SV.placing=null;svTools();svSelect(id);svHint();svCommit(`${SV_ADD[type]} added.`);
+ it.objects.push(o);if(o.type==='planet')svOrbitAuto(o);SV.placing=null;svTools();svSelect(id);svHint();svCommit(`${SV_ADD[type]} added.`);
 }
 // ---------- sector data: save in this browser, load, export to a file, import from a file (administrator) ----------
 const SV_SAVES='reliquary-sv-saves';
@@ -3578,7 +3667,7 @@ function svWire(){
  c.addEventListener('pointermove',e=>{SV.mouse=svWorld(e);if(SV.grid){const [gx,gy]=svWorld(e);$('sv-cell').textContent=Math.abs(gx)<SV_GRID_HALF&&Math.abs(gy)<SV_GRID_HALF?svCell(gx,gy):'';}const d=SV.down;if(!d){const [wx,wy]=svWorld(e),hit=SV.placing?null:svHit(wx,wy);c.style.cursor=SV.placing?'crosshair':hit?'pointer':'grab';return;}
   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>4)d.moved=true;if(!d.moved)return;
   if(d.obj){const [wx,wy]=svWorld(e);if(!svSys().interior){svOwn();d.obj=svObj(d.obj.id);}[d.obj.x,d.obj.y]=svPos(wx+d.ox,wy+d.oy);if(d.obj.type==='planet')SV.cache.delete(d.obj.id);
-   if(d.obj.orbit){const p=svObj(d.obj.orbit);if(p){d.obj.orbitR=Math.round(clamp(Math.hypot(d.obj.x-p.x,d.obj.y-p.y),svOrbitMin(d.obj,p),svOrbitMax(p)));svOrbitPhase(d.obj,Math.atan2(d.obj.y-p.y,d.obj.x-p.x),Date.now()/1000);}}}
+   if(d.obj.orbit){const star=d.obj.orbit==='star',p=star?null:svObj(d.obj.orbit),c=star?svOrbitCentreOf(d.obj,svSys()):p;if(c){const r=Math.hypot(d.obj.x-c.x,d.obj.y-c.y);d.obj.orbitR=Math.round(p?clamp(r,svOrbitMin(d.obj,p),svOrbitMax(p)):Math.max(500,r));svOrbitSet(d.obj,Math.atan2(d.obj.y-c.y,d.obj.x-c.x));}}}
   else{SV.fly=null;if(SV.follow){SV.follow=null;if(SV.sel==='ship')svSelect(null);}SV.cam.x=d.cam.x-(e.clientX-d.x)/SV.cam.z;SV.cam.y=d.cam.y-(e.clientY-d.y)/SV.cam.z;}});
  const up=e=>{const d=SV.down;SV.down=null;c.style.cursor='grab';if(!d)return;
   if(d.moved){if(d.obj){svSelect(d.obj.id);svCommit();}return;}
@@ -3629,14 +3718,19 @@ function svWire(){
   if(e.target.matches('[data-sv-lanes]')){svSetLanes(e.target.checked);return;}
   if(e.target.matches('[data-sv-snap]')){SV.snap=e.target.checked;svSetPref('snap',SV.snap);svInfo();return;}
   if(e.target.matches('[data-sv-secsize]'))return;
+  if(e.target.matches('[data-sv-orbspeed]')){const it=svOwn(),s2=svSys();it.orb=it.orb||{};it.orb.speed=clamp(Math.round(+e.target.value),0,10);svCommit();const b=$('sv-tools').querySelector('[data-sv-osv]');if(b)b.textContent=svOrbSpeedText(it,s2);return;}
   const bg=e.target.dataset.svBg;if(bg){const it=svOwn(),v=e.target.value;const q=clamp(+v/100,0,1);it.bg[bg]=bg==='bright'?q*2:bg==='scale'?.3+q*2.2:['density','stars','mix','dust'].includes(bg)?q:v;SV.bgKey='';svCommit();return;}
   const f=e.target.dataset.svF;if(!f||!SV.sel)return;svOwn();const o=svObj(SV.sel);if(!o)return;
   if(f==='rot'&&(o.type==='asteroid'||o.type==='cluster')){o.rot=Math.round(+e.target.value);svCommit();const b=$('sv-info').querySelector('[data-sv-av]');if(b)b.textContent=o.rot+'°';return;}
   if(o.type==='cluster'&&['ecc','tilt','arc','clump'].includes(f)){const v=+e.target.value;o[f]=f==='clump'?v/100:f==='ecc'?v:Math.round(v);svCommit();const b=$('sv-info').querySelector(`[data-sv-bv="${f}"]`);if(b)b.textContent=f==='ecc'?o.ecc.toFixed(2):f==='tilt'?o.tilt+'°':f==='arc'?(o.arc>=360?'Full ring':o.arc+'°'):Math.round(o.clump*100)+'%';return;}
-  if(['porbit','porbR','porbT','porbDir'].includes(f)&&(o.type==='station'||o.type==='control')){svStationOrbit(o,f,e.target.value);svCommit();if(f==='porbit')svInfo();else if(f!=='porbDir'){const b=$('sv-info').querySelector(`[data-sv-ov="${f==='porbR'?'r':'t'}"]`);if(b)b.textContent=f==='porbR'?`${(o.orbitR/SV_CELL).toFixed(2)} squares`:`${Math.round(o.orbitT/60)} min`;}return;}
+  if(f==='sorbit'&&svStarOrbiter(o)){svOrbitStar(o,e.target.value||null);svCommit();svInfo();return;}
+  if(['porbit','porbR','porbT','porbDir'].includes(f)&&(o.type==='station'||o.type==='control'||o.type==='planet'||o.type==='cluster')){
+   if(f==='porbDir'&&o.orbit==='star')o.orbitDir=+e.target.value===-1?-1:1;else if(f==='porbit'&&e.target.value.startsWith('*'))svOrbitStar(o,e.target.value.slice(1));else svSatOrbit(o,f,e.target.value);svCommit();if(f==='porbit')svInfo();
+   else if(f==='porbR'||f==='porbT'){const q=k=>$('sv-info').querySelector(`[data-sv-ov="${k}"]`),tm=svSatTmin(o),T=Math.max(o.orbitT||0,tm),sl=$('sv-info').querySelector('[data-sv-f="porbT"]');
+    if(q('r'))q('r').textContent=`${(o.orbitR/SV_CELL).toFixed(2)} squares`;if(q('t'))q('t').textContent=svDur(T);if(q('m'))q('m').textContent=svDur(tm);if(sl&&f==='porbR'){sl.min=String(Math.ceil(tm/60));sl.value=String(Math.round(T/60));}}return;}
   if(f==='orbit'){const d=+e.target.value,[x1,y1]=svBeltXY(o,d,svBeltCentre(o),0);o.x=Math.round(x1);o.y=Math.round(y1);svCommit();const b=$('sv-info').querySelector('[data-sv-rv]');if(b)b.textContent=`${(d/SV_CELL).toFixed(1)} squares`;return;}
   if(f==='shape'){o.shape=e.target.value==='belt'?'belt':'field';if(o.shape==='belt'){const d=Math.max(Math.hypot(o.x,o.y),svStar(svSys()).r+2000),a=Math.atan2(o.y,o.x)||0;o.x=Math.round(Math.cos(a)*d);o.y=Math.round(Math.sin(a)*d);if(o.count<400)o.count=900;}svCommit();svInfo();return;}
-  if(f==='name')o.name=e.target.value.slice(0,80);else if(f==='rings')o.rings=e.target.checked;else if(f==='moon'){o.moon=e.target.checked;svFitSize(o);SV.cache.delete(o.id);svCommit();svInfo();return;}else if(f==='habitable'){o.habitable=e.target.checked;o.docks=o.docks||2;o.traffic=o.traffic??5;svOwn();svCommit();svInfo();return;}else if(f==='style'||(f==='size'&&o.type!=='planet'&&o.type!=='asteroid'))o[f]=e.target.value;else o[f]=Math.round(+e.target.value);
+  if(f==='name')o.name=e.target.value.slice(0,80);else if(f==='rings')o.rings=e.target.checked;else if(f==='moon'){o.moon=e.target.checked;svFitSize(o);svOrbitAuto(o);SV.cache.delete(o.id);svCommit();svInfo();return;}else if(f==='habitable'){o.habitable=e.target.checked;o.docks=o.docks||2;o.traffic=o.traffic??5;svOwn();svCommit();svInfo();return;}else if(f==='style'||(f==='size'&&o.type!=='planet'&&o.type!=='asteroid'))o[f]=e.target.value;else o[f]=Math.round(+e.target.value);
   if(o.type==='cluster'&&(f==='count'||f==='spread')){o[f]=Math.round(+e.target.value);svCommit();const sq=v=>(v/SV_CELL).toFixed(1),b=$('sv-info').querySelector(f==='count'?'[data-sv-cv]':'[data-sv-wv]');if(b)b.textContent=f==='count'?String(o.count):`${sq(o.shape==='belt'?o.spread:o.spread*2)} squares`;return;}
   if(f==='style'&&o.type==='planet'){svFitSize(o);svInfo();}SV.cache.delete(o.id);svCommit();if(e.type==='input'&&e.target.tagName==='SELECT')svInfo();if(f==='size'&&o.type==='planet'){const b=$('sv-info').querySelector('[data-sv-sv]');if(b)b.textContent=`${(o.size*2/SV_CELL).toFixed(2)} squares across`;}if(f==='traffic'){const b=$('sv-info').querySelector('[data-sv-tv]');if(b)b.textContent=`${o.traffic} / 10`;}
   if(f!=='name'){const h=$('sv-info').querySelector('h3');if(h)h.textContent=svName(o,svSys());}else{const h=$('sv-info').querySelector('h3');if(h)h.textContent=svName(o,svSys());}});
@@ -3683,7 +3777,9 @@ $('sv-ctx-list').addEventListener('keydown',e=>{const b=e.target.closest('[data-
 svWire();
 
 if(Cloud.enabled)$('chat-note').textContent='Live channel: everyone on the site sees these messages as they are sent.';
-load().then(()=>{renderPanel();dirty=true;startShared();});
+load().then(()=>{renderPanel();dirty=true;startShared();svReopen();});
+// If the shared map never brings the remembered sector, stop waiting for it.
+setTimeout(()=>{if(!SV.reopenDone){SV.reopenDone=true;try{sessionStorage.removeItem(SV_REOPEN_KEY);}catch(e){}}},20000);
 requestAnimationFrame(frame);
 canvas.focus({preventScroll:true});
 </script>

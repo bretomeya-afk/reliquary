@@ -51,6 +51,7 @@ body::after{content:'';position:fixed;inset:0;z-index:20;pointer-events:none;bac
 .brand-kicker{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
 .brand-name{font-family:'Copperplate Gothic Bold','Copperplate Gothic','Copperplate','Bank Gothic','Eurostile Extended','Eurostile','Michroma','Segoe UI',sans-serif;font-size:24px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#d8f2ff;text-shadow:0 0 10px rgba(120,210,255,.55),0 0 2px rgba(220,245,255,.9);white-space:nowrap}
 @media(max-width:480px){.home-icon{width:36px;height:36px}.brand-name{font-size:18px;letter-spacing:.18em}}
+.brand-ver{font-family:'Segoe UI',Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:none;color:var(--muted);margin-left:10px;text-shadow:none;vertical-align:middle;white-space:nowrap}@media(max-width:480px){.brand-ver{display:none}}
 @media(forced-colors:active){.brand-name,.home-icon svg{text-shadow:none;filter:none}.home-icon{border-color:ButtonText}}
 .overview-actions{display:flex;justify-content:flex-end;margin:0 0 16px}
 body:not(.is-admin) .overview-actions{display:none}
@@ -709,7 +710,7 @@ a.board-from{text-decoration:none}a.board-from:hover{text-decoration:underline}
 <body class="board-page">
 <div class="workspace">
 <div class="board-layout"><div class="board-col">
-<header class="topbar"><div class="topbar-start"><a class="home-icon" href="index.html" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg></a><div class="brand-title"><span class="brand-kicker">Project</span><span class="brand-name">RELIQUARY</span></div></div><div class="topbar-tools"><a class="btn utility" id="characters-btn" href="#characters" data-tab="characters">My Characters</a><button class="btn utility" id="account-btn" type="button" aria-haspopup="dialog">Sign in</button></div></header>
+<header class="topbar"><div class="topbar-start"><a class="home-icon" href="index.html" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg></a><div class="brand-title"><span class="brand-kicker">Project</span><span class="brand-name">RELIQUARY<span class="brand-ver" data-rq-version></span></span></div></div><div class="topbar-tools"><a class="btn utility" id="characters-btn" href="#characters" data-tab="characters">My Characters</a><button class="btn utility" id="account-btn" type="button" aria-haspopup="dialog">Sign in</button></div></header><script src="assets/version.js"></script>
 <main id="main">
 <div class="heading"><div><div class="eyebrow">Forum</div><h1>Message Board</h1></div><button class="btn primary" type="button" id="board-new-btn" hidden>New topic</button></div>
 <p class="board-online" id="board-online" aria-live="polite"></p>
