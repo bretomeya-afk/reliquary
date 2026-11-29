@@ -530,7 +530,7 @@ body.sv-open .toast{z-index:30}
 .sv-title .eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.75}
 .sv-top-actions{display:flex;gap:6px}.sv-top-actions .btn{min-width:38px;justify-content:center}
 .sv-tools,.sv-info{position:absolute;top:82px;max-height:calc(100% - 140px);overflow:auto;padding:12px 14px;border:1px solid rgba(120,180,230,.35);border-radius:6px;background:rgba(3,12,24,.88);box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:13px}
-.sv-tools{left:12px;width:230px}.sv-info{right:12px;width:290px}
+.sv-tools{left:12px;width:232px}.sv-info{right:12px;width:262px}
 .sv-tools[hidden],.sv-info[hidden]{display:none}
 .sv-tools h3{margin:0 0 4px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#ffcf6b}
 .sv-small{margin:4px 0 10px;font-size:11px;opacity:.7}
@@ -550,7 +550,7 @@ body.sv-open .toast{z-index:30}
 .sv-dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 14px;margin:6px 0 12px}.sv-dl dt{font-size:11px;opacity:.65}.sv-dl dd{margin:0}
 .sv-c-open{color:#9cd8ff}.sv-c-caution{color:#ffd66e}.sv-c-closed{color:#ff8a78}
 .sv-edit{display:flex;flex-direction:column;gap:8px}.sv-edit .btn.danger{color:#ffb3a3;align-self:flex-start}
-.sv.grid-on .sv-top{top:26px;left:32px}.sv.grid-on .sv-tools{left:32px;top:96px}.sv.grid-on .sv-info{top:96px}
+@media(max-width:1099px){.sv.grid-on .sv-top{top:26px;left:32px}.sv.grid-on .sv-tools{left:32px;top:96px}.sv.grid-on .sv-info{top:96px}}
 .sv-cell{position:absolute;left:32px;bottom:16px;padding:4px 10px;border:1px solid rgba(120,180,230,.35);border-radius:4px;background:rgba(3,12,24,.8);font:600 12px Consolas,monospace;letter-spacing:.05em;pointer-events:none}
 .sv-cell:empty{display:none}
 .sv-top-actions .btn[aria-pressed="true"]{border-color:#9cd8ff;background:rgba(60,150,210,.3)}
@@ -563,10 +563,10 @@ body.sv-open .toast{z-index:30}
 @media(max-width:760px){.sv-radio{width:calc(100% - 24px);bottom:auto;top:70px}}
 .sv-zoom{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:6px}.sv-zoom .btn{width:38px;justify-content:center}
 /* System view Context Menu: collapses to a small (i) tab on the right edge; search the system's objects */
-.sv-info{right:52px}.sv.ctx-on .sv-info{right:296px}
+.sv-info{right:46px}.sv.ctx-on .sv-info{right:296px}
 .sv-ctx-tab{position:absolute;top:82px;right:0;width:38px;height:40px;padding:0;border:1px solid rgba(120,180,230,.35);border-right:0;border-radius:8px 0 0 8px;background:rgba(3,12,24,.9);color:var(--accent);cursor:pointer;box-shadow:-4px 4px 14px rgba(0,0,0,.45)}
 .sv-ctx-tab svg{width:20px;height:20px;display:block;margin:auto}.sv-ctx-tab:hover{border-color:var(--accent);background:rgba(20,50,70,.95)}
-.sv.ctx-on .sv-ctx-tab{display:none}.sv.grid-on .sv-ctx-tab,.sv.grid-on .sv-ctx{top:96px}
+.sv.ctx-on .sv-ctx-tab{display:none}@media(max-width:1099px){.sv.grid-on .sv-ctx-tab,.sv.grid-on .sv-ctx{top:96px}}
 .sv-ctx{position:absolute;top:82px;right:12px;bottom:110px;width:272px;display:flex;flex-direction:column;border:1px solid rgba(120,180,230,.35);border-radius:6px;background:rgba(3,12,24,.9);box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:13px}
 .sv-ctx[hidden]{display:none}
 .sv-ctx-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px}
@@ -587,6 +587,7 @@ body.sv-open .toast{z-index:30}
 .sv-ctx-cell{flex:none;font:600 11px Consolas,monospace;color:var(--muted)}
 .sv-ctx-none{padding:12px 6px;font-size:12px;color:var(--muted)}
 .sv-ctx-count{padding:6px 14px 10px;font-size:11px;color:var(--muted);border-top:1px solid rgba(120,180,230,.2)}
+@media(min-width:1100px){.sv-title{max-width:244px;box-sizing:border-box}.sv-title h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv-top-actions{flex-wrap:wrap;justify-content:flex-end;max-width:294px}.sv-radio,.sv-hint{left:calc((100% + 268px - 318px)/2)}.sv-radio{width:min(520px,calc(100% - 640px))}} /* panels in the side columns beside the zoomed-out sector */
 @media(max-width:760px){.sv-ctx{left:12px;width:auto;bottom:110px}.sv.ctx-on .sv-info{right:12px}.sv-info{right:52px;width:calc(100% - 92px)}}
 @media(max-width:760px){.sv-tools{top:auto;bottom:56px;max-height:40vh;width:calc(100% - 48px)}.sv-info{width:calc(100% - 48px);max-height:45vh}.sv-hint{display:none}}
 </style>
@@ -1094,7 +1095,7 @@ function renderPanel(){
   p.innerHTML=`<div class="panel-head"><div><div class="eyebrow">Star system</div><h2>${esc(s.name)}</h2><div class="muted">X ${Math.round(s.x)} · Y ${Math.round(s.y)}</div></div><div class="head-actions">${admin?`<button class="btn gear-btn" data-act="star-color" aria-label="Star appearance settings" aria-expanded="${colorMenuOpen}" title="Star appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/></svg></button>`:''}<button class="btn gear-btn" type="button" data-act="enter-system" title="Enter this star system" aria-label="Enter the ${esc(s.name)} star system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button><a class="btn gear-btn" href="board.html#board-${esc(sectorBoardId(s.id))}" target="reliquary-forum" rel="opener" title="Open this sector's forum board" aria-label="Open the forum board for ${esc(s.name)} in a separate window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg></a><button class="btn" data-act="close" aria-label="Back to system list">✕</button></div></div>`+
   (admin&&colorMenuOpen?`<div class="star-color-menu" role="group" aria-label="Star appearance">${[['shape','Shape',STAR_SHAPES,Object.keys(STAR_SHAPES)],['design','Design',STAR_DESIGNS,Object.keys(STAR_DESIGNS)],['size','Size',STAR_SIZES,STAR_SIZE_ORDER]].map(([f,title,table,keys])=>`<div class="field">${title}</div><div class="opt-row opt-${f}" role="group" aria-label="Star ${title.toLowerCase()}">${keys.map(k=>`<button class="btn" type="button" data-star-opt="${f}" data-value="${k}" aria-pressed="${starOpt(table,s[f])===k}">${table[k].label}</button>`).join('')}</div>`).join('')}<div class="field">Color <span class="muted">${esc(STAR_COLORS[s.starColor]?.label||'Default')}</span></div>${Object.entries(STAR_HUES).map(([hue,shades])=>`<div class="swatch-row"><span class="swatch-hue">${hue}</span>${Object.entries(shades).map(([shade,rgb])=>{const k=`${hue.toLowerCase()}-${shade.toLowerCase()}`;return `<button class="swatch" type="button" data-star-color="${k}" aria-pressed="${s.starColor===k}" aria-label="${esc(STAR_COLORS[k].label)}" title="${esc(STAR_COLORS[k].label)}" style="--sw:${rgb}"></button>`;}).join('')}</div>`).join('')}<button class="btn" type="button" data-star-color="" aria-pressed="${!s.starColor}">Default blue-white</button></div>`:'')+
   (isAdmin()?`<div class="traffic-control"><div class="field">System state</div><div class="state-picker" role="group" aria-label="System state">${Object.entries(SYSTEM_STATES).map(([k,c])=>`<button class="btn state-${k}" type="button" data-state="${k}" aria-pressed="${(s.state||'peace')===k}">${c.label}</button>`).join('')}</div></div>`:`<div class="traffic-control"><div class="field">System state <strong class="state-text-${s.state||'peace'}">${systemState(s).label}</strong></div></div>`)+
-  (isAdmin()?`<div class="traffic-control"><label class="field">Sector size: grid squares across <span class="muted">(${SV_GRID_MIN} to ${SV_GRID_MAX}; standard ${SV_GRID_DEF})</span><input type="number" min="${SV_GRID_MIN}" max="${SV_GRID_MAX}" step="1" value="${svGridN(s)}" data-sec-grid aria-label="Grid squares per side"></label>${svSecPresetBtns(svGridN(s),'data-sec-preset')}<div class="muted">${svGridN(s)} × ${svRowsOf(svGridN(s))} squares (16:9): A-1 to ${svCol(svGridN(s)-1)}-${svRowsOf(svGridN(s))}</div></div>`:`<div class="traffic-control"><div class="field">Sector size <strong>${svGridN(s)} × ${svRowsOf(svGridN(s))} squares</strong></div></div>`)+
+  (isAdmin()?`<div class="traffic-control"><label class="field">Sector size: grid squares across <span class="muted">(${SV_GRID_MIN} to ${SV_GRID_MAX}; standard ${SV_GRID_DEF})</span><input type="number" min="${SV_GRID_MIN}" max="${SV_GRID_MAX}" step="1" value="${svGridN(s)}" data-sec-grid aria-label="Grid squares per side"></label>${svSecPresetBtns(svGridN(s),'data-sec-preset')}<div class="muted">${svGridN(s)} × ${svRowsOf(svGridN(s))} squares: A-1 to ${svCol(svGridN(s)-1)}-${svRowsOf(svGridN(s))}</div></div>`:`<div class="traffic-control"><div class="field">Sector size <strong>${svGridN(s)} × ${svRowsOf(svGridN(s))} squares</strong></div></div>`)+
   (s.notes&&!admin?`<p class="notes">${esc(s.notes)}</p>`:'')+
   `<div class="eyebrow" style="margin-top:12px">Gate lanes (${links.length})</div>`+
   (links.length?`<ul class="list">${links.map(l=>{const o=sys(l.a===s.id?l.b:l.a);if(isAdmin())return `<li class="lane-row"><button class="btn" data-go="${esc(o.id)}">${esc(s.name)} ⟷ ${esc(o.name)}</button><label class="lane-cond-select cond-sel-${l.condition||'open'}"><span class="screen-reader">Condition of lane to ${esc(o.name)}</span><select data-lane-condition="${esc(l.id)}">${Object.entries(LANE_CONDITIONS).map(([k,c])=>`<option value="${k}"${(l.condition||'open')===k?' selected':''}>${c.label}</option>`).join('')}</select></label></li>`;
@@ -2386,8 +2387,13 @@ const STATION_SIZES={small:['Small',11.25],medium:['Medium',20],large:['Large',3
 // Gates sit 12 squares from the middle; the star is in the middle.
 const SV_HABITABLE=['terran','jungle','ocean','city','swamp','coral','tundra','eyeball'],SV_GIANTS=['gas','storm','icegiant','inferno'],SV_GATE_SIZE=90,SV_ABS=8*13000;
 const SV_CELL=1000;let SV_GRID=52,SV_ROWS=29,SV_GRID_HALF=26000,SV_GRID_HY=14500,SV_GATE_R=24000,SV_LIMIT=25999,SV_LIMY=14499;
-// Sectors are 16:9, like a 1920 × 1080 screen: the size is the number of columns; rows = columns × 9 / 16.
-const svRowsOf=N=>Math.max(9,Math.round(N*9/16));
+// Sector shape: a little narrower than a 1920 × 1080 screen, so that zoomed all the way out the sector fills the
+// space between the side panels (admin tools on the left, details and the context menu on the right) and the panels
+// sit over the holographic margin beside it. The size is the number of columns; rows = columns / SV_ASPECT.
+const SV_ASPECT=1.45,svRowsOf=N=>Math.max(9,Math.round(N/SV_ASPECT));
+// The frame the sector fills when zoomed out (screen pixels): side columns for the panels, rulers above and left of the
+// sector. On narrow screens the panels float over the sector instead.
+const SV_UI_L=268,SV_UI_R=318;
 function svGridN(s){const g=Math.round(+(s&&s.grid));if(g>=SV_GRID_MIN&&g<=SV_GRID_MAX)return g;const k=+(s&&s.secSize);return k>=1&&k<=8?Math.round(26*k):SV_GRID_DEF;} // (secSize: the earlier ×1-×8 setting)
 const svK=s=>svGridN(s)/26;
 function svApplyScale(s){const N=svGridN(s);if(SV_GRID===N&&SV.K)return false;SV_GRID=N;SV_ROWS=svRowsOf(N);SV.K=N/26;SV_GRID_HALF=N*SV_CELL/2;SV_GRID_HY=SV_ROWS*SV_CELL/2;SV_GATE_R=Math.round(SV_GRID_HALF*12/13);SV_LIMIT=SV_GRID_HALF-1;SV_LIMY=SV_GRID_HY-1;return true;}
@@ -2432,7 +2438,7 @@ function sanitizeInterior(v,oldK){
   const old=o.moon?[60,1000]:SV_GIANTS.includes(o.style)?[1800,4500]:[500,2000],[a,b]=svSizeRange(o),f=clamp((o.size-old[0])/(old[1]-old[0]),0,1);o.size=Math.round(a+f*(b-a));}
  if(ver===2){const k=+oldK>=1&&+oldK<=8?+oldK:2;for(const o of out.objects)if(o.type==='planet'){o.size=o.size/k;const [a,b]=svSizeRange(o);o.size=Math.round(clamp(o.size,a,b));}} // sizes from the short-lived ×1-×8 version
 
- if(v.wide)out.wide=1; // laid out for the 16:9 sector
+ if(v.wide)out.wide=1; // laid out for the wide sector
  if(v.spin!=null)out.spin=Math.round(num(v.spin,3,0,10)); // planet spin speed for the system (0 = still)
  if(!out.objects.some(o=>o.type==='control'))out.objects.unshift({id:'control',type:'control',name:'',x:9000,y:0,seed:1,style:'ring',size:'large'});
  return out;
@@ -2456,7 +2462,7 @@ function svGenerate(s,seed){
 const SV={K:0,linking:null,linkTool:false,lanes:svPref('lanes',false),mouse:null,grid:svPref('grid',true),snap:svPref('snap',false),open:false,id:null,cam:{x:0,y:0,z:.2},sel:null,placing:null,drag:null,down:null,gen:new Map(),cache:new Map(),bgKey:'',bgCanvas:null,stars:null,tr:null,admin:null,last:0,saveTimer:0};
 const svCanvas=()=>$('sv-canvas');
 function svSys(){return sys(SV.id);}
-// A layout made when sectors were square: anything outside the 16:9 frame moves just inside its top or bottom edge.
+// A layout made when sectors were square: anything outside the sector's frame moves just inside its top or bottom edge.
 function svWiden(it,s){const HY=svRowsOf(svGridN(s))*SV_CELL/2,HX=svGridN(s)*SV_CELL/2;for(const o of it.objects){const e=o.type==='planet'?o.size*(o.rings?1.9:1):o.type==='cluster'&&o.shape!=='belt'?o.spread:300,m=Math.max(0,HY-HX/13-1.2*SV_CELL-e);if(Math.abs(o.y)>m&&o.shape!=='belt')o.y=Math.round(Math.sign(o.y)*m);}it.wide=1;}
 function svInterior(s=svSys()){if(!s)return null;if(s.interior){if(!s.interior.wide)svWiden(s.interior,s);return s.interior;}const gk=s.id+'|'+svGridN(s)+'|'+(s.design==='binary'?'b':'');let g=SV.gen.get(gk);if(!g){g=svGenerate(s);SV.gen.set(gk,g);}return g;}
 function svOwn(){const s=svSys();if(!s)return null;if(!s.interior)s.interior=JSON.parse(JSON.stringify(svInterior(s)));return s.interior;} // the editable copy
@@ -2526,15 +2532,17 @@ function svOpen(id){svGridUI();
  svCanvas().focus({preventScroll:true});requestAnimationFrame(svFrame);svRemember();
 }
 function svClose(){SV.open=false;svRemember();svRadioStop(false);$('sv').hidden=true;document.body.classList.remove('sv-open');clearTimeout(SV.saveTimer);if(SV.saveTimer&&isAdmin())save();SV.saveTimer=0;dirty=true;}
-// The view never goes past the edge of the grid: the furthest zoom-out shows about 24 × 12 squares on a
-// 1920 × 1080 screen (never less than the screen), and the camera is held so the grid always fills the view.
+// The view never goes past the edge of the grid: all the way out, the whole sector fits the frame between the side
+// panels, and the camera is held so the grid always fills that frame.
 const SV_ZOOM_MIN=.08,SV_ZOOM_MAX=45;
-function svPads(){return SV.grid?[22,18]:[0,0];} // grid rulers along the left and top edges
-function svMinZoom(w,h){const [L,T]=svPads();return Math.min((w-L)/(2*SV_GRID_HALF),(h-T)/(2*SV_GRID_HY));} // all the way out: the whole sector fits on screen
-function svClampCam(w,h){const c=svCanvas();w=w||c.clientWidth||innerWidth;h=h||c.clientHeight||innerHeight;const [L,T]=svPads(),cam=SV.cam;
+function svBox(w,h){const wide=w>=1100,rl=SV.grid?22:0,rt=SV.grid?18:0;return wide?{l:SV_UI_L,r:SV_UI_R,t:rt+8,b:10,rl,rt}:{l:rl,r:0,t:rt,b:0,rl,rt};}
+function svPads(){const c=svCanvas(),b=svBox(c.clientWidth||innerWidth,c.clientHeight||innerHeight);return [b.l,b.t];}
+function svMinZoom(w,h){const B=svBox(w,h);return Math.min((w-B.l-B.r)/(2*SV_GRID_HALF),(h-B.t-B.b)/(2*SV_GRID_HY));} // all the way out: the whole sector fits on screen
+function svClampCam(w,h){const c=svCanvas();w=w||c.clientWidth||innerWidth;h=h||c.clientHeight||innerHeight;const B=svBox(w,h),cam=SV.cam;
  cam.z=clamp(cam.z,svMinZoom(w,h),SV_ZOOM_MAX);
- const lim=(v,half,pad,H)=>{const lo=-H+(half-pad)/cam.z,hi=H-half/cam.z;return lo>hi?(lo+hi)/2:clamp(v,lo,hi);};
- cam.x=lim(cam.x,w/2,L,SV_GRID_HALF);cam.y=lim(cam.y,h/2,T,SV_GRID_HY);}
+ // the sector always covers the frame between the panels; when it is smaller (all the way out) it is centred in it
+ const lim=(v,half,a,b2,H)=>{const lo=-H+(half-a)/cam.z,hi=H-(half-b2)/cam.z;return lo>hi?(lo+hi)/2:clamp(v,lo,hi);};
+ cam.x=lim(cam.x,w/2,B.l,B.r,SV_GRID_HALF);cam.y=lim(cam.y,h/2,B.t,B.b,SV_GRID_HY);}
 function svFit(){SV.fly=null;SV.cam={x:0,y:0,z:0};svClampCam();}
 const SV_ADD={planet:'Planet',moon:'Moon',asteroid:'Asteroid',cluster:'Asteroid field',belt:'Asteroid belt',station:'Space station',buoy:'Buoy'};
 function svHint(t){const h=$('sv-hint');const msg=t||(SV.linkTool?(SV.linking?'Click another buoy to connect it (or disconnect it if already connected). Click empty space to start from a different buoy. Esc ends the link tool.':'Link tool: click the buoy to start a lane from. Esc ends the link tool.'):SV.placing?`Click in the system to place the new ${SV_ADD[SV.placing].toLowerCase()}. Esc cancels.`:'Drag to move around · mouse wheel or Q / E to zoom · click anything for details');h.textContent=msg;}
@@ -2546,7 +2554,7 @@ function svTools(){
  el.innerHTML=`<h3>Admin tools</h3><p class="sv-small">Only you can change this system. Changes save automatically.</p>`+
   `<div class="sv-group"><span class="sv-lbl">Add</span><div class="sv-add">${Object.entries(SV_ADD).map(([t,l])=>`<button class="btn" type="button" data-sv-add="${t}" aria-pressed="${SV.placing===t}">${l}</button>`).join('')}</div></div>`+
   `<div class="sv-group"><span class="sv-lbl">Buoy lanes</span><button class="btn" type="button" data-sv-linktool aria-pressed="${SV.linkTool}">Link buoys</button><label class="sv-check"><input type="checkbox" data-sv-lanes${SV.lanes?' checked':''}> Show buoy lanes</label><span class="sv-small">Place buoys with Add, then use Link buoys: click one buoy, then the next. Clicking two connected buoys disconnects them.</span></div>`+
-  `<div class="sv-group"><span class="sv-lbl">Sector size</span><label class="sv-field">Grid squares across (${SV_GRID_MIN} to ${SV_GRID_MAX})<input type="number" min="${SV_GRID_MIN}" max="${SV_GRID_MAX}" step="1" value="${svGridN(s)}" data-sv-secsize></label>${svSecPresetBtns(svGridN(s),'data-sv-secpreset')}<span class="sv-small">${svGridN(s)} × ${svRowsOf(svGridN(s))} squares (16:9, like a 1920 × 1080 screen), A-1 to ${svCol(svGridN(s)-1)}-${svRowsOf(svGridN(s))}. Presets: Tiny 26 × 15, Small 39 × 22, Medium 52 × 29, Large 104 × 59, Huge 208 × 117, or type any width. ${esc(svTrafficText(s))} Squares stay the same size; the sector grows or shrinks around the star in its middle, and the gates stay near its edge.</span></div>`+
+  `<div class="sv-group"><span class="sv-lbl">Sector size</span><label class="sv-field">Grid squares across (${SV_GRID_MIN} to ${SV_GRID_MAX})<input type="number" min="${SV_GRID_MIN}" max="${SV_GRID_MAX}" step="1" value="${svGridN(s)}" data-sv-secsize></label>${svSecPresetBtns(svGridN(s),'data-sv-secpreset')}<span class="sv-small">${svGridN(s)} × ${svRowsOf(svGridN(s))} squares, A-1 to ${svCol(svGridN(s)-1)}-${svRowsOf(svGridN(s))} (a little narrower than a widescreen view, so the panels sit beside it when zoomed out). Presets: ${SV_SEC_PRESETS.map(([l,n])=>`${l} ${n} × ${svRowsOf(n)}`).join(', ')}, or type any width. ${esc(svTrafficText(s))} Squares stay the same size; the sector grows or shrinks around the star in its middle, and the gates stay near its edge.</span></div>`+
   `<div class="sv-group"><span class="sv-lbl">Planet spin</span><label class="sv-field">Speed: <b data-sv-spv>${esc(svSpinText(svSpinSpeed({},it)))}</b><input type="range" min="0" max="10" value="${svSpinSpeed({},it)}" data-sv-spin></label><span class="sv-small">How fast planets and moons turn on their axis (0 stops them). Each planet can also have its own speed.</span></div>`+
   `<div class="sv-group"><span class="sv-lbl">Background nebula</span><label class="sv-field">Colour<select data-sv-bg="color">${colOpts(bg.color,true)}</select></label><label class="sv-field">Accent<select data-sv-bg="accent">${colOpts(bg.accent)}</select></label>`+
   `<label class="sv-field">Pattern<select data-sv-bg="pattern">${Object.entries(SV_NEB_PATTERNS).map(([k,l])=>`<option value="${k}"${(bg.pattern||'clouds')===k?' selected':''}>${l}</option>`).join('')}</select></label>`+
@@ -3726,12 +3734,12 @@ function svDrawGrid(x,w,h,z,sx,sy){
   for(let c=c0;c<=c1;c++)for(let r=r0;r<=r1;r++)x.fillText(svCol(c)+'-'+(r+1),x0+c*px+5,y0+r*px+14);}
  x.restore();
 }
-function svDrawRulers(x,w,h,z,sx,sy){ // rulers along the top and left edges of the screen
- const px=SV_CELL*z,x0=sx(-SV_GRID_HALF),y0=sy(-SV_GRID_HY);x.save();
- x.fillStyle='rgba(2,8,18,.82)';x.fillRect(0,0,w,18);x.fillRect(0,0,22,h);x.font='600 10px Consolas,monospace';x.textAlign='center';x.textBaseline='middle';
+function svDrawRulers(x,w,h,z,sx,sy){ // rulers along the top and left edges of the sector (or of the screen when zoomed in past them)
+ const px=SV_CELL*z,x0=sx(-SV_GRID_HALF),y0=sy(-SV_GRID_HY),x1=sx(SV_GRID_HALF),y1=sy(SV_GRID_HY),ry=Math.max(0,y0-18),rx=Math.max(0,x0-22),ax=Math.max(rx,0),bx=Math.min(w,x1),ay=Math.max(ry,0),by=Math.min(h,y1);x.save();
+ x.fillStyle='rgba(2,8,18,.82)';x.fillRect(ax,ry,bx-ax,18);x.fillRect(rx,ay,22,by-ay);x.font='600 10px Consolas,monospace';x.textAlign='center';x.textBaseline='middle';
  const step=px<(SV_GRID>26?22:16)?Math.ceil((SV_GRID>26?22:16)/px):1;
- x.fillStyle='rgba(170,215,255,.8)';for(let i=0;i<SV_GRID;i+=step){const cx=x0+(i+.5)*px;if(cx>24&&cx<w)x.fillText(svCol(i),cx,9);}
- for(let i=0;i<SV_ROWS;i+=step){const cy=y0+(i+.5)*px;if(cy>20&&cy<h)x.fillText(String(i+1),11,cy);}
+ x.fillStyle='rgba(170,215,255,.8)';for(let i=0;i<SV_GRID;i+=step){const cx=x0+(i+.5)*px;if(cx>rx+24&&cx<bx)x.fillText(svCol(i),cx,ry+9);}
+ for(let i=0;i<SV_ROWS;i+=step){const cy=y0+(i+.5)*px;if(cy>ry+20&&cy<by)x.fillText(String(i+1),rx+11,cy);}
  x.restore();x.textBaseline='alphabetic';
 }
 function svBounds(id,it,gates,s){ // [x, y, radius] in system units
