@@ -538,6 +538,7 @@ body.sv-open .toast{z-index:30}
 .sv-lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
 .sv-add{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sv-add .btn{padding:6px 4px;font-size:11px;justify-content:center;white-space:normal}
 .sv-add .btn[aria-pressed="true"]{outline:2px solid #ffcf6b;outline-offset:1px}
+.sec-presets{grid-template-columns:repeat(3,1fr);margin:6px 0}
 .sv-field{display:flex;flex-direction:column;gap:3px;font-size:11px;opacity:.95}
 .sv-field input,.sv-field select{width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid rgba(120,180,230,.35);border-radius:4px;background:rgba(0,8,16,.9);color:inherit;font:inherit;font-size:12px}
 .sv-field input[type=range]{padding:0}
@@ -713,7 +714,9 @@ const STAR_DESIGNS={
  binary:{label:'Binary',halo:4.2,haloA:.42,spike:3.2,spikeA:.32,core:1.4,binary:true},
  shattered:{label:'Shattered',halo:3.4,haloA:.34,spike:2,spikeA:.18,core:1.1,shattered:true}
 };
-const SV_GRID_MIN=26,SV_GRID_MAX=208,SV_GRID_DEF=52; // sector size = grid squares per side (each square is 1,000 units)
+const SV_GRID_MIN=26,SV_GRID_MAX=208,SV_GRID_DEF=52;
+const SV_SEC_PRESETS=[['Tiny',26],['Small',39],['Medium',52],['Large',104],['Huge',208]]; // sector scale presets (grid squares per side)
+const svSecPresetBtns=(N,attr)=>`<div class="sv-add sec-presets">${SV_SEC_PRESETS.map(([l,n])=>`<button class="btn" type="button" ${attr}="${n}" aria-pressed="${N===n}">${l}<br><small>${n}×${n}</small></button>`).join('')}</div>`; // sector size = grid squares per side (each square is 1,000 units)
 const STAR_SIZES={medium:{label:'Medium',scale:1},small:{label:'Small',scale:.7},large:{label:'Large',scale:1.4},huge:{label:'Huge',scale:1.9}};
 const STAR_SIZE_ORDER=['small','medium','large','huge'];
 function starOpt(table,v){return table[v]?v:Object.keys(table)[0];}
@@ -1091,7 +1094,7 @@ function renderPanel(){
   p.innerHTML=`<div class="panel-head"><div><div class="eyebrow">Star system</div><h2>${esc(s.name)}</h2><div class="muted">X ${Math.round(s.x)} · Y ${Math.round(s.y)}</div></div><div class="head-actions">${admin?`<button class="btn gear-btn" data-act="star-color" aria-label="Star appearance settings" aria-expanded="${colorMenuOpen}" title="Star appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/></svg></button>`:''}<button class="btn gear-btn" type="button" data-act="enter-system" title="Enter this star system" aria-label="Enter the ${esc(s.name)} star system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button><a class="btn gear-btn" href="board.html#board-${esc(sectorBoardId(s.id))}" target="reliquary-forum" rel="opener" title="Open this sector's forum board" aria-label="Open the forum board for ${esc(s.name)} in a separate window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg></a><button class="btn" data-act="close" aria-label="Back to system list">✕</button></div></div>`+
   (admin&&colorMenuOpen?`<div class="star-color-menu" role="group" aria-label="Star appearance">${[['shape','Shape',STAR_SHAPES,Object.keys(STAR_SHAPES)],['design','Design',STAR_DESIGNS,Object.keys(STAR_DESIGNS)],['size','Size',STAR_SIZES,STAR_SIZE_ORDER]].map(([f,title,table,keys])=>`<div class="field">${title}</div><div class="opt-row opt-${f}" role="group" aria-label="Star ${title.toLowerCase()}">${keys.map(k=>`<button class="btn" type="button" data-star-opt="${f}" data-value="${k}" aria-pressed="${starOpt(table,s[f])===k}">${table[k].label}</button>`).join('')}</div>`).join('')}<div class="field">Color <span class="muted">${esc(STAR_COLORS[s.starColor]?.label||'Default')}</span></div>${Object.entries(STAR_HUES).map(([hue,shades])=>`<div class="swatch-row"><span class="swatch-hue">${hue}</span>${Object.entries(shades).map(([shade,rgb])=>{const k=`${hue.toLowerCase()}-${shade.toLowerCase()}`;return `<button class="swatch" type="button" data-star-color="${k}" aria-pressed="${s.starColor===k}" aria-label="${esc(STAR_COLORS[k].label)}" title="${esc(STAR_COLORS[k].label)}" style="--sw:${rgb}"></button>`;}).join('')}</div>`).join('')}<button class="btn" type="button" data-star-color="" aria-pressed="${!s.starColor}">Default blue-white</button></div>`:'')+
   (isAdmin()?`<div class="traffic-control"><div class="field">System state</div><div class="state-picker" role="group" aria-label="System state">${Object.entries(SYSTEM_STATES).map(([k,c])=>`<button class="btn state-${k}" type="button" data-state="${k}" aria-pressed="${(s.state||'peace')===k}">${c.label}</button>`).join('')}</div></div>`:`<div class="traffic-control"><div class="field">System state <strong class="state-text-${s.state||'peace'}">${systemState(s).label}</strong></div></div>`)+
-  (isAdmin()?`<div class="traffic-control"><label class="field">Sector size: grid squares per side <span class="muted">(${SV_GRID_MIN} to ${SV_GRID_MAX}; standard ${SV_GRID_DEF})</span><input type="number" min="${SV_GRID_MIN}" max="${SV_GRID_MAX}" step="1" value="${svGridN(s)}" data-sec-grid aria-label="Grid squares per side"></label><div class="muted">${svGridN(s)} × ${svGridN(s)} squares: A-1 to ${svCol(svGridN(s)-1)}-${svGridN(s)}</div></div>`:`<div class="traffic-control"><div class="field">Sector size <strong>${svGridN(s)} × ${svGridN(s)} squares</strong></div></div>`)+
+  (isAdmin()?`<div class="traffic-control"><label class="field">Sector size: grid squares per side <span class="muted">(${SV_GRID_MIN} to ${SV_GRID_MAX}; standard ${SV_GRID_DEF})</span><input type="number" min="${SV_GRID_MIN}" max="${SV_GRID_MAX}" step="1" value="${svGridN(s)}" data-sec-grid aria-label="Grid squares per side"></label>${svSecPresetBtns(svGridN(s),'data-sec-preset')}<div class="muted">${svGridN(s)} × ${svGridN(s)} squares: A-1 to ${svCol(svGridN(s)-1)}-${svGridN(s)}</div></div>`:`<div class="traffic-control"><div class="field">Sector size <strong>${svGridN(s)} × ${svGridN(s)} squares</strong></div></div>`)+
   (s.notes&&!admin?`<p class="notes">${esc(s.notes)}</p>`:'')+
   `<div class="eyebrow" style="margin-top:12px">Gate lanes (${links.length})</div>`+
   (links.length?`<ul class="list">${links.map(l=>{const o=sys(l.a===s.id?l.b:l.a);if(isAdmin())return `<li class="lane-row"><button class="btn" data-go="${esc(o.id)}">${esc(s.name)} ⟷ ${esc(o.name)}</button><label class="lane-cond-select cond-sel-${l.condition||'open'}"><span class="screen-reader">Condition of lane to ${esc(o.name)}</span><select data-lane-condition="${esc(l.id)}">${Object.entries(LANE_CONDITIONS).map(([k,c])=>`<option value="${k}"${(l.condition||'open')===k?' selected':''}>${c.label}</option>`).join('')}</select></label></li>`;
@@ -1124,6 +1127,7 @@ function renderPanel(){
  const lk=selected&&KIND_OF[selected.type];if(lk&&isAdmin()&&locks[lk])p.querySelector('.panel-head')?.insertAdjacentHTML('afterend',`<p class="lock-note">🔒 ${LOCK_KINDS[lk]} are locked. Unlock them from Locks to edit.${lk==='systems'?' System state can still be changed.':lk==='lanes'?' Lane condition can still be changed.':''}</p>`);
 }
 $('panel').addEventListener('click',e=>{
+ const sp=e.target.closest('[data-sec-preset]');if(sp&&isAdmin()){svSetSecSize(sys(selected?.id),+sp.dataset.secPreset);renderPanel();return;}
  const go=e.target.closest('[data-go]');if(go){const s=sys(go.dataset.go);if(s){selected={type:'system',id:s.id};flyTo(s);renderPanel();}return;}
  const gn=e.target.closest('[data-go-neb]');if(gn){if(isAdmin()&&locks.nebulae)return;const n=neb(gn.dataset.goNeb);if(n){selected={type:'nebula',id:n.id};cam.x=n.x;cam.y=n.y;cam.zoom=clamp(Math.min(W,H)*.42/(n.size*n.stretch),ZMIN,Math.max(cam.zoom,.3));dirty=true;renderPanel();}return;}
  const nb=e.target.closest('[data-neb-style],[data-neb-color],[data-neb-accent]');if(nb){const n=neb(selected?.id);if(!n||!canEdit('nebulae'))return;if(nb.dataset.nebStyle)n.style=nb.dataset.nebStyle;if(nb.dataset.nebColor)n.color=nb.dataset.nebColor;if(nb.dataset.nebAccent)n.accent=nb.dataset.nebAccent;save();renderPanel();dirty=true;return;}
@@ -1379,11 +1383,11 @@ function sparkle(){
  musicLater(sparkle,rint(3500,9000));
 }
 // Short, quiet radio key-up and release tones.
-function radioTone(end){
+function radioTone(end,dest){
  const ctx=audio.ctx,now=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
  o.type='sine';o.frequency.setValueAtTime(end?1100:1450,now);if(end)o.frequency.setValueAtTime(820,now+.05);
  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.03,now+.005);g.gain.setValueAtTime(.03,now+(end?.09:.05));g.gain.linearRampToValueAtTime(0,now+(end?.1:.06));
- o.connect(g);g.connect(audio.radioIn);o.start(now);o.stop(now+.12);
+ o.connect(g);g.connect(dest||audio.radioIn);o.start(now);o.stop(now+.12);
 }
 function loadRadio(){
  if(audio.libPromise)return audio.libPromise;
@@ -1421,6 +1425,7 @@ function transmitRecorded(g){
  const lines=ex.lines.slice();audio.vi+=lines.length;
  const next=()=>{
   if(!audio.radioOn||g!==audio.gen)return;
+  if(SVR.on&&SV.open){audioLater(next,1500);return;} // the sector radio has the channel
   if(!lines.length){audioLater(()=>transmitRecorded(g),rint(3000,8000));return;}
   const [v,i]=lines.shift(),name=audio.lib.voices[v],[off,dur]=audio.lib.clips[name][i];
   logIntercept(ex.text?.[ex.lines.length-lines.length-1]);
@@ -1720,7 +1725,7 @@ $('radio-toggle').addEventListener('click',()=>setRadioOn(!audio.radioOn));
 for(const k of ['music','radio']){
  const el=$('vol-'+k);el.value=Math.round(audio.vol[k]*100);
  el.addEventListener('input',()=>{audio.vol[k]=+el.value/100;try{localStorage.setItem(AUDIO_VOL_KEY,JSON.stringify(audio.vol));}catch(err){}
-  if(audio.ready&&audio[k+'On'])audio[k].gain.setTargetAtTime(level(k),audio.ctx.currentTime,.08);});
+  if(audio.ready&&audio[k+'On'])audio[k].gain.setTargetAtTime(level(k),audio.ctx.currentTime,.08);if(k==='radio')svRadioLevel();});
 }
 // Volume knobs (Eisdon interface) and digital meters (Gallia interface): turn by dragging, the mouse wheel or the arrow keys; they drive the hidden sliders.
 function syncKnob(k){const el=$('vol-'+k),kn=document.querySelector(`[data-vol-knob="${k}"]`),v=+el.value;kn.setAttribute('aria-valuenow',String(v));kn.setAttribute('aria-valuetext',v+'%');kn.firstElementChild.style.setProperty('--rot',(-135+v*2.7)+'deg');kn.style.setProperty('--lvl',String(v));kn.style.setProperty('--lvlp',v+'%');}
@@ -2410,13 +2415,11 @@ function sanitizeInterior(v,oldK){
  for(const o of v.objects.slice(0,300)){
   if(!o||!SV_TYPES[o.type]||typeof o.id!=='string'||!o.id||ids.has(o.id))continue;ids.add(o.id);
   const c={id:o.id.slice(0,24),type:o.type,name:str(o.name,80),x:num(o.x,0,-SV_ABS,SV_ABS),y:num(o.y,0,-SV_ABS,SV_ABS),seed:Number.isInteger(o.seed)?o.seed:svHash(o.id)};
-  const orb=()=>{if(typeof o.orbit==='string'&&o.orbit){c.orbit=o.orbit.slice(0,24);c.orbitR=Math.round(num(o.orbitR,3000,100,120000));if(o.orbitT!=null||o.orbit!=='star')c.orbitT=Math.round(num(o.orbitT,360,60,10800));c.orbitA=num(o.orbitA,0,0,360);c.orbitDir=+o.orbitDir===-1?-1:1;if(['star','star2','bary'].includes(o.orbitC))c.orbitC=o.orbitC;}}; // orbits (see svOrbitPlan)
-  if(o.type==='planet'){c.style=PLANET_STYLES[o.style]?o.style:'rocky';c.size=Math.round(num(o.size,1000,40,40000));c.moon=!!o.moon;c.rings=!!o.rings;c.habitable=!!o.habitable;c.docks=Math.round(num(o.docks,2,1,4));c.traffic=Math.round(num(o.traffic,5,0,10));orb();}
+  if(o.type==='planet'){c.style=PLANET_STYLES[o.style]?o.style:'rocky';c.size=Math.round(num(o.size,1000,40,40000));c.moon=!!o.moon;c.rings=!!o.rings;c.habitable=!!o.habitable;c.docks=Math.round(num(o.docks,2,1,4));c.traffic=Math.round(num(o.traffic,5,0,10));if(o.spin!=null&&o.spin!=='')c.spin=Math.round(num(o.spin,3,0,10));}
   else if(o.type==='asteroid'){c.size=Math.round(num(o.size,120,10,800));c.style=SV_ROCK_STYLES[o.style]?o.style:'rocky';c.rot=Math.round(num(o.rot,0,0,359));}
-  else if(o.type==='cluster'){c.count=Math.round(num(o.count,60,5,3000));c.spread=Math.round(num(o.spread,800,150,30000));c.style=SV_ROCK_STYLES[o.style]?o.style:'rocky';c.shape=o.shape==='belt'?'belt':'field';c.ecc=num(o.ecc,1,1,4);c.tilt=Math.round(num(o.tilt,0,0,180));c.arc=Math.round(num(o.arc,360,20,360));c.clump=num(o.clump,.3,0,1);c.rot=Math.round(num(o.rot,0,0,359));if(c.shape==='field')orb();}
+  else if(o.type==='cluster'){c.count=Math.round(num(o.count,60,5,3000));c.spread=Math.round(num(o.spread,800,150,30000));c.style=SV_ROCK_STYLES[o.style]?o.style:'rocky';c.shape=o.shape==='belt'?'belt':'field';c.ecc=num(o.ecc,1,1,4);c.tilt=Math.round(num(o.tilt,0,0,180));c.arc=Math.round(num(o.arc,360,20,360));c.clump=num(o.clump,.3,0,1);c.rot=Math.round(num(o.rot,0,0,359));}
   else if(o.type==='buoy')c.links=Array.isArray(o.links)?o.links.filter(x=>typeof x==='string').slice(0,8).map(x=>x.slice(0,24)):[];
-  else{c.style=STATION_STYLES[o.style]?o.style:'ring';c.size=STATION_SIZES[o.size]?o.size:'medium';
-   if(o.orbit!=='star')orb();}
+  else{c.style=STATION_STYLES[o.style]?o.style:'ring';c.size=STATION_SIZES[o.size]?o.size:'medium';}
   out.objects.push(c);
  }
  const bu=new Set(out.objects.filter(o=>o.type==='buoy').map(o=>o.id));for(const o of out.objects)if(o.type==='buoy')o.links=[...new Set(o.links.filter(x=>bu.has(x)&&x!==o.id))];
@@ -2427,41 +2430,42 @@ function sanitizeInterior(v,oldK){
   const old=o.moon?[60,1000]:SV_GIANTS.includes(o.style)?[1800,4500]:[500,2000],[a,b]=svSizeRange(o),f=clamp((o.size-old[0])/(old[1]-old[0]),0,1);o.size=Math.round(a+f*(b-a));}
  if(ver===2){const k=+oldK>=1&&+oldK<=8?+oldK:2;for(const o of out.objects)if(o.type==='planet'){o.size=o.size/k;const [a,b]=svSizeRange(o);o.size=Math.round(clamp(o.size,a,b));}} // sizes from the short-lived ×1-×8 version
 
- if(v.orb&&typeof v.orb==='object')out.orb={speed:num(v.orb.speed,4,0,10)}; // planet orbit speed (0 = still)
+ if(typeof v.star==='string'&&SV_STAR_DIRS[v.star])out.star=v.star; // star side or corner chosen by the administrator
+ if(v.spin!=null)out.spin=Math.round(num(v.spin,3,0,10)); // planet spin speed for the system (0 = still)
  if(!out.objects.some(o=>o.type==='control'))out.objects.unshift({id:'control',type:'control',name:'',x:9000,y:0,seed:1,style:'ring',size:'large'});
  return out;
 }
 function svGenerate(s,seed){
  const r=rng(seed??svHash(s.id)),pick=a=>a[Math.floor(r()*a.length)],cols=Object.keys(NEBULA_COLORS).filter(c=>c!=='dust'),objs=[],C=1000,H=svGridN(s)*500;
- const SS=svStars(s),bin=SS.length>1,starR=6*C*(STAR_SIZES[s.size]?.scale||1),inner=bin?2*C:starR*2.05+C,outer=H*12/13-C,ext=o=>o.type==='planet'?o.size*(o.rings?1.9:1):o.type==='cluster'?o.spread:400;
- const free=(x,y,rad,gap=.7*C)=>SS.every(q=>Math.hypot(x-q.x,y-q.y)>q.r*2.05+rad+.5*C)&&Math.hypot(x,y)+rad<outer&&objs.every(o=>Math.hypot(o.x-x,o.y-y)>rad+ext(o)+gap);
+ const SS=svStars(s),bin=SS.length>1,inner=2*C,outer=H*12/13-C,clear=(x,y,rad)=>SS.every(q=>Math.hypot(x-q.x,y-q.y)>q.r+svCorona(q)+rad+C),ext=o=>o.type==='planet'?o.size*(o.rings?1.9:1):o.type==='cluster'?o.spread:400;
+ const free=(x,y,rad,gap=.7*C)=>clear(x,y,rad)&&Math.hypot(x,y)+rad<outer&&objs.every(o=>Math.hypot(o.x-x,o.y-y)>rad+ext(o)+gap);
  const place=(dMin,dMax,rad)=>{dMax=Math.max(dMin,dMax);for(let i=0;i<60;i++){const a=r()*Math.PI*2,d=dMin+r()*(dMax-dMin),x=Math.cos(a)*d,y=Math.sin(a)*d;if(free(x,y,rad))return [Math.round(x),Math.round(y)];}return null;};
  const cp=place(inner,inner+2.5*C,200)||[Math.round(inner+C),0];objs.push({id:'control',type:'control',name:'',x:cp[0],y:cp[1],seed:Math.floor(r()*1e9),style:pick(['ring','hub','spindle','twinring','wheel','sphere','dockring','hexhub']),size:'large'});
  const np=Math.floor(r()*4),num=['I','II','III','IV','V'],rocky=Object.keys(PLANET_STYLES).filter(k=>!SV_GIANTS.includes(k));
  for(let i=0;i<np;i++){const giant=r()<.3,size=Math.round(giant?(.5+r())*C:(.25+r()*.6)*C),rings=r()<(giant?.5:.15),pp=place(inner+size,outer-size,size*(rings?1.9:1));if(!pp)continue;
   const seed=Math.floor(r()*1e9),style=giant?pick(SV_GIANTS):pick(rocky),pl={id:'p'+i,type:'planet',name:`${s.name} ${num[i]}`,x:pp[0],y:pp[1],seed,style,size,rings,habitable:SV_HABITABLE.includes(style)&&seed%4!==0,docks:1+seed%3,traffic:3+seed%5};objs.push(pl);
   if(r()<(giant?.7:.4)){const ms=Math.round((.125+r()*.3)*C),a=r()*Math.PI*2,d=size*(rings?2.1:1.3)+ms+.5*C,mx=Math.round(pl.x+Math.cos(a)*d),my=Math.round(pl.y+Math.sin(a)*d);
-   if(SS.every(q=>Math.hypot(mx-q.x,my-q.y)>q.r*2.2+ms+.5*C)&&Math.hypot(mx,my)+ms<outer)objs.push({id:'m'+i,type:'planet',moon:true,name:`${pl.name}-a`,x:mx,y:my,seed:Math.floor(r()*1e9),style:pick(['barren','rocky','ice','ash','frozen']),size:ms,rings:false,habitable:false,docks:1,traffic:3});}}
+   if(clear(mx,my,ms)&&Math.hypot(mx,my)+ms<outer)objs.push({id:'m'+i,type:'planet',moon:true,name:`${pl.name}-a`,x:mx,y:my,seed:Math.floor(r()*1e9),style:pick(['barren','rocky','ice','ash','frozen']),size:ms,rings:false,habitable:false,docks:1,traffic:3});}}
  const rs=Object.keys(SV_ROCK_STYLES),nc=Math.floor(r()*3);for(let i=0;i<nc;i++){const spread=Math.round((.6+r()*2.2)*C),pp=place(inner+spread,outer-spread,spread);if(pp)objs.push({id:'c'+i,type:'cluster',name:'Asteroid field',x:pp[0],y:pp[1],seed:Math.floor(r()*1e9),count:Math.round(80+r()*320),spread,style:pick(rs),shape:'field'});}
- if(!bin&&r()<.35){const d=inner+2*C+r()*Math.max(0,outer-inner-6*C),a=r()*6.283;objs.push({id:'belt',type:'cluster',name:'Asteroid belt',x:Math.round(Math.cos(a)*d),y:Math.round(Math.sin(a)*d),seed:Math.floor(r()*1e9),count:Math.round(900+r()*1100),spread:Math.round((1+r()*2.5)*C),style:pick(['rocky','rocky','ice','carbon','iron','metal']),shape:'belt'});}
+ if(!bin&&r()<.35){const q=SS[0],D0=Math.hypot(q.x,q.y)||1,d=q.r+svCorona(q)+3*C+r()*H*1.1,a=Math.atan2(-q.y,-q.x)+(r()-.5)*Math.min(.6,H/D0);objs.push({id:'belt',type:'cluster',name:'Asteroid belt',x:Math.round(q.x+Math.cos(a)*d),y:Math.round(q.y+Math.sin(a)*d),seed:Math.floor(r()*1e9),count:Math.round(900+r()*1100),spread:Math.round((1+r()*2.5)*C),style:pick(['rocky','rocky','ice','carbon','iron','metal']),shape:'belt'});}
  if(r()<.45){const pp=place(inner,outer-C,250);if(pp)objs.push({id:'s0',type:'station',name:`${s.name} Station`,x:pp[0],y:pp[1],seed:Math.floor(r()*1e9),style:pick(SV_GEN_STATIONS),size:pick(['small','medium','medium','large'])});}
  return sanitizeInterior({v:4,bg:{color:pick(cols),accent:pick(cols),density:Math.round((.35+r()*.45)*100)/100,stars:.7},objects:objs});
 }
 const SV={K:0,linking:null,linkTool:false,lanes:svPref('lanes',false),mouse:null,grid:svPref('grid',true),snap:svPref('snap',false),open:false,id:null,cam:{x:0,y:0,z:.2},sel:null,placing:null,drag:null,down:null,gen:new Map(),cache:new Map(),bgKey:'',bgCanvas:null,stars:null,tr:null,admin:null,last:0,saveTimer:0};
 const svCanvas=()=>$('sv-canvas');
 function svSys(){return sys(SV.id);}
-function svInterior(s=svSys()){if(!s)return null;if(s.interior){if(!s.interior.orb)svOrbitSetup(s.interior,s);return s.interior;}const gk=s.id+'|'+svGridN(s)+'|'+(s.design==='binary'?'b':'');let g=SV.gen.get(gk);if(!g){g=svGenerate(s);svOrbitSetup(g,s);SV.gen.set(gk,g);}return g;}
+function svInterior(s=svSys()){if(!s)return null;if(s.interior)return s.interior;const gk=s.id+'|'+svGridN(s)+'|'+(s.design==='binary'?'b':'');let g=SV.gen.get(gk);if(!g){g=svGenerate(s);SV.gen.set(gk,g);}return g;}
 function svOwn(){const s=svSys();if(!s)return null;if(!s.interior)s.interior=JSON.parse(JSON.stringify(svInterior(s)));return s.interior;} // the editable copy
 function svCommit(msg){ // admin edits save to the shared starmap (batched)
- if(!isAdmin())return;clearTimeout(SV.saveTimer);SV.saveTimer=setTimeout(()=>{const s=SV.open&&svSys();if(s&&s.interior)svOrbitTick(s.interior,s);save();dirty=true;},350);if(msg)toast(msg);
+ if(!isAdmin())return;clearTimeout(SV.saveTimer);SV.saveTimer=setTimeout(()=>{save();dirty=true;},350);if(msg)toast(msg);
 }
 function svObj(id){const it=svInterior();return it&&it.objects.find(o=>o.id===id);}
-function svGates(s){
+function svGates(s){const stars=svStars(s);
  return lanesOf(s.id).map(l=>{const o=sys(l.a===s.id?l.b:l.a);if(!o)return null;const a=Math.atan2(o.y-s.y,o.x-s.x);
   const cond=l.condition==='closed'?'closed':(isHostile(s)||isHostile(o))?'caution':(l.condition||'open');
-  return {id:'gate:'+l.id,lane:l,to:o,x:Math.cos(a)*SV_GATE_R,y:Math.sin(a)*SV_GATE_R,angle:a,cond};}).filter(Boolean);
+  let gr=SV_GATE_R;const ok=()=>stars.every(q=>Math.hypot(Math.cos(a)*gr-q.x,Math.sin(a)*gr-q.y)>q.r+svCorona(q)*.6+2*SV_CELL);while(gr>SV_GATE_R*.3&&!ok())gr-=SV_CELL/2; // pulled in if the star is in the way
+  return {id:'gate:'+l.id,lane:l,to:o,x:Math.cos(a)*gr,y:Math.sin(a)*gr,angle:a,cond};}).filter(Boolean);
 }
-// The star is huge and sits at the edge of the system, past the gates, on one side or corner (interior.star).
 const SV_STAR_DIRS={n:['Top',0,-1],ne:['Top right',.7071,-.7071],e:['Right',1,0],se:['Bottom right',.7071,.7071],s:['Bottom',0,1],sw:['Bottom left',-.7071,.7071],w:['Left',-1,0],nw:['Top left',-.7071,-.7071]};
 // Automatic position: the side or corner farthest from every gate (so the star never sits on a gate); the
 // administrator can pick a side instead. The star is so large that only part of it shows when the whole system is in view.
@@ -2470,14 +2474,41 @@ function svStarDir(s){
  let best=keys[off],gap=-1;for(let i=0;i<8;i++){const k=keys[(off+i)%8],d=SV_STAR_DIRS[k],a=Math.atan2(d[2],d[1]),g=gates.length?Math.min(...gates.map(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))))):9;if(g>gap+1e-6){gap=g;best=k;}}
  return best;
 }
-// Stars: one in the middle of the sector, or for a Binary system two stars on opposite sides of the sector, on the
-// axis (across, down or either diagonal) that keeps farthest from the gates.
+// Stars: one huge star (two for a Binary system, on opposite sides) beyond the edge of the sector, on the side or
+// corner farthest from the gates, or where the administrator puts it (interior.star). Only its edge shows: a small
+// star bulges in from the side; a Huge star is so big that only a gentle curve of it crosses the sector.
+// Radius in half-sector widths, and how far its edge reaches into the sector (also in half-sector widths, from a side;
+// about twice that from a corner). A Shattered star sits right on the edge, so its broken core and fragments show.
+const SV_STAR_K={small:.6,medium:1.1,large:2,huge:4};
+function svStarSide(s){const v=s&&s.interior&&s.interior.star;return SV_STAR_DIRS[v]?v:svStarDir(s);}
+function svStarPos(dir,H,R,d){const v=SV_STAR_DIRS[dir]||SV_STAR_DIRS.e;if(!(v[1]&&v[2]))return [v[1]*(H+R-d),v[2]*(H+R-d)];
+ const k=d>=R?0:R-d*2.2;return [Math.sign(v[1])*H+v[1]*k,Math.sign(v[2])*H+v[2]*k];} // d>=R: centred on the corner
 function svStars(s){
- const R=6*SV_CELL*(STAR_SIZES[s.size]?.scale||1);if(s.design!=='binary')return [{id:'star',x:0,y:0,r:R}];
- const H=svGridN(s)*SV_CELL/2,D=H*.6,gs=lanesOf(s.id).map(l=>{const o=sys(l.a===s.id?l.b:l.a);return o?Math.atan2(o.y-s.y,o.x-s.x):null;}).filter(a=>a!==null);
- let best=0,gap=-1;for(const a of [0,Math.PI/4,Math.PI/2,Math.PI*3/4].map(v=>v+(svHash(s.id+'bin')%2?0:0))){const g=gs.length?Math.min(...gs.flatMap(b=>[a,a+Math.PI].map(c=>Math.abs(Math.atan2(Math.sin(c-b),Math.cos(c-b)))))):9;if(g>gap+1e-6){gap=g;best=a;}}
- return [{id:'star',x:Math.round(Math.cos(best)*D),y:Math.round(Math.sin(best)*D),r:R*.8,label:'A'},{id:'star2',x:-Math.round(Math.cos(best)*D),y:-Math.round(Math.sin(best)*D),r:R*.65,label:'B'}];
+ const H=svGridN(s)*SV_CELL/2,sz=STAR_SIZES[s.size]?s.size:'medium',sc=STAR_SIZES[sz].scale,dir=svStarSide(s),shat=s.design==='shattered';
+ const R0=shat?H*.28*sc:H*SV_STAR_K[sz],d0=shat?R0:H*(.12+.06*sc),mk=(id,dr,R,d,label)=>{const [x,y]=svStarPos(dr,H,R,d);return {id,x:Math.round(x),y:Math.round(y),r:Math.round(R),c:Math.round(Math.min(R*.6,H*.14)),dir:dr,label};};
+ if(s.design!=='binary')return [mk('star',dir,R0,d0)];
+ const keys=Object.keys(SV_STAR_DIRS),opp=keys[(keys.indexOf(dir)+4)%8];
+ return [mk('star',dir,R0*.8,d0*.9,'A'),mk('star2',opp,R0*.65,d0*.75,'B')];
 }
+// how far a star's glow reaches past its edge (world units)
+const svCorona=st=>st.c||0;
+// A circle on the canvas. A giant one (radius in the tens of thousands of pixels) is drawn as just the part of it
+// near the screen, so the canvas never has to handle enormous numbers.
+function svDiscPath(x,cx,cy,r,w,h){
+ if(r<6e4){x.arc(cx,cy,r,0,Math.PI*2);return;}
+ const mx=w/2,my=h/2,dist=Math.hypot(mx-cx,my-cy),D=Math.hypot(w,h);
+ if(dist<r-D){x.rect(-10,-10,w+20,h+20);return;}if(dist>r+D)return;
+ const a0=Math.atan2(my-cy,mx-cx),span=Math.min(Math.PI,D*1.5/r),n=48,ri=r-D*3;
+ for(let i=0;i<=n;i++){const a=a0-span+2*span*i/n;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}
+ x.lineTo(cx+Math.cos(a0+span)*ri,cy+Math.sin(a0+span)*ri);x.lineTo(cx+Math.cos(a0-span)*ri,cy+Math.sin(a0-span)*ri);x.closePath();}
+// a gradient running inward from a star's edge (stops as [depth in screen pixels, colour]); works at any size
+function svLimbGrad(x,cx,cy,r,w,h,stops){const a=Math.atan2(h/2-cy,w/2-cx),ex=cx+Math.cos(a)*r,ey=cy+Math.sin(a)*r,L=Math.max(1,stops[stops.length-1][0]);
+ const g=x.createLinearGradient(ex,ey,ex-Math.cos(a)*L,ey-Math.sin(a)*L);for(const [d,c] of stops)g.addColorStop(Math.min(1,d/L),c);return g;}
+// an outline circle at any size (only the part near the screen for a giant one)
+function svArcPath(x,cx,cy,r,w,h){if(r<6e4){x.arc(cx,cy,r,0,Math.PI*2);return;}const D=Math.hypot(w,h),dist=Math.hypot(w/2-cx,h/2-cy);if(Math.abs(dist-r)>D)return;const a0=Math.atan2(h/2-cy,w/2-cx),span=Math.min(Math.PI,D*1.5/r);for(let i=0;i<=48;i++){const a=a0-span+2*span*i/48;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}}
+// the centre that asteroid belts circle: the star, or between the two stars of a binary
+function svBeltC(){return SV.beltC||{x:0,y:0};}
+function svSetBeltC(stars){SV.beltC=stars.length>1?{x:0,y:0}:{x:stars[0].x,y:stars[0].y};}
 function svStar(s,it){return svStars(s)[0];}
 function svLitStar(wx,wy){const st=SV.starsNow||[{x:0,y:0,r:1}];if(st.length===1)return st[0];let b=st[0],bv=-1;for(const q of st){const v=q.r*q.r/((q.x-wx)**2+(q.y-wy)**2+1);if(v>bv){bv=v;b=q;}}return b;} // the star that lights a point
 function svName(o,s){return o.type==='control'?(o.name||`${s.name} Traffic Control`):(o.name||SV_TYPES[o.type]);}
@@ -2501,7 +2532,7 @@ function svReopen(){ // after a refresh: reopen the sector once its system is on
 }
 addEventListener('pagehide',svRemember);
 function svOpen(id){svGridUI();
- const s=sys(id);if(!s)return;SV.reopenDone=true;svApplyScale(s);SV.open=true;SV.id=id;SV.sel=null;SV.placing=null;SV.drag=null;SV.tr=null;SV.bgKey='';
+ const s=sys(id);if(!s)return;SV.reopenDone=true;svApplyScale(s);svSetBeltC(svStars(s));svApplyScale(s);SV.open=true;SV.id=id;SV.sel=null;SV.placing=null;SV.drag=null;SV.tr=null;SV.bgKey='';
  $('sv').hidden=false;document.body.classList.add('sv-open');$('sv-name').textContent=s.name;svFit();svTools();svInfo();svHint();svCtxUI();
  svCanvas().focus({preventScroll:true});requestAnimationFrame(svFrame);svRemember();
 }
@@ -2526,8 +2557,8 @@ function svTools(){
  el.innerHTML=`<h3>Admin tools</h3><p class="sv-small">Only you can change this system. Changes save automatically.</p>`+
   `<div class="sv-group"><span class="sv-lbl">Add</span><div class="sv-add">${Object.entries(SV_ADD).map(([t,l])=>`<button class="btn" type="button" data-sv-add="${t}" aria-pressed="${SV.placing===t}">${l}</button>`).join('')}</div></div>`+
   `<div class="sv-group"><span class="sv-lbl">Buoy lanes</span><button class="btn" type="button" data-sv-linktool aria-pressed="${SV.linkTool}">Link buoys</button><label class="sv-check"><input type="checkbox" data-sv-lanes${SV.lanes?' checked':''}> Show buoy lanes</label><span class="sv-small">Place buoys with Add, then use Link buoys: click one buoy, then the next. Clicking two connected buoys disconnects them.</span></div>`+
-  `<div class="sv-group"><span class="sv-lbl">Sector size</span><label class="sv-field">Grid squares per side (${SV_GRID_MIN} to ${SV_GRID_MAX})<input type="number" min="${SV_GRID_MIN}" max="${SV_GRID_MAX}" step="1" value="${svGridN(s)}" data-sv-secsize></label><span class="sv-small">${svGridN(s)} × ${svGridN(s)} squares, A-1 to ${svCol(svGridN(s)-1)}-${svGridN(s)}. Squares stay the same size; the sector grows or shrinks around the star, and the gates stay near its edge.</span></div>`+
-  `<div class="sv-group"><span class="sv-lbl">Orbits</span><label class="sv-field">Planet speed: <b data-sv-osv>${esc(svOrbSpeedText(it,s))}</b><input type="range" min="0" max="10" value="${it.orb?it.orb.speed:0}" data-sv-orbspeed></label><span class="sv-small">How fast planets travel around the star (0 stops them). Inner planets move faster than outer ones. Even the top speed is slow enough for shuttles to catch up. Moons and stations are set on each one.</span></div>`+
+  `<div class="sv-group"><span class="sv-lbl">Sector size</span><label class="sv-field">Grid squares per side (${SV_GRID_MIN} to ${SV_GRID_MAX})<input type="number" min="${SV_GRID_MIN}" max="${SV_GRID_MAX}" step="1" value="${svGridN(s)}" data-sv-secsize></label>${svSecPresetBtns(svGridN(s),'data-sv-secpreset')}<span class="sv-small">${svGridN(s)} × ${svGridN(s)} squares, A-1 to ${svCol(svGridN(s)-1)}-${svGridN(s)}. Presets: Tiny 26, Small 39, Medium 52, Large 104, Huge 208, or type any size. ${esc(svTrafficText(s))} Squares stay the same size; the sector grows or shrinks around its middle, the gates stay near its edge and the star stays at its side or corner, scaled with it.</span></div>`+
+  `<div class="sv-group"><span class="sv-lbl">Planet spin</span><label class="sv-field">Speed: <b data-sv-spv>${esc(svSpinText(svSpinSpeed({},it)))}</b><input type="range" min="0" max="10" value="${svSpinSpeed({},it)}" data-sv-spin></label><span class="sv-small">How fast planets and moons turn on their axis (0 stops them). Each planet can also have its own speed.</span></div>`+
   `<div class="sv-group"><span class="sv-lbl">Background nebula</span><label class="sv-field">Colour<select data-sv-bg="color">${colOpts(bg.color,true)}</select></label><label class="sv-field">Accent<select data-sv-bg="accent">${colOpts(bg.accent)}</select></label>`+
   `<label class="sv-field">Pattern<select data-sv-bg="pattern">${Object.entries(SV_NEB_PATTERNS).map(([k,l])=>`<option value="${k}"${(bg.pattern||'clouds')===k?' selected':''}>${l}</option>`).join('')}</select></label>`+
   [['density','Density',bg.density],['bright','Brightness',(bg.bright??1)/2],['scale','Cloud size',((bg.scale??1)-.3)/2.2],['mix','Accent amount',bg.mix??.32],['dust','Dark dust lanes',bg.dust??.5],['stars','Star field',bg.stars]].map(([k,l,v])=>`<label class="sv-field">${l}<input type="range" min="0" max="100" value="${Math.round(v*100)}" data-sv-bg="${k}"></label>`).join('')+
@@ -2547,38 +2578,54 @@ function svShipStatus(sh){const s=svSys(),it=svInterior(s),gates=svGates(s),to=s
  return [dest,st];}
 function svShipInfo(){const el=$('sv-info'),sh=SV.follow;if(!sh)return false;const [dest,st]=svShipStatus(sh);
  el.innerHTML=`<div class="sv-ih"><div><span class="eyebrow">${esc(SV_SHIP_NAMES[sh.kind]||'Ship')} · camera locked</span><h3>${esc(sh.call)}</h3></div><button class="btn sv-x" type="button" data-sv-desel aria-label="Close details">✕</button></div><dl class="sv-dl">${sh.grp?`<dt>Group</dt><dd>${esc(sh.grp.name)} · ${sh.grp.n} ships</dd><dt>Formation</dt><dd>${esc(SV_FORMS[sh.grp.form])}</dd>`:''}<dt>Heading to</dt><dd data-sv-ship-dest>${esc(dest)}</dd><dt>Status</dt><dd data-sv-ship-st>${esc(st)}</dd></dl><button class="btn" type="button" data-sv-unfollow>Unlock camera</button><p class="sv-small">Dragging or W A S D also unlocks the camera. Zoom still works.</p>`;return true;}
+// Category filters for the style pickers in a planet's or station's details (admin): only the matching types are listed.
+const PLANET_CATS={habitable:['Habitable',['terran','ocean','jungle','swamp','tundra','coral','city','eyeball']],rocky:['Rocky and barren',['rocky','barren','desert','ash','shattered']],
+ ice:['Ice and frozen',['ice','frozen','tundra','icegiant']],hot:['Hot and volcanic',['lava','ash','inferno','desert','glassed']],exotic:['Exotic',['toxic','coral','crystal','eyeball']],
+ ruined:['Ruined and destroyed',['ruined','glassed','destroyed','shattered']],giant:['Gas giants',['gas','storm','icegiant','inferno']]};
+const STATION_ROLES={military:['Military',['cross','trident','eis-bastion','eis-silo','eis-bulwark','eis-citadel','gal-battleship','gal-fort','gal-prison','sec-spire','sec-prism','sec-sentinel']],
+ industry:['Industry and mining',['lattice','shipyard','fueldepot','refinery','eis-foundry','eis-mine','eis-drydock','eis-ironworks','eis-oredepot','gal-mining','gal-shipyard','gal-depot','sec-crescent']],
+ trade:['Trade and docking',['spindle','hub','outpost','hexhub','starport','dockring','eis-frontier','gal-dockring','gal-trade','gal-freeport']],
+ habitat:['Habitats and colonies',['ring','twinring','wheel','cylinder','sphere','habitat','tower','saucer','crescent','sec-halo','sec-lotus','sec-arcology','sec-ark']],
+ research:['Research and communications',['relay','observatory','gyroscope','gal-research','sec-nexus','sec-sensor']]};
+SV.flt={planet:'',faction:'',role:''};
+function svFltSel(k,label,opts){return `<label class="sv-field">${label}<select data-sv-flt="${k}"><option value="">All</option>${opts.map(([v,l])=>`<option value="${v}"${SV.flt[k]===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`;}
+function svPlanetTypeSel(o){const cat=PLANET_CATS[SV.flt.planet],ks=Object.keys(PLANET_STYLES).filter(k=>!cat||cat[1].includes(k));if(!ks.includes(o.style))ks.unshift(o.style);
+ return svFltSel('planet','Filter types',Object.entries(PLANET_CATS).map(([k,[l]])=>[k,l]))+`<label class="sv-field">Type<select data-sv-f="style">${ks.map(k=>`<option value="${k}"${k===o.style?' selected':''}>${esc(PLANET_STYLES[k])}</option>`).join('')}</select></label>`;}
+function svStationDesignSel(o){const role=STATION_ROLES[SV.flt.role],groups=STATION_GROUPS.filter(([g])=>!SV.flt.faction||g===SV.flt.faction).map(([g,m])=>[g,Object.keys(m).filter(k=>!role||role[1].includes(k)).map(k=>[k,m[k]])]).filter(([,ks])=>ks.length);
+ const shown=groups.some(([,ks])=>ks.some(([k])=>k===o.style)),cur=shown?'':`<optgroup label="Current"><option value="${esc(o.style)}" selected>${esc(STATION_STYLES[o.style]||o.style)}</option></optgroup>`;
+ return `<div class="sv-add">${svFltSel('faction','Faction',STATION_GROUPS.map(([g])=>[g,g]))}${svFltSel('role','Role',Object.entries(STATION_ROLES).map(([k,[l]])=>[k,l]))}</div>`+
+  `<label class="sv-field">Design<select data-sv-f="style">${cur}${groups.map(([g,ks])=>`<optgroup label="${esc(g)}">${ks.map(([k,l])=>`<option value="${k}"${k===o.style?' selected':''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select></label>`+
+  (groups.length?'':'<p class="sv-small">No designs match these filters.</p>');}
 function svInfo(){
  const el=$('sv-info'),s=svSys();if(!s){el.hidden=true;return;}const sel=SV.sel,admin=isAdmin();
  if(!sel){el.hidden=true;return;}el.hidden=false;
  if(sel==='ship'){if(!svShipInfo()){SV.sel=null;el.hidden=true;}return;}
  const x='<button class="btn sv-x" type="button" data-sv-desel aria-label="Close details">✕</button>';
- if(sel==='star'||sel==='star2'){const c=STAR_COLORS[s.starColor],stO=svStars(s).find(q=>q.id===sel)||{};el.innerHTML=`<div class="sv-ih"><div><span class="eyebrow">${s.design==='shattered'?'Shattered star':s.design==='binary'?'Binary star':'Star'}</span><h3>${esc(s.name+(stO.label?' '+stO.label:''))}</h3></div>${x}</div><dl class="sv-dl"><dt>Colour</dt><dd>${esc(c?c.label:'Standard')}</dd><dt>Size</dt><dd>${esc(STAR_SIZES[s.size]?.label||'Medium')}</dd><dt>Grid</dt><dd>${svCell(stO.x||0,stO.y||0)}</dd><dt>State</dt><dd>${esc(systemState(s).label)}</dd></dl>`;return;}
+ if(sel==='star'||sel==='star2'){const c=STAR_COLORS[s.starColor],stO=svStars(s).find(q=>q.id===sel)||{};el.innerHTML=`<div class="sv-ih"><div><span class="eyebrow">${s.design==='shattered'?'Shattered star':s.design==='binary'?'Binary star':'Star'}</span><h3>${esc(s.name+(stO.label?' '+stO.label:''))}</h3></div>${x}</div><dl class="sv-dl"><dt>Colour</dt><dd>${esc(c?c.label:'Standard')}</dd><dt>Size</dt><dd>${esc(STAR_SIZES[s.size]?.label||'Medium')}</dd><dt>Grid</dt><dd>${svCell(stO.x||0,stO.y||0)}</dd><dt>State</dt><dd>${esc(systemState(s).label)}</dd><dt>Position</dt><dd>${esc(SV_STAR_DIRS[stO.dir]?SV_STAR_DIRS[stO.dir][0]:'')}${svInterior(s).star?'':' (automatic)'}</dd></dl>`+(isAdmin()&&sel==='star'?`<div class="sv-edit"><span class="sv-field">Star position</span><div class="sv-add"><button class="btn" type="button" data-sv-starpos="" aria-pressed="${!svInterior(s).star}">Automatic</button>${Object.entries(SV_STAR_DIRS).map(([k,[l]])=>`<button class="btn" type="button" data-sv-starpos="${k}" aria-pressed="${svInterior(s).star===k}">${esc(l)}</button>`).join('')}</div><p class="sv-small">Automatic puts the star on the side or corner farthest from the gates.${s.design==='binary'?' The second star sits opposite.':''} Star size is set on the starmap; Huge shows only a gentle curve.</p></div>`:'');return;}
  if(sel.startsWith('gate:')){const g=svGates(s).find(g=>g.id===sel);if(!g){SV.sel=null;el.hidden=true;return;}
-  el.innerHTML=`<div class="sv-ih"><div><span class="eyebrow">Jump gate</span><h3>Gate to ${esc(g.to.name)}</h3></div>${x}</div><dl class="sv-dl"><dt>Grid</dt><dd>${svCell(g.x,g.y)}</dd><dt>Lane</dt><dd>${esc(g.lane.name||s.name+' ⟷ '+g.to.name)}</dd><dt>Condition</dt><dd class="sv-c-${g.cond}">${esc(LANE_CONDITIONS[g.cond].label)}</dd><dt>Traffic</dt><dd>${g.lane.traffic} / 10</dd></dl><button class="btn primary" type="button" data-sv-go="${esc(g.to.id)}">Enter ${esc(g.to.name)}</button>`;return;}
+  el.innerHTML=`<div class="sv-ih"><div><span class="eyebrow">Jump gate</span><h3>Gate to ${esc(g.to.name)}</h3></div>${x}</div><dl class="sv-dl"><dt>Grid</dt><dd>${svCell(g.x,g.y)}</dd><dt>On the radio</dt><dd>Gate ${['','one','two','three','four','five','six','seven','eight'][svRadioGateNo(g,svGates(s))]}</dd><dt>Lane</dt><dd>${esc(g.lane.name||s.name+' ⟷ '+g.to.name)}</dd><dt>Condition</dt><dd class="sv-c-${g.cond}">${esc(LANE_CONDITIONS[g.cond].label)}</dd><dt>Traffic</dt><dd>${g.lane.traffic} / 10</dd></dl><button class="btn primary" type="button" data-sv-go="${esc(g.to.id)}">Enter ${esc(g.to.name)}</button>`;return;}
  const o=svObj(sel);if(!o){SV.sel=null;el.hidden=true;return;}
  const row=(l,v)=>`<dt>${l}</dt><dd>${esc(v)}</dd>`,opt=(map,cur)=>Object.entries(map).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${esc(Array.isArray(v)?v[0]:v)}</option>`).join('');
  let view='',edit='';
  const gridRow=row('Grid',svCell(o.x,o.y));
- if(o.type==='planet'){const [s0,s1]=svSizeRange(o);view=row('Type',(o.moon?'Moon · ':SV_GIANTS.includes(o.style)?'Gas giant · ':'')+PLANET_STYLES[o.style])+row('Width',`${(o.size*2/SV_CELL).toFixed(2)} grid squares`)+(o.rings?row('Rings','Yes'):'')+(o.habitable?row('Habitable',`Yes · ${o.docks} docking station${o.docks>1?'s':''}`)+row('Traffic',`${o.traffic} / 10`):'');
-  edit=`<label class="sv-field">Type<select data-sv-f="style">${opt(PLANET_STYLES,o.style)}</select></label><span class="sv-field">Size</span><div class="sv-add">${['Small','Medium','Large'].map((l,i)=>{const v=Math.round(SV_PSIZE[svPKind(o)][i]*SV_CELL/2);return `<button class="btn" type="button" data-sv-psize="${v}" aria-pressed="${o.size===v}">${l}<br><small>${SV_PSIZE[svPKind(o)][i]}×${SV_PSIZE[svPKind(o)][i]}</small></button>`;}).join('')}</div><label class="sv-field"><b data-sv-sv>${(o.size*2/SV_CELL).toFixed(2)} squares across</b><input type="range" min="${s0}" max="${s1}" step="5" value="${o.size}" data-sv-f="size"></label><label class="sv-check"><input type="checkbox" data-sv-f="moon"${o.moon?' checked':''}> Moon (¼ to 1 square across)</label><label class="sv-check"><input type="checkbox" data-sv-f="rings"${o.rings?' checked':''}> Rings</label><label class="sv-check"><input type="checkbox" data-sv-f="habitable"${o.habitable?' checked':''}> Habitable (docking stations and traffic)</label>`+
-  (o.habitable?`<label class="sv-field">Docking stations<select data-sv-f="docks">${[1,2,3,4].map(n=>`<option value="${n}"${n===o.docks?' selected':''}>${n}</option>`).join('')}</select></label><label class="sv-field">Traffic: <b data-sv-tv>${o.traffic} / 10</b><input type="range" min="0" max="10" value="${o.traffic}" data-sv-f="traffic"></label>`:'')+svOrbitEdit(o,s);view+=svOrbitRows(o,s,row);}
+ if(o.type==='planet'){const [s0,s1]=svSizeRange(o);view=row('Type',(o.moon?'Moon · ':SV_GIANTS.includes(o.style)?'Gas giant · ':'')+PLANET_STYLES[o.style])+row('Width',`${(o.size*2/SV_CELL).toFixed(2)} grid squares`)+(o.rings?row('Rings','Yes'):'')+(o.habitable?row('Habitable',`Yes · ${o.docks} docking station${o.docks>1?'s':''}`)+row('Traffic',`${o.traffic} / 10`)+row('On the radio',svRadioName(o,s)):'');
+  edit=`${svPlanetTypeSel(o)}<span class="sv-field">Size</span><div class="sv-add">${['Small','Medium','Large'].map((l,i)=>{const v=Math.round(SV_PSIZE[svPKind(o)][i]*SV_CELL/2);return `<button class="btn" type="button" data-sv-psize="${v}" aria-pressed="${o.size===v}">${l}<br><small>${SV_PSIZE[svPKind(o)][i]}×${SV_PSIZE[svPKind(o)][i]}</small></button>`;}).join('')}</div><label class="sv-field"><b data-sv-sv>${(o.size*2/SV_CELL).toFixed(2)} squares across</b><input type="range" min="${s0}" max="${s1}" step="5" value="${o.size}" data-sv-f="size"></label><label class="sv-check"><input type="checkbox" data-sv-f="moon"${o.moon?' checked':''}> Moon (¼ to 1 square across)</label><label class="sv-check"><input type="checkbox" data-sv-f="rings"${o.rings?' checked':''}> Rings</label><label class="sv-check"><input type="checkbox" data-sv-f="habitable"${o.habitable?' checked':''}> Habitable (docking stations and traffic)</label>`+
+  (o.habitable?`<label class="sv-field">Docking stations<select data-sv-f="docks">${[1,2,3,4].map(n=>`<option value="${n}"${n===o.docks?' selected':''}>${n}</option>`).join('')}</select></label><label class="sv-field">Traffic: <b data-sv-tv>${o.traffic} / 10</b><input type="range" min="0" max="10" value="${o.traffic}" data-sv-f="traffic"></label>`:'')+(o.style==='eyeball'||o.style==='destroyed'?'':`<label class="sv-field">Spin<select data-sv-f="spin"><option value=""${Number.isFinite(o.spin)?'':' selected'}>System setting (${esc(svSpinText(svSpinSpeed({},svInterior(s))))})</option>${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}"${o.spin===v?' selected':''}>${v?`${v} · ${esc(svSpinText(v))}`:'Off'}</option>`).join('')}</select></label>`);view+=row('Spin',svSpinSpeed(o,svInterior(s))?svSpinText(svSpinSpeed(o,svInterior(s))):o.style==='eyeball'?'Tidally locked':'None');}
  else if(o.type==='asteroid'){view=row('Style',SV_ROCK_STYLES[o.style]?.[0]||'Rocky')+row('Size',`${(o.size*15).toLocaleString('en-US')} m across`);edit=`<label class="sv-field">Style<select data-sv-f="style">${Object.entries(SV_ROCK_STYLES).map(([k,v])=>`<option value="${k}"${k===o.style?' selected':''}>${esc(v[0])}</option>`).join('')}</select></label><label class="sv-field">Size<input type="range" min="10" max="800" value="${o.size}" data-sv-f="size"></label><label class="sv-field">Rotation: <b data-sv-av>${o.rot||0}°</b><input type="range" min="0" max="359" value="${o.rot||0}" data-sv-f="rot"></label>`;}
- else if(o.type==='cluster'){const belt=o.shape==='belt',sq=v=>(v/SV_CELL).toFixed(1);view=row('Kind',belt?'Asteroid belt':'Asteroid field')+row('Style',SV_ROCK_STYLES[o.style]?.[0]||'Rocky')+row('Asteroids',`About ${o.count}`)+row(belt?'Belt width':'Width',`${sq(belt?o.spread:o.spread*2)} squares`)+(belt?row('Orbit radius',`${sq(Math.hypot(o.x,o.y))} squares`):svOrbitRows(o,s,row));
+ else if(o.type==='cluster'){const belt=o.shape==='belt',sq=v=>(v/SV_CELL).toFixed(1);view=row('Kind',belt?'Asteroid belt':'Asteroid field')+row('Style',SV_ROCK_STYLES[o.style]?.[0]||'Rocky')+row('Asteroids',`About ${o.count}`)+row(belt?'Belt width':'Width',`${sq(belt?o.spread:o.spread*2)} squares`)+(belt?row('Orbit radius',`${sq(svBeltLocal(o,o.x,o.y)[0])} squares from the star`):'');
   edit=`<label class="sv-field">Kind<select data-sv-f="shape">${opt(SV_ROCK_SHAPES,o.shape)}</select></label><label class="sv-field">Style<select data-sv-f="style">${Object.entries(SV_ROCK_STYLES).map(([k,v])=>`<option value="${k}"${k===o.style?' selected':''}>${esc(v[0])}</option>`).join('')}</select></label>`+
   `<label class="sv-field">Number of asteroids: <b data-sv-cv>${o.count}</b><input type="range" min="5" max="3000" step="5" value="${o.count}" data-sv-f="count"></label>`+
-  (belt?'':`<label class="sv-field">Rotation: <b data-sv-av>${o.rot||0}°</b><input type="range" min="0" max="359" value="${o.rot||0}" data-sv-f="rot"></label>`+svOrbitEdit(o,s))+
+  (belt?'':`<label class="sv-field">Rotation: <b data-sv-av>${o.rot||0}°</b><input type="range" min="0" max="359" value="${o.rot||0}" data-sv-f="rot"></label>`)+
   `<label class="sv-field">${belt?'Belt width':'Width'}: <b data-sv-wv>${sq(belt?o.spread:o.spread*2)} squares</b><input type="range" min="150" max="30000" step="50" value="${o.spread}" data-sv-f="spread"></label>`+
-  (belt?`<label class="sv-field">Orbit radius: <b data-sv-rv>${sq(svBeltLocal(o,o.x,o.y)[0])} squares</b><input type="range" min="${Math.round(svStar(s).r+500)}" max="${SV_GRID_HALF}" step="50" value="${Math.round(svBeltLocal(o,o.x,o.y)[0])}" data-sv-f="orbit"></label><p class="sv-small">Or drag the belt in or out (or around, to move a partial arc).</p>`+
+  (belt?`<label class="sv-field">Orbit radius: <b data-sv-rv>${sq(svBeltLocal(o,o.x,o.y)[0])} squares</b><input type="range" min="${Math.round(svStar(s).r+svCorona(svStar(s))+500)}" max="${Math.round(Math.hypot(svBeltC().x,svBeltC().y)+SV_GRID_HALF*1.45)}" step="50" value="${Math.round(svBeltLocal(o,o.x,o.y)[0])}" data-sv-f="orbit"></label><p class="sv-small">Or drag the belt in or out (or around, to move a partial arc).</p>`+
    `<span class="sv-field">Belt shape</span><label class="sv-field">Stretch (oval): <b data-sv-bv="ecc">${(o.ecc||1).toFixed(2)}</b><input type="range" min="1" max="4" step=".05" value="${o.ecc||1}" data-sv-f="ecc"></label><label class="sv-field">Rotation: <b data-sv-bv="tilt">${o.tilt||0}°</b><input type="range" min="0" max="180" value="${o.tilt||0}" data-sv-f="tilt"></label>`+
    `<label class="sv-field">Arc (how much of the ring): <b data-sv-bv="arc">${o.arc>=360?'Full ring':o.arc+'°'}</b><input type="range" min="20" max="360" step="5" value="${o.arc||360}" data-sv-f="arc"></label><label class="sv-field">Clumping: <b data-sv-bv="clump">${Math.round((o.clump||0)*100)}%</b><input type="range" min="0" max="100" value="${Math.round((o.clump||0)*100)}" data-sv-f="clump"></label>`:'');}
  else if(o.type==='buoy'){const n=svBuoyNet(svInterior()).adj.get(o.id)?.size||0;view=row('Connected to',`${n} buoy${n===1?'':'s'}`)+row('Role','Marks a traffic lane');
   edit=`<p class="sv-small">Connected to ${n} buoy${n===1?'':'s'}. Ships follow connected buoys as lanes between stations, planets and gates. Use Link buoys in the admin tools to connect it.</p>${n?'<button class="btn" type="button" data-sv-unlink>Remove its connections</button>':''}`;}
- else{view=row('Design',STATION_STYLES[o.style])+row('Size',STATION_SIZES[o.size][0])+(o.type==='control'?row('Role','Issues gate clearance and controls traffic'):'');
-  view+=svOrbitRows(o,s,row);
-  edit=`<label class="sv-field">Design<select data-sv-f="style">${STATION_GROUPS.map(([g,m])=>`<optgroup label="${esc(g)}">${opt(m,o.style)}</optgroup>`).join('')}</select></label><label class="sv-field">Size<select data-sv-f="size">${opt(STATION_SIZES,o.size)}</select></label>`+
-   svOrbitEdit(o,s);}
+ else{view=row('Design',STATION_STYLES[o.style])+row('Size',STATION_SIZES[o.size][0])+(o.type==='control'?row('Role','Issues gate clearance and controls traffic'):'')+row('On the radio',svRadioName(o,s));
+  edit=`${svStationDesignSel(o)}<label class="sv-field">Size<select data-sv-f="size">${opt(STATION_SIZES,o.size)}</select></label>`;}
  el.innerHTML=`<div class="sv-ih"><div><span class="eyebrow">${esc(SV_TYPES[o.type])}</span><h3>${esc(svName(o,s))}</h3></div>${x}</div>`+(admin?'':`<dl class="sv-dl">${gridRow}${view}</dl>`)+
-  (admin?`<div class="sv-edit"><label class="sv-field">Name<input maxlength="80" value="${esc(o.name)}" placeholder="${esc(svName(o,s))}" data-sv-f="name"></label>${edit}<p class="sv-small">Grid ${svCell(o.x,o.y)}. ${o.orbit?'Drag it to change its distance and place on the orbit.':`Drag it in the view to move it${SV.snap?' (snaps to the grid)':''}.`}</p>${o.type==='control'?'':`<button class="btn danger" type="button" data-sv-del>Delete</button>`}</div>`:'');
+  (admin?`<div class="sv-edit"><label class="sv-field">Name<input maxlength="80" value="${esc(o.name)}" placeholder="${esc(svName(o,s))}" data-sv-f="name"></label>${edit}<p class="sv-small">Grid ${svCell(o.x,o.y)}. Drag it in the view to move it${SV.snap?' (snaps to the grid)':''}.</p>${o.type==='control'?'':`<button class="btn danger" type="button" data-sv-del>Delete</button>`}</div>`:'');
 }
 // ---------- drawing ----------
 // Background nebula (admin): colour and accent, Pattern, Density (how much cloud), Brightness, Cloud size, Accent mix,
@@ -2660,8 +2707,66 @@ function svPlanetDetail(x,o,px,py,z,w,h,img){
  if(!(d&&d.done))SV.pdet.set(o.id,nd);
  SV.pdetJobs=SV.pdetJobs||new Map();SV.pdetJobs.set(o.id,nd);
 }
+// ---------- Planet spin ----------
+// Planets and moons turn on their axis. The surface (land, seas, clouds, city lights, glow) is rendered once into a
+// flat map; each frame the disc is shaded again from that map, turned to the current angle, with the star's light,
+// shading and atmosphere fixed in place, so the planet turns while day and night stay where they are. The speed is
+// set for the whole system (admin tools: Planet spin) and can be changed or turned off for each planet. The angle
+// comes from the shared clock, so everyone sees the same thing. Tidally locked and destroyed planets do not turn.
+// While a planet is spinning the close-up detail layer is not used (the turning surface is drawn instead).
+const SV_SPIN_MAXR=200; // highest resolution of the turning surface (pixels of radius)
+const SV_SPIN_DEFAULT=3;
+function svSpinSpeed(o,it){if(o.style==='eyeball'||o.style==='destroyed')return 0;const v=Number.isFinite(o.spin)?o.spin:(it&&Number.isFinite(it.spin)?it.spin:SV_SPIN_DEFAULT);return clamp(v,0,10);}
+function svSpinPeriod(v){return v>0?360/v:0;} // seconds for one turn: speed 10 = 36 s, speed 1 = 6 min
+function svSpinText(v){if(!(v>0))return 'Off';const T=svSpinPeriod(v);return T<90?`One turn every ${Math.round(T)} s`:`One turn every ${(T/60).toFixed(T%60?1:0)} min`;}
+// Shading tables for one image: which surface point each pixel shows (before turning) and its fixed lighting.
+function svSpinBuild(o,img,tex){
+ const R=tex.R,S=Math.round(img.S*R/img.R),m=S/2,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+ x.drawImage(img.c,0,0,S,S);const id=x.getImageData(0,0,S,S),bd=new Uint8ClampedArray(id.data);
+ const g=tex.g,TW=tex.W,TH=tex.H,n0=Math.ceil(Math.PI*R*R*1.05)+64;
+ let n=0;const K=new Int32Array(n0),U=new Float32Array(n0),V=new Int32Array(n0),F=new Float32Array(n0*8); // F: lit, ld, spec, cloud light, rim, night, alpha, unused
+ for(let j=Math.max(0,Math.floor(m-R));j<Math.min(S,Math.ceil(m+R));j++)for(let i=Math.max(0,Math.floor(m-R));i<Math.min(S,Math.ceil(m+R));i++){
+  const dx=(i+.5-m)/R,dy=(j+.5-m)/R,d2=dx*dx+dy*dy;if(d2>1||n>=n0)continue;
+  const nz=Math.sqrt(1-d2),X1=dx*g.ct-dy*g.stl,Y=dx*g.stl+dy*g.ct,th=Math.atan2(nz,X1),lat=Math.asin(Math.max(-1,Math.min(1,Y)));
+  K[n]=(j*S+i)*4;U[n]=(((th-g.spin)/(2*Math.PI))%1+1)%1*TW;V[n]=Math.min(TH-1,Math.max(0,Math.floor((.5-lat/Math.PI)*TH)))*TW;
+  const nl=dx*g.Lx+dy*g.Ly+nz*g.Lz,dif=Math.max(0,Math.min(1,(nl+.07)/1.07)),hd=Math.max(0,dx*g.Hx+dy*g.Hy+nz*g.Hz),f=n*8;
+  F[f]=.03+dif;F[f+1]=g.giant?.65+.35*nz:1;F[f+2]=Math.pow(hd,70)*255*1.2;F[f+3]=.03+dif*1.02;F[f+4]=Math.pow(1-nz,2.6)*g.atmK*dif*.75;F[f+5]=svSm(.14,-.1,nl);F[f+6]=Math.min(1,(1-Math.sqrt(d2))*R+.5);
+  n++;}
+ return {base:img.base,imgR:img.R,R,S,m,c,x,id,bd,n,K,U,V,F,tex,lastU:-1};}
+function svSpinShade(P,phase){
+ const T=P.tex,TW=T.W,du=(((phase/(2*Math.PI))%1)+1)%1*TW,D=P.id.data,bd=P.bd,g=T.g,atm=g.atm,cc=g.cloudC,rgb=T.rgb,CL=T.cl,SP=T.sp,CI=T.city,EA=T.ea,E3=T.e3;
+ for(let i=0;i<P.n;i++){let u=P.U[i]-du;if(u<0)u+=TW;const q=P.V[i]+(u|0),q3=q*3,f=i*8,k=P.K[i];
+  const L1=P.F[f],ld=P.F[f+1],cl=CL[q]/255,sp=SP[q]/255,city=CI[q]/255,ea=EA[q]/127.5;
+  let R0=rgb[q3]*L1*ld,G0=rgb[q3+1]*L1*ld,B0=rgb[q3+2]*L1*ld;
+  if(sp>0){const s=P.F[f+2]*sp*(1-cl);R0+=s;G0+=s;B0+=s*.95;}
+  if(cl>0){const cd=P.F[f+3];R0+=(cc[0]*cd-R0)*cl;G0+=(cc[1]*cd-G0)*cl;B0+=(cc[2]*cd-B0)*cl;}
+  const rim=P.F[f+4];R0+=(atm[0]-R0)*rim;G0+=(atm[1]-G0)*rim;B0+=(atm[2]-B0)*rim;
+  const night=P.F[f+5];
+  if(city>0&&night>0){const e=city*night*(1-cl*.6);R0+=255*e;G0+=196*e;B0+=120*e;}
+  if(ea>0){const e=ea*(.55+.45*night);R0+=E3[q3]*e;G0+=E3[q3+1]*e;B0+=E3[q3+2]*e;}
+  const a=P.F[f+6],ia=1-a;D[k]=Math.min(255,R0)*a+bd[k]*ia;D[k+1]=Math.min(255,G0)*a+bd[k+1]*ia;D[k+2]=Math.min(255,B0)*a+bd[k+2]*ia;D[k+3]=Math.max(bd[k+3],a*255);}
+ P.x.putImageData(P.id,0,0);
+ if(g.rings){P.x.save();P.x.beginPath();P.x.arc(P.m,P.m,P.R,0,Math.PI*2);P.x.clip();svPlanetRings(P.x,P.m,P.R,g.ringRot,g.ringTilt,g.pal,g.seed,true);P.x.restore();} // the near side of the rings stays in front
+ P.lastU=du;}
+// The turning image for a planet, or null while its surface map is still being made (the still image is drawn meanwhile).
+function svSpinLayer(o,img,star,T){
+ SV.spin=SV.spin||new Map();SV.spinJobs=SV.spinJobs||new Map();
+ const R=Math.min(SV_SPIN_MAXR,img.R),key=img.base,st=SV.spin.get(o.id);let P=st&&st.base===key?st:null;
+ if(!P||P.R<R){const jk=key+'@'+R,j=SV.spinJobs.get(o.id);
+  if(!j||j.k!==jk){const W=Math.max(64,Math.round(2*Math.PI*R)),H=Math.max(32,Math.round(Math.PI*R));SV.spinJobs.set(o.id,{k:jk,base:key,R,img,gen:svPlanetRender(o,star,R,key,null,{W,H})});}
+  else j.img=img;}
+ if(!P)return null;
+ const phase=(Date.now()/1000)/T*2*Math.PI,du=(((phase/(2*Math.PI))%1)+1)%1*P.tex.W;
+ let diff=Math.abs(du-P.lastU);diff=Math.min(diff,P.tex.W-diff);
+ if(P.lastU<0||(diff>=1&&performance.now()<SV.spinUntil))svSpinShade(P,phase);
+ return P.lastU<0?null:P;}
+// make surface maps a little each frame (called from svPlanetWork)
+function svSpinWork(t0,ms){if(!SV.spinJobs||!SV.spinJobs.size)return;
+ for(const [id,j] of SV.spinJobs){while(performance.now()-t0<ms){const r=j.gen.next();if(r.done){const tex=r.value;tex.R=j.R;SV.spinJobs.delete(id);
+   const P=svSpinBuild({base:j.base},j.img,tex);P.base=j.base;SV.spin.set(id,P);break;}}
+  if(performance.now()-t0>=ms)return;}}
 function svPlanetWork(ms){ // refine planet images a little each frame so zooming never stalls
- const t0=performance.now();if(SV.pdetJobs&&SV.pdetJobs.size)for(const [id,j] of SV.pdetJobs){while(performance.now()-t0<ms){const r=j.gen.next();if(r.done){j.c=r.value.c;j.done=true;SV.pdet.set(id,j);SV.pdetJobs.delete(id);break;}}if(performance.now()-t0>=ms)return;}
+ const t0=performance.now();svSpinWork(t0,ms*.6);if(SV.pdetJobs&&SV.pdetJobs.size)for(const [id,j] of SV.pdetJobs){while(performance.now()-t0<ms){const r=j.gen.next();if(r.done){j.c=r.value.c;j.done=true;SV.pdet.set(id,j);SV.pdetJobs.delete(id);break;}}if(performance.now()-t0>=ms)return;}
  if(!SV.pjobs||!SV.pjobs.size)return;
  for(const [id,j] of SV.pjobs){while(performance.now()-t0<ms){const s=j.gen.next();if(s.done){const cur=SV.cache.get(id);if(!cur||cur.base===j.base||(j.relight&&svSameLook(cur.base,j.base)))SV.cache.set(id,s.value);SV.pjobs.delete(id);break;}}if(performance.now()-t0>=ms)break;}
 }
@@ -2672,9 +2777,9 @@ function svPlanetRings(x,m,R,rot,tilt,pal,seed,front){
   x.strokeStyle=`rgba(${col},${a})`;x.beginPath();x.ellipse(0,0,rr,rr,0,front?0:Math.PI,front?Math.PI:Math.PI*2);x.stroke();}
  x.restore();
 }
-function* svPlanetRender(o,star,RR,base,view){ // view: render only part of the disc at close range, with finer detail
+function* svPlanetRender(o,star,RR,base,view,tex){ // tex: make the flat surface map used for spinning instead // view: render only part of the disc at close range, with finer detail
  const st=o.style,pal=(PLANET_PAL[st]||PLANET_PAL.rocky).map(v=>v.split(',').map(Number)),r=rng(o.seed),N=svNoise3(o.seed),N2=svNoise3(o.seed^0x9e3779b9);
- const R=view?1/view.step:RR,pad=o.rings?R*1.0:st==='destroyed'?R*.55:R*.16,S=view?0:Math.ceil((R+pad)*2),c=document.createElement('canvas');c.width=view?view.W:S;c.height=view?view.H:S;const x=c.getContext('2d'),m=S/2,dK=view?1:0,dF=view?Math.max(160,Math.min(3000,R/10)):0; // dF: the finest grain, matched to how far in you are
+ const R=view?1/view.step:RR,pad=o.rings?R*1.0:st==='destroyed'?R*.55:R*.16,S=view||tex?0:Math.ceil((R+pad)*2),c=document.createElement('canvas');c.width=view?view.W:tex?1:S;c.height=view?view.H:tex?1:S;const x=c.getContext('2d'),m=S/2,dK=view?1:0,dF=view?Math.max(160,Math.min(3000,R/10)):0; // dF: the finest grain, matched to how far in you are
  const ringRot=(r()-.5)*.8,ringTilt=.28,tilt=(r()-.5)*.5,spin=r()*6.283,ct=Math.cos(tilt),stl=Math.sin(tilt),cs=Math.cos(spin),ss=Math.sin(spin);
  const light=Math.atan2(star.y-o.y,star.x-o.x),lz=.3,lh=Math.sqrt(1-lz*lz),Lx=Math.cos(light)*lh,Ly=Math.sin(light)*lh,Lz=lz,Hl=Math.hypot(Lx,Ly,Lz+1),Hx=Lx/Hl,Hy=Ly/Hl,Hz=(Lz+1)/Hl,cl0=Math.cos(light),sl0=Math.sin(light);
  const atm=pal[3],thin=['barren','shattered','rocky','crystal','destroyed'].includes(st),atmK=thin?.12:st==='city'?.5:['gas','storm','icegiant','inferno'].includes(st)?.45:.75;
@@ -2712,14 +2817,9 @@ function* svPlanetRender(o,star,RR,base,view){ // view: render only part of the 
   destroyed:svRamp([[0,[34,28,26]],[.5,[66,56,50]],[1,[104,92,82]]])}[st];
  const band=svRamp(st==='inferno'?[[0,[120,30,20]],[.3,[210,80,30]],[.6,[255,160,70]],[1,[255,220,150]]]:[[0,pal[1]],[.35,pal[0]],[.7,pal[2]],[1,pal[0].map(v=>Math.min(255,v+40))]]);
  const CW=c.width,CH=c.height,img=x.getImageData(0,0,CW,CH),D=img.data,RA=R*(1+(thin?.05:.14)),j0=view?0:Math.max(0,Math.floor(m-RA)),j1=view?CH:Math.min(S,Math.ceil(m+RA)),i0=view?0:Math.max(0,Math.floor(m-RA)),i1=view?CW:Math.min(S,Math.ceil(m+RA));
- for(let j=j0;j<j1;j++){
-  for(let i=i0;i<i1;i++){
-   const dx=view?view.x0+(i+.5)*view.step:(i+.5-m)/R,dy=view?view.y0+(j+.5)*view.step:(j+.5-m)/R,d2=dx*dx+dy*dy,k=(j*CW+i)*4;
-   if(d2>1){if(view)continue; // atmosphere haze beyond the edge, brighter on the lit side
-    const d=Math.sqrt(d2),f=(d-1)/((RA/R)-1);if(f>=1)continue;const side=Math.max(0,(dx*cl0+dy*sl0)/d*.7+.35),a=Math.pow(1-f,2.2)*atmK*side*.8;if(a<=.003)continue;
-    const ia=1-a;D[k]=D[k]*ia+atm[0]*a;D[k+1]=D[k+1]*ia+atm[1]*a;D[k+2]=D[k+2]*ia+atm[2]*a;D[k+3]=Math.max(D[k+3],a*255);continue;}
-   const nz=Math.sqrt(1-d2),X1=dx*ct-dy*stl,Y=dx*stl+dy*ct,X=X1*cs+nz*ss,Z=-X1*ss+nz*cs,lat=Math.abs(Y);
-   let cr0=0,cg=0,cb=0,sp=0,er=0,eg=0,eb=0,ea=0,cl=0,city=0;
+ // the surface at a point on the unit sphere (planet's own frame): colour, shine, clouds, city lights and glow
+ const Sf={};
+ const surf=(X,Y,Z,dx,dy)=>{const lat=Math.abs(Y);let cr0=0,cg=0,cb=0,sp=0,er=0,eg=0,eb=0,ea=0,cl=0,city=0;
    if(giant){const b=Y*bandF+(N.fbm(X*1.6,Y*7,Z*1.6,4)-.5)*turb*6+(dK?(N2.fbm(X*14,Y*40,Z*14,4)-.5)*.35:0),t=(Math.sin(b*Math.PI)+1)/2*.75+(N.n(X*3,Y*28,Z*3)-.5)*.35+.12;[cr0,cg,cb]=band(Math.max(0,Math.min(1,t)));
     if(hasSpot){const dd=Math.hypot(X-sv[0],(Y-sv[1])*1.7,Z-sv[2]);if(dd<sR*1.25){const q=dd/sR,sw=(N.n(X*12+q*6,Y*12,Z*12)-.5)*.5;const sc=st==='icegiant'?[40,70,140]:[200,110,80];const kk=svSm(1.25,.2,q)*(.7+sw);cr0+=(sc[0]-cr0)*kk;cg+=(sc[1]-cg)*kk;cb+=(sc[2]-cb)*kk;if(q>.85&&q<1.1){cr0*=1.08;cg*=1.08;cb*=1.08;}}}
     if(st==='inferno'){er=255;eg=90;eb=30;ea=.12+N.n(X*5,Y*5,Z*5)*.15;}}
@@ -2750,6 +2850,23 @@ function* svPlanetRender(o,star,RR,base,view){ // view: render only part of the 
     if(lit&&(sea===undefined||h>=sea)){const cluster=N2.fbm(X*5+11,Y*5,Z*5+7,3),dots=N.n(X*90,Y*90,Z*90);const th=st==='city'?.36:.62;city=svSm(th,th+.1,cluster)*svSm(.58,.86,dots)*(st==='city'?1:.85);}
    }
    if(dK&&!giant){const g=.88+.14*N2.n(X*70,Y*70,Z*70)+.1*N.n(X*dF*1.7,Y*dF*1.7,Z*dF*1.7);cr0*=g;cg*=g;cb*=g;} // fine surface texture up close
+   Sf.r=cr0;Sf.g=cg;Sf.b=cb;Sf.sp=sp;Sf.er=er;Sf.eg=eg;Sf.eb=eb;Sf.ea=ea;Sf.cl=cl;Sf.city=city;};
+ if(tex){ // flat surface map (longitude across, latitude down) for spinning: one texel per pixel at the equator
+  const TW=tex.W,TH=tex.H,nT=TW*TH,A={W:TW,H:TH,rgb:new Uint8ClampedArray(nT*3),cl:new Uint8ClampedArray(nT),sp:new Uint8ClampedArray(nT),city:new Uint8ClampedArray(nT),ea:new Uint8ClampedArray(nT),e3:new Uint8ClampedArray(nT*3),
+   g:{ct,stl,spin,Lx,Ly,Lz,Hx,Hy,Hz,atm,atmK,cloudC,giant,rings:!!o.rings,ringRot,ringTilt,pal,seed:o.seed}};
+  for(let v=0;v<TH;v++){const la=(.5-(v+.5)/TH)*Math.PI,cy=Math.cos(la),Y=Math.sin(la);
+   for(let u=0;u<TW;u++){const lo=(u+.5)/TW*2*Math.PI;surf(cy*Math.cos(lo),Y,cy*Math.sin(lo),0,0);const q=v*TW+u,q3=q*3;
+    A.rgb[q3]=Sf.r;A.rgb[q3+1]=Sf.g;A.rgb[q3+2]=Sf.b;A.cl[q]=Sf.cl*255;A.sp[q]=Sf.sp*255;A.city[q]=Sf.city*255;A.ea[q]=Sf.ea*127.5;A.e3[q3]=Sf.er;A.e3[q3+1]=Sf.eg;A.e3[q3+2]=Sf.eb;}
+   if((v&1)===1)yield;}
+  return A;}
+ for(let j=j0;j<j1;j++){
+  for(let i=i0;i<i1;i++){
+   const dx=view?view.x0+(i+.5)*view.step:(i+.5-m)/R,dy=view?view.y0+(j+.5)*view.step:(j+.5-m)/R,d2=dx*dx+dy*dy,k=(j*CW+i)*4;
+   if(d2>1){if(view)continue; // atmosphere haze beyond the edge, brighter on the lit side
+    const d=Math.sqrt(d2),f=(d-1)/((RA/R)-1);if(f>=1)continue;const side=Math.max(0,(dx*cl0+dy*sl0)/d*.7+.35),a=Math.pow(1-f,2.2)*atmK*side*.8;if(a<=.003)continue;
+    const ia=1-a;D[k]=D[k]*ia+atm[0]*a;D[k+1]=D[k+1]*ia+atm[1]*a;D[k+2]=D[k+2]*ia+atm[2]*a;D[k+3]=Math.max(D[k+3],a*255);continue;}
+   const nz=Math.sqrt(1-d2),X1=dx*ct-dy*stl,Y=dx*stl+dy*ct,X=X1*cs+nz*ss,Z=-X1*ss+nz*cs;
+   surf(X,Y,Z,dx,dy);let cr0=Sf.r,cg=Sf.g,cb=Sf.b;const sp=Sf.sp,er=Sf.er,eg=Sf.eg,eb=Sf.eb,ea=Sf.ea,cl=Sf.cl,city=Sf.city;
    // light
    const nl=dx*Lx+dy*Ly+nz*Lz,dif=Math.max(0,Math.min(1,(nl+.07)/1.07)),amb=.03;
    let R0=cr0*(amb+dif),G0=cg*(amb+dif),B0=cb*(amb+dif);
@@ -2816,12 +2933,12 @@ function svRockSprites(style){SV.rockSpr=SV.rockSpr||{};if(SV.rockSpr[style])ret
 // Belt shape: an ellipse (Stretch = long ÷ short side, turned by Rotation) whose long radius is the handle's
 // distance from the middle; Arc limits it to part of the ring, centred on the handle, thinning at the ends;
 // Clumping gathers its rocks into denser and sparser stretches.
-function svBeltXY(o,R,a,off){const e=o.ecc||1,tl=(o.tilt||0)*Math.PI/180,lx=Math.cos(a)*(R+off),ly=Math.sin(a)*(R+off)/e;return [lx*Math.cos(tl)-ly*Math.sin(tl),lx*Math.sin(tl)+ly*Math.cos(tl)];}
-function svBeltLocal(o,wx,wy){const e=o.ecc||1,tl=(o.tilt||0)*Math.PI/180,lx=wx*Math.cos(tl)+wy*Math.sin(tl),ly=(-wx*Math.sin(tl)+wy*Math.cos(tl))*e;return [Math.hypot(lx,ly),Math.atan2(ly,lx)];}
+function svBeltXY(o,R,a,off){const C=svBeltC(),e=o.ecc||1,tl=(o.tilt||0)*Math.PI/180,lx=Math.cos(a)*(R+off),ly=Math.sin(a)*(R+off)/e;return [C.x+lx*Math.cos(tl)-ly*Math.sin(tl),C.y+lx*Math.sin(tl)+ly*Math.cos(tl)];}
+function svBeltLocal(o,wx,wy){const C=svBeltC();wx-=C.x;wy-=C.y;const e=o.ecc||1,tl=(o.tilt||0)*Math.PI/180,lx=wx*Math.cos(tl)+wy*Math.sin(tl),ly=(-wx*Math.sin(tl)+wy*Math.cos(tl))*e;return [Math.hypot(lx,ly),Math.atan2(ly,lx)];}
 function svBeltCentre(o){return svBeltLocal(o,o.x,o.y)[1];}
 function svInArc(o,a){if((o.arc||360)>=360)return true;const c=svBeltCentre(o);return Math.abs(Math.atan2(Math.sin(a-c),Math.cos(a-c)))<=(o.arc*Math.PI/180)/2;}
 function svRockSet(o){
- SV.rockSets=SV.rockSets||new Map();const belt=o.shape==='belt',R=belt?svBeltLocal(o,o.x,o.y)[0]:0,key=[o.seed,o.count,o.spread,o.shape,Math.round(R),o.ecc,o.tilt,o.arc,o.clump].join('|');let v=SV.rockSets.get(o.id);if(v&&v.key===key)return v;
+ SV.rockSets=SV.rockSets||new Map();const belt=o.shape==='belt',R=belt?svBeltLocal(o,o.x,o.y)[0]:0,key=[o.seed,o.count,o.spread,o.shape,Math.round(R),o.ecc,o.tilt,o.arc,o.clump,belt?svBeltC().x+','+svBeltC().y:''].join('|');let v=SV.rockSets.get(o.id);if(v&&v.key===key)return v;
  const r=rng(o.seed),pts=[],ph=[r()*6.283,r()*6.283,r()*6.283],k1=2+Math.floor(r()*3),k2=5+Math.floor(r()*5),c0=belt?svBeltCentre(o):0,span=belt?(o.arc||360)*Math.PI/180:0,clumps=[...Array(3+Math.floor(r()*4))].map(()=>{const a=r()*6.283,d=Math.sqrt(r())*o.spread*.6;return [Math.cos(a)*d,Math.sin(a)*d,o.spread*(.2+r()*.35)];});
  for(let i=0;i<o.count;i++){const big=r()<.025,rs=big?140+r()*260:8+Math.pow(r(),3)*110,vv=Math.floor(r()*10),fl=r()<.5;
   if(belt){let a,end=1,tries=0;do{a=span>=6.28?r()*6.283:c0+(r()-.5)*span;const dens=.5+.25*Math.sin(a*k1+ph[0])+.25*Math.sin(a*k2+ph[1]);end=span>=6.28?1:Math.min(1,(span/2-Math.abs(a-c0))/(span*.15));if(r()<(1-(o.clump||0)*(1-dens))*Math.max(.15,end))break;}while(++tries<12);
@@ -2838,7 +2955,7 @@ function svDrawRockSprite(x,m,spr,px,py,pr,ang){const cs=Math.cos(ang)*m.a,sn=Ma
 function svDrawCluster(x,o,z,sx,sy,w,h,t,star,labels,s){
  const set=svRockSet(o),pal0=(SV_ROCK_STYLES[o.style]||SV_ROCK_STYLES.rocky)[1],pal=pal0,pc=pal.map(q=>q.join(',')),spr=svRockSprites(SV_ROCK_STYLES[o.style]?o.style:'rocky'),hz=clamp(1.25-z*2.2,.3,1);
  let rot=0;
- if(set.belt){const ox=sx(0),oy=sy(0),rO=(set.R+o.spread/2)*z,rI=Math.max(0,(set.R-o.spread/2)*z),nearD=Math.hypot(Math.max(0,Math.abs(ox-w/2)-w/2),Math.max(0,Math.abs(oy-h/2)-h/2)),farD=Math.max(...[[0,0],[w,0],[0,h],[w,h]].map(([a,b])=>Math.hypot(a-ox,b-oy)));
+ if(set.belt){const ox=sx(svBeltC().x),oy=sy(svBeltC().y),rO=(set.R+o.spread/2)*z,rI=Math.max(0,(set.R-o.spread/2)*z),nearD=Math.hypot(Math.max(0,Math.abs(ox-w/2)-w/2),Math.max(0,Math.abs(oy-h/2)-h/2)),farD=Math.max(...[[0,0],[w,0],[0,h],[w,h]].map(([a,b])=>Math.hypot(a-ox,b-oy)));
   labels.push([sx(o.x),sy(o.y)+16,svName(o,s),'#c9c2b8',o.id]);if(nearD>rO+20||farD<rI-20)return;
   x.save();x.translate(ox,oy);x.rotate((o.tilt||0)*Math.PI/180);x.scale(1,1/(o.ecc||1));if((o.arc||360)<360){const c0=svBeltCentre(o),hs=o.arc*Math.PI/360;x.beginPath();x.moveTo(0,0);x.arc(0,0,rO+10,c0-hs,c0+hs);x.closePath();x.clip();}
   const g=x.createRadialGradient(0,0,rI,0,0,Math.max(rI+1,rO));g.addColorStop(0,`rgba(${pc[2]},0)`);g.addColorStop(.5,`rgba(${pc[2]},${.16*hz})`);g.addColorStop(1,`rgba(${pc[2]},0)`);x.fillStyle=g;x.beginPath();x.arc(0,0,rO,0,Math.PI*2);x.arc(0,0,rI,0,Math.PI*2,true);x.fill();x.restore();
@@ -2987,214 +3104,154 @@ function svDocks(o){ // docking stations spaced evenly around a habitable planet
 // The radio button (R) in a star system tunes in to its traffic: traffic control, stations, planet approach
 // controllers, ships and groups talking about arrivals, departures, docking and gate jumps, with quieter routine
 // calls in between. Groups are addressed by their names. The speaker's name lights up yellow in the radio panel
-// and on the map while they talk. Uses the browser's voices; each speaker keeps the same voice.
-const SVR={on:false,busy:false,cur:null,log:[],next:0,gen:0,sid:null};
-const SV_NATO={A:'Alpha',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',P:'Papa',R:'Romeo',S:'Sierra',T:'Tango',V:'Victor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu'};
-function svSpeakText(t){return t.replace(/\b([A-Z])([A-Z])-(\d)(\d)(\d)\b/g,(m,a,b,c,d,e)=>`${SV_NATO[a]||a} ${SV_NATO[b]||b} ${c} ${d} ${e}`);}
-// Voices come from the same cast as fleet comms (Eisdon German accents, Gallia French accents, Secaran clear US
-// English, male and female), with the same small rate and pitch differences; every speaker keeps theirs.
-function svRadioVoice(name){if(!fleetVoices.length)loadVoices();const ks=Object.keys(VOICE_CAST),h=svHash(name),k=ks[h%ks.length],p=castVoice(k,new Set()),tune=VOICE_TUNE[+k.slice(-1)]||VOICE_TUNE[1];
- return {v:p.v,lang:p.lang,rate:tune.rate,pitch:tune.pitch};}
+// and on the map while they talk. It sounds exactly like the starmap gate radio: the same three recorded voices
+// (Guy for traffic control; Luna and Brian for ships, stations and approach controllers) with the same radio
+// filter and the same key-up and release tones. Each call is put together from recorded clips
+// (assets/radio/sector-radio-data.js, loaded the first time the sector radio is turned on). Gates, planets and
+// stations are called by number on the radio (gate two, planet three, station one); their info panels show it.
+const SVR={on:false,busy:false,cur:null,log:[],next:0,gen:0,sid:null,srcs:[]};
+const SECTOR_RADIO_URL='assets/radio/sector-radio-data.js';
+const SVA={state:'',promise:null,lib:null,buf:{},bus:null};
+// Single ships carry one of the recorded call signs; groups use the recorded group words.
+const SV_SINGLE_CALLS=[['Mule','77'],['Basalt','14'],['Corsair','29'],['Gannet','03'],['Sparrow','41'],['Bison','52'],['Quarry','66'],['Tinker','85'],['Rook','19'],['Magpie','38'],['Plover','60'],['Ferret','21'],['Badger','47'],['Marten','93'],['Kite','12'],['Petrel','58'],['Starling','74'],['Puffin','36'],['Lynx','81'],['Otter','25'],['Jackal','69'],['Condor','40'],['Ibis','17'],['Stoat','33']];
+function svSingleCall(){const T=SV.tr,used=new Set(T?T.ships.filter(q=>!q.grp&&!q.dead).map(q=>q.ckey):[]),pool=SV_SINGLE_CALLS.filter(([w])=>!used.has('s_'+w)),[w,d]=pick(pool.length?pool:SV_SINGLE_CALLS);return {call:`${w} ${d}`,ckey:'s_'+w};}
+const svGroupKey=g=>`g_${g.role}_${g.word}`;
+function svRadioLoad(){
+ if(SVA.promise)return SVA.promise;SVA.state='loading';
+ SVA.promise=(async()=>{try{
+  if(!window.RELIQUARY_SECTOR_RADIO)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=SECTOR_RADIO_URL;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+  const lib=window.RELIQUARY_SECTOR_RADIO;if(!lib)throw Error('missing');ensureAudio();
+  const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext,dc=Off?new Off(1,1,audio.ctx.sampleRate):audio.ctx;
+  await Promise.all(lib.voices.map(async v=>{const bin=atob(lib.audio[v]),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   SVA.buf[v]=await new Promise((ok,no)=>{const p=dc.decodeAudioData(bytes.buffer,ok,no);if(p&&p.catch)p.catch(no);});}));
+  lib.audio=null;SVA.lib=lib;SVA.state='ready';
+ }catch(e){SVA.state='failed';SVA.promise=null;}})();
+ return SVA.promise;}
+function svRadioBus(){ensureAudio();if(!SVA.bus){SVA.bus=audio.ctx.createGain();SVA.bus.gain.value=0;SVA.bus.connect(audio.master);}return SVA.bus;}
+function svRadioLevel(){if(SVA.bus&&audio.ready)SVA.bus.gain.setTargetAtTime(SVR.on&&SV.open?level('radio'):0,audio.ctx.currentTime,.08);}
+// the words of a line, from its clips: names end with a comma or a full stop, and sentences start with a capital
+function svRadioText(keys){const T=SVA.lib?SVA.lib.text:{};let out=keys.map((k,i)=>{let t=T[k]||'';if(/^[sg]_/.test(k))t+=i<keys.length-1?',':'.';return t;}).join(' ');
+ return out.replace(/(^|[.?!]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());}
 function svRadioEvent(T,e){if(!SVR.on||!T.live)return;e.t=T.clock;T.radio.push(e);if(T.radio.length>8)T.radio.shift();}
 function svRadioSet(on){SVR.on=on;const b=$('sv-radio-btn');if(b)b.setAttribute('aria-pressed',String(on));
- if(on){SVR.next=performance.now()+700;try{ensureAudio();radioChirp(false);radioStatic(true);setTimeout(()=>{if(!SVR.busy)radioStatic(false);},320);}catch(e){}toast('Sector radio on.');}
+ if(on){SVR.next=performance.now()+900;try{svRadioBus();svRadioLevel();}catch(e){}
+  if(SVA.state!=='ready')svRadioLoad().then(()=>{if(SVA.state==='failed'&&SVR.on){toast('Sector radio recordings could not load. Make sure assets/radio/sector-radio-data.js is uploaded with the site.');svRadioSet(false);}});
+  toast('Sector radio on.');}
  else{svRadioStop(true);toast('Sector radio off.');}
  svRadioRender();}
-function svRadioStop(click){SVR.gen++;SVR.busy=false;SVR.cur=null;try{window.speechSynthesis?.cancel();}catch(e){}try{if(audio.ready){radioStatic(false);if(click)radioChirp(true);idleAudio();}}catch(e){}svRadioRender();}
+function svRadioStop(click){SVR.gen++;SVR.busy=false;SVR.cur=null;for(const s of SVR.srcs)try{s.stop();}catch(e){}SVR.srcs=[];try{if(audio.ready){svRadioLevel();idleAudio();}}catch(e){}svRadioRender();}
 function svRadioRender(){const el=$('sv-radio');if(!el)return;el.hidden=!(SVR.on&&SV.open);if(el.hidden)return;el.classList.toggle('tx',!!SVR.cur);
  const items=SVR.log.slice(-4),last=items[items.length-1];
- $('sv-radio-log').innerHTML=items.length?items.map(l=>`<li class="${l===SVR.cur?'now talk':l===last?'now':''}"><b class="${l.ctl?'ctl':''}">${esc(l.name)}</b>${esc(l.text)}</li>`).join(''):'<li class="now">Listening to sector traffic.</li>';}
+ $('sv-radio-log').innerHTML=items.length?items.map(l=>`<li class="${l===SVR.cur?'now talk':l===last?'now':''}"><b class="${l.ctl?'ctl':''}">${esc(l.name)}</b>${esc(l.text)}</li>`).join(''):`<li class="now">${SVA.state==='ready'?'Listening to sector traffic.':'Tuning in…'}</li>`;}
 function svRadioTick(now,T,s,it,gates){
  if(SVR.sid!==s.id){SVR.sid=s.id;SVR.log=[];svRadioRender();}
  if(!SVR.on||SVR.busy||now<SVR.next)return;
+ if(SVA.state!=='ready'){SVR.next=now+500;if(SVA.state!=='loading')svRadioLoad();return;}
  const ex=svRadioExchange(T,s,it,gates);if(!ex||!ex.length){SVR.next=now+3000;return;}
- SVR.busy=true;svRadioPlay(ex,0,SVR.gen);}
+ SVR.busy=true;try{audio.ctx.resume();svRadioLevel();}catch(e){}svRadioPlay(ex,0,SVR.gen);}
+// One line: key-up tone, the clips back to back (short pauses at commas, longer at full stops), release tone.
 function svRadioPlay(lines,i,gen){if(gen!==SVR.gen)return;
- if(i>=lines.length){SVR.busy=false;SVR.cur=null;SVR.next=performance.now()+(lines.ambient?6000:2500)+Math.random()*5000;try{if(audio.ready)idleAudio();}catch(e){}svRadioRender();return;}
+ if(i>=lines.length){SVR.busy=false;SVR.cur=null;SVR.next=performance.now()+rint(3000,8000);svRadioRender();return;}
  const L=lines[i];SVR.cur=L;SVR.log.push(L);if(SVR.log.length>40)SVR.log.shift();svRadioRender();
- let fx=false;try{ensureAudio();fx=true;radioStatic(false);radioChirp(false);radioStatic(true);}catch(e){}
- const t0=performance.now(),est=900+L.text.split(/\s+/).length*330;let fin=false;
- const done=()=>{if(fin)return;fin=true;const wait=Math.max(0,est*.55-(performance.now()-t0)); // a voice that ends at once still shows the line for a moment
-  setTimeout(()=>{if(gen!==SVR.gen)return;if(fx)try{radioStatic(false);radioChirp(true);}catch(e){}SVR.cur=null;svRadioRender();setTimeout(()=>svRadioPlay(lines,i+1,gen),450+Math.random()*350);},wait);};
- const ss=window.speechSynthesis;if(!ss){setTimeout(done,est);return;}
- try{const u=new SpeechSynthesisUtterance(svSpeakText(L.text)),vp=svRadioVoice(L.name);if(vp.v){u.voice=vp.v;u.lang=vp.lang||vp.v.lang;}u.rate=vp.rate;u.pitch=vp.pitch;u.volume=1;u.onend=u.onerror=done;
-  setTimeout(done,est*2.5+4000);setTimeout(()=>{if(gen===SVR.gen)ss.speak(u);},fx?140:0);}catch(e){setTimeout(done,est);}}
-// What a ship or group carries and why it is here, made up once and kept, so its answers stay the same.
-const SV_CARGO={hauler:['refined ore','construction alloys','machine parts','reactor fuel cells','grain and foodstuffs','water ice','medical supplies','consumer goods','industrial chemicals','hull plating','textiles','spare engine parts'],
- small:['mail and parcels','sealed courier pouches','spare parts','medical supplies','crew rotation, no cargo','a survey team and their gear'],
- survey:['mining drones and survey gear','core samples','ore assay equipment'],guard:['nothing, we are on escort duty','nothing, we are on patrol','munitions for our own use only']};
-function svManifest(e,s,to,dest){const o=e.grp||e.sh;if(o.man)return o.man;const r=rng(svHash((o.name||o.call)+s.id)),pk=a=>a[Math.floor(r()*a.length)],role=e.grp?e.grp.role:'';
- const kind=e.sh?e.sh.kind:'',L='ABCDEFGHJKLMNPRSTVWXYZ'[Math.floor(r()*22)],code=`${L}${Math.floor(r()*10)}${Math.floor(r()*10)}${Math.floor(r()*10)}`;
- let cargo,purpose;
- if(role==='Caravan'||kind==='liner'){const n=40+Math.floor(r()*12)*20*(e.grp?e.grp.n:1);cargo=`${n} passengers`;purpose=pk(['passenger service','a scheduled passenger run','a charter for a trade delegation']);}
- else if(role==='Squadron'||kind==='gunboat'){cargo=pk(SV_CARGO.guard);purpose=pk(['a routine patrol','escort duty','a lane security sweep']);}
- else if(role==='Survey'||kind==='miner'){cargo=pk(SV_CARGO.survey);purpose=pk(['a mining survey','claim work in the asteroid fields','resupply']);}
- else if(role==='Flight'||kind==='shuttle'||kind==='courier'){cargo=pk(SV_CARGO.small);purpose=pk(['a courier run','crew rotation','a supply run','official business']);}
- else{cargo=pk(SV_CARGO.hauler);purpose=pk(['trade','a contracted delivery','resupply','a bulk freight run']);}
- if(to&&to.kind==='ring')purpose=`transit, passing through to ${dest.replace(/^the | gate$/g,'')}`;
- return o.man={cargo,purpose,code};}
-function svCodeText(c){return `${SV_NATO[c[0]]} ${c[1]} ${c[2]} ${c[3]}`;}
+ const bus=svRadioBus(),ctx=audio.ctx,buf=SVA.buf[L.v],clips=SVA.lib.clips[L.v]||{};
+ radioTone(false,bus);let t=ctx.currentTime+.12;SVR.srcs=[];
+ L.keys.forEach((k,j)=>{const c=clips[k];if(!c||!buf)return;const src=ctx.createBufferSource();src.buffer=buf;src.connect(bus);src.start(t,Math.max(0,c[0]-.02),c[1]+.04);SVR.srcs.push(src);
+  const txt=SVA.lib.text[k]||'',last=j===L.keys.length-1;t+=c[1]+(last?0:/[.?!]$/.test(txt)?.24:.06);});
+ const ms=Math.max(400,(t-ctx.currentTime)*1000);
+ setTimeout(()=>{if(gen!==SVR.gen)return;radioTone(true,bus);SVR.cur=null;svRadioRender();setTimeout(()=>svRadioPlay(lines,i+1,gen),rint(500,1300));},ms+60);}
+// What a ship or group carries, why it is here and its clearance code, made up once and kept (recorded clips).
+const SV_MAN={hauler:{ca:[0,11],pu:[0,3]},pax:{ca:[23,26],pu:[4,6]},guard:{ca:[20,22],pu:[7,9]},survey:{ca:[17,19],pu:[10,11]},small:{ca:[12,16],pu:[12,15]}};
+function svManifest(e,s,to){const o=e.grp||e.sh;if(o.man)return o.man;const r=rng(svHash((o.name||o.call)+s.id)),role=e.grp?e.grp.role:'',kind=e.sh?e.sh.kind:'';
+ const k=role==='Caravan'||kind==='liner'?'pax':role==='Squadron'||kind==='gunboat'?'guard':role==='Survey'||kind==='miner'?'survey':role==='Flight'||kind==='shuttle'||kind==='courier'?'small':'hauler',m=SV_MAN[k],rr=([a,b])=>a+Math.floor(r()*(b-a+1));
+ let ca='ca'+rr(m.ca),pu='pu'+rr(m.pu);if(k==='survey'&&r()<.25)pu='pu2';if(to&&to.kind==='ring')pu='pu16';
+ return o.man={ca,pu,cd:'cd'+Math.floor(r()*20)};}
+// radio numbers: gates in their order around the sector, planets outward from the star (a moon uses its planet), stations in order
+function svRadioGateNo(g,gates){return Math.min(8,Math.max(1,gates.findIndex(q=>q.id===g.id)+1));}
+function svRadioPlanetNo(p,it){const pls=it.objects.filter(q=>q.type==='planet'&&!q.moon).sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y));
+ if(p.moon){let best=null,bd=1e12;for(const q of pls){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q;}}p=best||p;}
+ return Math.min(8,Math.max(1,pls.indexOf(p)+1));}
+function svRadioStationNo(o,it){return Math.min(3,Math.max(1,it.objects.filter(q=>q.type==='station').indexOf(o)+1));}
+function svRadioName(o,s){const it=svInterior(s),W=['','one','two','three','four','five','six','seven','eight'];
+ if(o.type==='planet')return `Planet ${W[svRadioPlanetNo(o,it)]} Approach`;if(o.type==='station')return `Station ${W[svRadioStationNo(o,it)]}`;if(o.type==='control')return 'Control';return '';}
 function svRadioExchange(T,s,it,gates){
- const pick=a=>a[Math.floor(Math.random()*a.length)],ctl=it.objects.find(o=>o.type==='control'),num=n=>SV_NUM_WORDS[n]||String(n);
- const C={name:ctl?svName(ctl,s):`${s.name} Traffic Control`,ref:{obj:ctl?ctl.id:null},ctl:true};
- const who=e=>e.grp?{name:e.grp.name,ref:{grp:e.grp},n:e.grp.n,g:e.grp}:{name:e.sh.call,ref:{sh:e.sh},n:1};
- const gateOf=key=>gates.find(g=>String(key).startsWith(g.id+'@')),gName=g=>`the ${g.to.name} gate`;
- const planetOf=key=>it.objects.find(q=>q.id===String(key).split('#')[0]);
- const dest=to=>{if(!to)return s.name;if(to.kind==='station'){const o=it.objects.find(q=>q.id===to.id);return o?svName(o,s):'the station';}
-  if(to.kind==='dock'){const p=planetOf(to.id);return `${p?svName(p,s):'the planet'}, dock ${num(+String(to.id).split('#')[1]+1)}`;}const g=gateOf(to.id);return g?gName(g):'the gate';};
- const APP=p=>({name:`${svName(p,s)} Approach`,ref:{obj:p.id}}),STN=o=>({name:svName(o,s),ref:{obj:o.id},ctl:o.type==='control'});
- const L=(sp,text)=>({name:sp.name,ref:sp.ref,ctl:!!sp.ctl,text}),now=T.clock||0;
+ const ctl=it.objects.find(o=>o.type==='control');
+ const C={name:ctl?svName(ctl,s):`${s.name} Traffic Control`,ref:{obj:ctl?ctl.id:null},ctl:true,v:'guy'};
+ const pv=h=>h%2?'luna':'brian',other=v=>v==='luna'?'brian':'luna';
+ const who=e=>e.grp?{name:e.grp.name,key:svGroupKey(e.grp),ref:{grp:e.grp},n:e.grp.n,g:e.grp,v:pv(svHash(e.grp.name))}:{name:e.sh.call,key:e.sh.ckey,ref:{sh:e.sh},n:1,v:pv(svHash(e.sh.call))};
+ const gateOf=key=>gates.find(g=>String(key).startsWith(g.id+'@')),planetOf=key=>it.objects.find(q=>q.id===String(key).split('#')[0]);
+ const gk=g=>'gate'+svRadioGateNo(g,gates);
+ const destKeys=to=>{if(!to)return ['head_ctl'];if(to.kind==='station'){const o=it.objects.find(q=>q.id===to.id);return [!o||o.type==='control'?'head_ctl':'head_s'+svRadioStationNo(o,it)];}
+  if(to.kind==='dock'){const p=planetOf(to.id);return ['head_p'+(p?svRadioPlanetNo(p,it):1),'dock'+Math.min(6,+String(to.id).split('#')[1]+1)];}
+  const g=gateOf(to.id);return [g?'pass_g'+svRadioGateNo(g,gates):'head_ctl'];};
+ const APP=(p,v)=>({name:`${svName(p,s)} Approach`,ref:{obj:p.id},v}),STN=(o,v)=>o.type==='control'?C:({name:svName(o,s),ref:{obj:o.id},v});
+ const L=(sp,keys)=>({name:sp.name,ref:sp.ref,ctl:!!sp.ctl,v:sp.v,keys,text:svRadioText(keys)}),now=T.clock||0;
  T.radio=(T.radio||[]).filter(e=>now-e.t<30&&(e.grp?e.grp.members.some(m=>!m.dead)||e.grp.spawned<e.grp.n:e.sh&&!e.sh.dead));
  const e=T.radio.pop();
- if(e){const W=who(e),N=num(W.n),many=W.n>1,to=e.grp?e.grp.to:e.sh.to,D=dest(to);
-  if(e.k==='arrive'&&Math.random()<.75){const G=gName(e.gate),M=svManifest(e,s,to,D),wrong=Math.random()<.12,pass=to.kind==='ring',toC=D===C.name,Dp=toC?'your station':D,Dc=toC?'our docking bay':D;
-   const ask=[L(W,pick(many?[`${C.name}, ${W.name}, ${N} ships through ${G}, requesting entry.`,`${C.name}, ${W.name}, through ${G} with ${N} ships.`]:[`${C.name}, ${W.name}, through ${G}, requesting entry.`,`${C.name}, ${W.name}, clear of ${G}.`])),
-    L(C,pick([`${W.name}, ${C.name}, where are you heading?`,`${W.name}, ${C.name}, state your destination.`,`${W.name}, ${C.name}, radar contact. Say destination.`])),
-    L(W,pass?`Passing through, ${C.name}. Outbound by ${D}.`:pick([`Heading for ${Dp}.`,`Bound for ${Dp}, ${C.name}.`])),
-    L(C,pick(['Purpose of visit?','And the purpose of your visit?','State the purpose of your visit.'])),
-    L(W,pick([`${M.purpose[0].toUpperCase()+M.purpose.slice(1)}.`,`Purpose is ${M.purpose}.`])),
-    L(C,pick(['What cargo are you carrying?','Declare your cargo.',many?'What are you carrying, all ships?':'What are you carrying?'])),
-    L(W,/^nothing|no cargo/.test(M.cargo)?`${M.cargo[0].toUpperCase()+M.cargo.slice(1)}.`:pick([`Carrying ${M.cargo}.`,`${M.cargo[0].toUpperCase()+M.cargo.slice(1)}, as filed.`])),
-    L(C,pick(['Transmit your clearance code.','What is your clearance code?','Read me your clearance code.'])),
-    L(W,`Clearance code ${svCodeText(M.code)}.`)];
-   if(wrong)ask.push(L(C,`${W.name}, that code does not match our records. Say again your clearance code.`),L(W,`Apologies, ${C.name}. Clearance code ${svCodeText(M.code)}, ${W.name}.`));
-   ask.push(L(C,many?`Code verified. ${W.name}, welcome to ${s.name}. Assemble clear of the gate, then proceed to ${Dc} on the marked lane.`:`Code verified. ${W.name}, welcome to ${s.name}. Proceed to ${Dc} and keep well clear of the star.`),L(W,`Proceeding, ${W.name}.`));
-   return ask;}
-  if(e.k==='arrive'){const G=gName(e.gate);return [
-   L(W,pick(many?[`${C.name}, ${W.name}, coming through ${G} with ${N} ships, inbound for ${D}.`,`${C.name}, ${W.name}, ${N} ships through ${G}, requesting a route to ${D}.`]:[`${C.name}, ${W.name}, through ${G}, inbound for ${D}.`,`${C.name}, ${W.name}, clear of ${G}, requesting a route to ${D}.`])),
-   L(C,pick(many?[`${W.name}, ${C.name}, welcome to ${s.name}. Assemble clear of the gate, then proceed to ${D} on the marked lane.`,`${W.name}, ${C.name}, I have ${W.n===2?'both':'all '+N} of you on scope. Form up past the gate and proceed to ${D}.`]:[`${W.name}, ${C.name}, radar contact. Proceed to ${D} and keep well clear of the star.`,`${W.name}, ${C.name}, welcome to ${s.name}. Follow the lane buoys to ${D}.`])),
-   L(W,many?`Form up, then ${D}. ${W.name}.`:`Proceeding to ${D}, ${W.name}.`)];}
-  if(e.k==='formed')return [
-   L(W,pick([`${C.name}, ${W.name}, all ${N} ships formed up and under way.`,`${C.name}, ${W.name}, group complete, ${N} ships in ${SV_FORMS[W.g.form].toLowerCase()}, proceeding to ${D}.`])),
-   L(C,pick([`${W.name}, ${C.name}, copy all ${N}. Hold that formation to ${D}.`,`${W.name}, ${C.name}, copy. Proceed as filed.`]))];
-  if(e.k==='depart'){const X=e.from.dock?APP(e.from.dock.planet):STN(e.from.st);
-   return e.from.dock?[L(W,`${X.name}, ${W.name}, ${many?N+' ships ':''}ready to depart, outbound for ${D}.`),L(X,many?`${W.name}, ${X.name}, cleared to depart. Assemble past the docking ring and contact ${C.name} when formed.`:pick([`${W.name}, ${X.name}, cleared to depart. Contact ${C.name} once clear.`,`${W.name}, ${X.name}, doors are opening, you're cleared out.`]))]
-    :[L(W,`${X.name}, ${W.name}, requesting undock${many?` for ${N} ships`:''}, outbound for ${D}.`),L(X,`${W.name}, ${X.name}, clamps released. Cleared to undock${many?', form up off the bow':''}.`)];}
-  if(e.k==='dock'){if(to.kind==='dock'){const p=planetOf(to.id),X=p?APP(p):C,k=num(+String(to.id).split('#')[1]+1);return [L(W,`${X.name}, ${W.name}, on approach${many?` with ${N} ships`:''}, requesting docking.`),L(X,many?`${W.name}, ${X.name}, dock ${k} is yours. Single file behind your lead, one ship at a time.`:`${W.name}, ${X.name}, cleared to dock ${k}. Hold short until the doors open.`),L(W,many?`Single file to dock ${k}, ${W.name}.`:`Dock ${k}, ${W.name}.`)];}
-   const o=it.objects.find(q=>q.id===to.id);if(!o)return null;const X=STN(o);return [L(W,`${X.name}, ${W.name}, on final approach, requesting docking.`),L(X,`${W.name}, ${X.name}, bay is clear${many?' for all of you':''}, cleared to dock.`),L(W,`Cleared to dock, ${W.name}.`)];}
-  if(e.k==='gate'&&Math.random()<.5){const g=gateOf(to.id);if(!g)return null;const M=svManifest(e,s,to,dest(to)),warn=g.cond==='caution'?' Be advised, that lane is under caution.':'';return [
-   L(W,`${C.name}, ${W.name} at ${gName(g)}${many?` with ${N} ships`:''}, requesting jump.`),L(C,`${W.name}, ${C.name}, confirm your jump clearance code and destination.`),
-   L(W,`Clearance ${svCodeText(M.code)}, destination ${g.to.name}.`),L(C,`${W.name}, cleared to jump.${many?' One ship at a time through the rings.':''}`+warn+' Safe travels.')];}
-  if(e.k==='gate'){const g=gateOf(to.id);if(!g)return null;const warn=g.cond==='caution'?' Be advised, that lane is under caution.':'';return [L(W,`${C.name}, ${W.name} at ${gName(g)}${many?` with ${N} ships`:''}, requesting jump.`),L(C,(many?`${W.name}, ${C.name}, use all ${num(SV_RING_N)} rings and go one ship at a time.`:`${W.name}, ${C.name}, take the next open ring.`)+warn+' Safe travels.')];}
+ if(e){const W=who(e),many=W.n>1,N=many?['n'+Math.min(18,W.n)]:[],to=e.grp?e.grp.to:e.sh.to;
+  if(e.k==='arrive'&&e.gate&&Math.random()<.75){const M=svManifest(e,s,to),G=gk(e.gate),ask=[
+    L(W,['ctl',W.key,...N,G,pick(['req_entry','inbound'])]),
+    L(C,[W.key,pick(['q_dest1','q_dest2','q_dest3'])]),
+    L(W,destKeys(to)),
+    L(C,[pick(['q_purp1','q_purp2','q_purp3'])]),
+    L(W,[M.pu]),
+    L(C,[pick(many?['q_cargo1','q_cargo2','q_cargo3']:['q_cargo1','q_cargo2','q_cargo4'])]),
+    L(W,[M.ca]),
+    L(C,[pick(['q_code1','q_code2','q_code3'])]),
+    L(W,[M.cd])];
+   if(Math.random()<.12)ask.push(L(C,[W.key,'wrong']),L(W,['apol',M.cd,W.key]));
+   ask.push(L(C,['verified',W.key,many?'welcome_many':'welcome1']),L(W,['proceed',W.key]));return ask;}
+  if(e.k==='arrive'&&e.gate)return [L(W,['ctl',W.key,...N,gk(e.gate),'inbound']),L(C,[W.key,pick(many?['arr_m1','arr_m2']:['arr1','arr2'])]),L(W,[many?'forming':'proceed',W.key])];
+  if(e.k==='formed')return [L(W,['ctl',W.key,pick(['formed','grp_done'])]),L(C,[W.key,pick(['f1','f2'])])];
+  if(e.k==='depart'){const ov=other(W.v);
+   if(e.from.dock){const X=APP(e.from.dock.planet,ov);return [L(W,['app',W.key,...N,'ready_dep']),L(X,[W.key,many?'x_dep_many':pick(['x_dep','x_doors'])])];}
+   if(!e.from.st)return null;const X=STN(e.from.st,ov);if(X===C)return [L(W,['ctl',W.key,...N,'ready_dep']),L(C,[W.key,pick(['f2','arr1'])])];
+   return [L(W,['stn',W.key,...N,'req_undock']),L(X,[W.key,many?'x_undock_many':'x_undock'])];}
+  if(e.k==='dock'){const ov=other(W.v);
+   if(to.kind==='dock'){const p=planetOf(to.id);if(!p)return null;const X=APP(p,ov),k='dock'+Math.min(6,+String(to.id).split('#')[1]+1);
+    return [L(W,['app',W.key,...N,'on_app']),L(X,[W.key,'x_in',k,many?'x_sf':'x_hold']),L(W,many?[k,'single_file',W.key]:[k,W.key])];}
+   const o=it.objects.find(q=>q.id===to.id);if(!o)return null;const X=STN(o,ov);
+   if(X===C)return [L(W,['ctl',W.key,'final_app']),L(C,[W.key,'f2']),L(W,['cleared_dock',W.key])];
+   return [L(W,['stn',W.key,'final_app']),L(X,[W.key,many?'x_bay_many':'x_bay']),L(W,['cleared_dock',W.key])];}
+  if(e.k==='gate'){const g=gateOf(to.id);if(!g)return null;const warn=g.cond==='caution'?['caution']:[],req=L(W,['ctl',W.key,...N,gk(g),'req_jump']);
+   if(Math.random()<.5){const M=svManifest(e,s,to);return [req,L(C,[W.key,'jq']),L(W,[M.cd]),L(C,[W.key,'jc',...(many?['j1']:[]),...warn,'safe'])];}
+   return [req,L(C,[W.key,many?'ring_m':'ring1',...warn,'safe'])];}
  }
  // nothing new: routine calls
- const sts=it.objects.filter(o=>o.type==='station'),pls=it.objects.filter(o=>o.type==='planet'&&o.habitable),opts=[];
+ const sts=it.objects.filter(o=>o.type==='station').slice(0,3),pls=it.objects.filter(o=>o.type==='planet'&&o.habitable),opts=[];
  const caut=gates.filter(g=>g.cond==='caution'),shut=gates.filter(g=>g.cond==='closed');
- if(caut.length)opts.push(()=>{const g=pick(caut);return [L(C,`All traffic, ${C.name}. The lane to ${g.to.name} is under caution. Expect delays at that gate.`)];});
- if(shut.length)opts.push(()=>{const g=pick(shut);return [L(C,`All traffic, ${C.name}. ${gName(g)[0].toUpperCase()+gName(g).slice(1)} is closed until further notice.`)];});
- opts.push(()=>{const gs=[...T.groups].filter(g=>g.members.some(m=>!m.dead)).length,ns=T.ships.length;return [L(C,`All traffic, ${C.name}. ${gs?num(Math.min(gs,18))+' group'+(gs===1?'':'s')+' and ':''}${ns} ship${ns===1?'':'s'} in the sector. Keep to the marked lanes and stay well clear of the star.`)];});
- if(sts.length>=2)opts.push(()=>{const a=pick(sts),b=pick(sts.filter(q=>q!==a)),A=STN(a),B=STN(b);return pick([[L(A,`${B.name}, ${A.name}, we have cargo ready for your next transport.`),L(B,`${A.name}, ${B.name}, copy. We'll send one over.`)],[L(A,`${B.name}, ${A.name}, how long is your docking queue?`),L(B,`${A.name}, ${B.name}, short. Send them over.`)]]);});
- if(sts.length)opts.push(()=>{const A=STN(pick(sts));return [L(A,`${C.name}, ${A.name}, our bay is clear for new arrivals.`),L(C,`${A.name}, ${C.name}, copy. Routing traffic to you.`)];});
- if(pls.length)opts.push(()=>{const p=pick(pls),X=APP(p),q=svDocks(p).reduce((a,d)=>a+(T.ports.get(d.key)?.q.length||0),0);return [L(X,`${C.name}, ${X.name}, ${q?num(Math.min(q,18))+' ship'+(q===1?'':'s')+' waiting at the docks':'docks are clear'}.`),L(C,`${X.name}, ${C.name}, copy.`)];});
- const fl=T.ships.filter(sh=>sh.mode==='fly'&&sh.alpha>=1&&(!sh.grp||sh.grp.lead===sh));
- if(fl.length)opts.push(()=>{const sh=pick(fl),W=sh.grp?{name:sh.grp.name,ref:{grp:sh.grp}}:{name:sh.call,ref:{sh}};let near=null,nd=1e12;for(const o of it.objects)if(o.type!=='buoy'){const d=Math.hypot(o.x-sh.x,o.y-sh.y)-(o.size>0?+o.size:0);if(d<nd){nd=d;near=o;}}
-  return [L(W,`${C.name}, ${W.name}, ${near?`passing ${svName(near,s)}`:'on the lane'}, all normal.`),L(C,`${W.name}, ${C.name}, copy.`)];});
- if(fl.length)opts.push(()=>{const sh=pick(fl),W=sh.grp?{name:sh.grp.name,ref:{grp:sh.grp}}:{name:sh.call,ref:{sh}},D=dest(sh.to),M=svManifest(sh.grp?{grp:sh.grp}:{sh},s,sh.to,D);
-  return pick([[L(C,`${W.name}, ${C.name}, routine check. What cargo are you carrying?`),L(W,/^nothing|no cargo/.test(M.cargo)?`${M.cargo[0].toUpperCase()+M.cargo.slice(1)}.`:`Carrying ${M.cargo}, ${C.name}.`),L(C,`Copy, ${W.name}. Continue to ${D}.`)],
-   [L(C,`${W.name}, ${C.name}, confirm your heading.`),L(W,`Heading for ${D}, ${W.name}.`),L(C,'Copy. Stay on the marked lane.')],
-   [L(C,`${W.name}, ${C.name}, please re-transmit your clearance code.`),L(W,`Clearance code ${svCodeText(M.code)}.`),L(C,`Verified, ${W.name}. Thank you.`)]]);});
+ if(caut.length)opts.push(()=>[L(C,['all',gk(pick(caut)),'caut_g'])]);
+ if(shut.length)opts.push(()=>[L(C,['all',gk(pick(shut)),'closed_g'])]);
+ opts.push(()=>{const ns=T.ships.length;return [L(C,['all',ns>60?'heavy':ns>20?'moderate':'light','keep'])];});
+ if(sts.length>=2)opts.push(()=>{const a=pick(sts),b=pick(sts.filter(q=>q!==a)),va=pv(svHash(a.id)),A=STN(a,va),B=STN(b,other(va)),na='stn'+svRadioStationNo(a,it),nb='stn'+svRadioStationNo(b,it);
+  return pick([[L(A,[nb,na,'ss_cargo']),L(B,[na,nb,'ss_copy'])],[L(A,[nb,na,'ss_queue']),L(B,[na,nb,'ss_short'])]]);});
+ if(sts.length)opts.push(()=>{const a=pick(sts),A=STN(a,pv(svHash(a.id))),na='stn'+svRadioStationNo(a,it);return [L(A,['ctl',na,'st_bay']),L(C,[na,'copy_route'])];});
+ if(pls.length)opts.push(()=>{const p=pick(pls),X=APP(p,pv(svHash(p.id))),np='app'+svRadioPlanetNo(p,it),q=svDocks(p).reduce((a,d)=>a+(T.ports.get(d.key)?.q.length||0),0);
+  return [L(X,['ctl',np,...(q?['n'+Math.min(q,18),'waiting']:['docks_clear'])]),L(C,[np,'copy'])];});
+ const fl=T.ships.filter(sh=>sh.mode==='fly'&&sh.alpha>=1&&(!sh.grp||sh.grp.lead===sh)),W0=sh=>who(sh.grp?{grp:sh.grp}:{sh});
+ if(fl.length)opts.push(()=>{const W=W0(pick(fl));return [L(W,['ctl',W.key,'on_lane']),L(C,[W.key,'copy'])];});
+ if(fl.length)opts.push(()=>{const sh=pick(fl),W=W0(sh),M=svManifest(sh.grp?{grp:sh.grp}:{sh},s,sh.to);
+  return pick([[L(C,[W.key,'routine']),L(W,[M.ca]),L(C,['copy_c',W.key,'cont'])],
+   [L(C,[W.key,'confirm_head']),L(W,[...destKeys(sh.to),W.key]),L(C,['stay'])],
+   [L(C,[W.key,'retx']),L(W,[M.cd]),L(C,['verified_c',W.key,'thanks'])]]);});
  const ex=pick(opts)();if(ex)ex.ambient=true;return ex;}
 function svRadioMark(x,z,sx,sy){const c=SVR.cur;if(!c||!c.ref)return;let sh=c.ref.sh;if(c.ref.grp)sh=svGroupLead(c.ref.grp);if(!sh||sh.dead)return;
  const px=sx(sh.x),py=sy(sh.y),rr=Math.max(10,7*z*(SV_SHIP_KINDS[sh.kind]?.[1]||1));x.strokeStyle='rgba(255,216,74,.95)';x.lineWidth=1.5;x.beginPath();x.arc(px,py,rr,0,Math.PI*2);x.stroke();
  x.font='600 12px system-ui,Segoe UI,Arial';x.textAlign='center';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.8)';x.fillStyle='#ffd84a';x.strokeText(c.name,px,py-rr-8);x.fillText(c.name,px,py-rr-8);}
-// ---------- Stations orbiting planets ----------
-// A station can orbit a planet (admin: Orbit in its details): distance, time for one orbit and direction. Its
-// position follows the clock, so everyone sees it in the same place; ships fly to where it is now.
+// station radius (world units) by size
 function svStR(o){return (STATION_SIZES[o.size]||STATION_SIZES.medium)[1];}
-// ---------- orbits ----------
-// Planets orbit the star (or, in a binary system, one star or both); asteroid fields that share a planet's path move
-// with it. Moons and stations can orbit a planet. Every position comes from the shared clock, so all visitors see the
-// same thing. Speeds stay well below shuttle speed (80-130 units a second) so traffic can always catch a moving planet,
-// moon or station. Things whose paths overlap orbit together at the same rate, so they never run into each other.
-function svSatR(o){return o.type==='planet'?o.size*(o.rings?1.9:1):svStR(o);}
-function svOrbitMin(o,p){return Math.round(p.size*(p.rings?1.9:1)+svSatR(o)+150);}
-function svOrbitMax(p){return Math.round(p.size*8+4000);}
-const svOrbVcap=()=>30*Math.sqrt((SV.K||2)/2),svSatVcap=()=>20*Math.sqrt((SV.K||2)/2); // fastest a planet, and a moon or station around its planet, can move
-const svNormDeg=d=>((d%360)+360)%360;
-function svSatTmin(o,K){return Math.ceil(2*Math.PI*(o.orbitR||1000)/(K?20*Math.sqrt(K/2):svSatVcap()));} // shortest orbit (seconds) at this distance
-function svOrbitCentres(s){const st=svStars(s);return st.length>1?{star:st[0],star2:st[1],bary:{x:0,y:0}}:{star:{x:0,y:0}};}
-function svStarOrbiter(o){return (o.type==='planet'&&!o.moon)||(o.type==='cluster'&&o.shape!=='belt')||o.type==='station'||o.type==='control';}
-function svOrbitPlan(it,s){
- const plan=new Map(),C=svOrbitCentres(s),speed=it.orb?it.orb.speed:0,byC=new Map(),sats=new Map(),K=(SV.K||svGridN(s)/26);
- for(const o of it.objects){if(!o.orbit||o.orbit==='star')continue;const p=it.objects.find(q=>q.id===o.orbit&&q.type==='planet'&&q!==o);
-  if(!p||(o.type==='planet'&&(!o.moon||p.moon))||(o.type!=='planet'&&o.type!=='station'&&o.type!=='control'))continue;
-  const T=Math.max(o.orbitT||360,svSatTmin(o));plan.set(o.id,{o,p,r:o.orbitR,w:2*Math.PI/T,T});sats.set(p.id,Math.max(sats.get(p.id)||0,o.orbitR+svSatR(o)));}
- const vcap=30*Math.sqrt(K/2);
- for(const o of it.objects){if(o.orbit!=='star'||!svStarOrbiter(o))continue;const ck=C[o.orbitC]?o.orbitC:'star',c=C[ck],r=Math.max(500,o.orbitR||1),v=Math.min(vcap,speed/10*vcap*Math.sqrt(8000*K/2/r));
-  const e={o,c,ck,r,ext:(o.type==='cluster'?o.spread*1.2:o.type==='planet'?Math.max(svSatR(o),sats.get(o.id)||0):svStR(o))+300,w:v/r};plan.set(o.id,e);if(!byC.has(ck))byC.set(ck,[]);byC.get(ck).push(e);}
- for(const list of byC.values()){list.sort((a,b)=>a.r-b.r);let g=[],top=-1e9;const flush=()=>{if(!g.length)return;const w=Math.min(...g.map(e=>e.w));for(const e of g){e.w=w;e.T=w>0?2*Math.PI/w:0;}g=[];};
-  for(const e of list){if(g.length&&e.r-e.ext>top)flush();if(!g.length)top=-1e9;g.push(e);top=Math.max(top,e.r+e.ext);}flush();}
- return plan;
-}
-// moves everything that orbits to where it is now; when a speed or distance changes, it carries on from where it was
-function svOrbitTick(it,s){if(!it||!s)return;const now=Date.now()/1000,plan=svOrbitPlan(it,s);if(SV.orbSid!==s.id){SV.orbSid=s.id;SV.orbW=new Map();}
- const done=new Set(),place=(e,depth)=>{const o=e.o;if(done.has(o.id))return;done.add(o.id);let cx,cy;
-  if(e.p){const pe=plan.get(e.p.id);if(pe&&depth<3)place(pe,depth+1);cx=e.p.x;cy=e.p.y;}else{cx=e.c.x;cy=e.c.y;}
-  const dir=o.orbitDir===-1?-1:1,prev=SV.orbW.get(o.id);
-  if(prev&&prev.A===o.orbitA&&(Math.abs(prev.w-e.w)>1e-12||prev.d!==dir))o.orbitA=svNormDeg((prev.a-dir*e.w*now)*180/Math.PI);
-  const a=(o.orbitA||0)*Math.PI/180+dir*e.w*now;o.x=cx+Math.cos(a)*e.r;o.y=cy+Math.sin(a)*e.r;SV.orbW.set(o.id,{w:e.w,d:dir,A:o.orbitA,a:Math.atan2(Math.sin(a),Math.cos(a))});};
- for(const e of plan.values())place(e,0);SV.orbPlan=plan;return plan;}
-// puts something on its orbit at angle a (radians) from its centre, now
-function svOrbitSet(o,a){const s=svSys(),it=svInterior(s),e=svOrbitPlan(it,s).get(o.id);if(!e)return;const dir=o.orbitDir===-1?-1:1,now=Date.now()/1000;
- o.orbitA=svNormDeg((a-dir*e.w*now)*180/Math.PI);if(SV.orbSid===s.id&&SV.orbW)SV.orbW.set(o.id,{w:e.w,d:dir,A:o.orbitA,a});}
-function svOrbitCentreOf(o,s){const C=svOrbitCentres(s);return o.orbit==='star'?C[C[o.orbitC]?o.orbitC:'star']:null;}
-// the centre a planet or field would naturally orbit: the star, or in a binary system the nearer star, or both
-function svPickCentre(o,s){const C=svOrbitCentres(s);if(!C.star2)return 'star';const D=Math.hypot(C.star.x,C.star.y),st=svStars(s),dA=Math.hypot(o.x-C.star.x,o.y-C.star.y),dB=Math.hypot(o.x-C.star2.x,o.y-C.star2.y);
- if(Math.min(dA,dB)<D*.6)return dA<dB?'star':'star2';return Math.hypot(o.x,o.y)>D+st[0].r*2.2+svSatR(o)?'bary':null;}
-function svOrbitStar(o,ck){const s=svSys();if(!ck){for(const k of ['orbit','orbitR','orbitT','orbitA','orbitDir','orbitC'])delete o[k];o.x=Math.round(o.x);o.y=Math.round(o.y);return;}
- o.orbit='star';o.orbitC=ck;o.orbitDir=o.orbitDir===-1?-1:1;delete o.orbitT;const c=svOrbitCentreOf(o,s);o.orbitR=Math.round(Math.max(500,Math.hypot(o.x-c.x,o.y-c.y)));svOrbitSet(o,Math.atan2(o.y-c.y,o.x-c.x));}
-function svSatOrbit(o,f,v){const it=svInterior();
- if(f==='porbit'){if(!v){for(const k of ['orbit','orbitR','orbitT','orbitA','orbitDir','orbitC'])delete o[k];o.x=Math.round(o.x);o.y=Math.round(o.y);return;}
-  const p=it.objects.find(q=>q.id===v&&q.type==='planet'&&q!==o&&!(o.type==='planet'&&q.moon));if(!p)return;o.orbit=v;delete o.orbitC;o.orbitDir=o.orbitDir===-1?-1:1;
-  const d=Math.hypot(o.x-p.x,o.y-p.y),lo=svOrbitMin(o,p),hi=svOrbitMax(p);o.orbitR=Math.round(d>=lo&&d<=hi?d:clamp(p.size*2.2+svSatR(o),lo,hi));o.orbitT=o.orbitT>=svSatTmin(o)?o.orbitT:Math.max(360,Math.round(2*Math.PI*o.orbitR/(svSatVcap()*.45)/60)*60);svOrbitSet(o,Math.atan2(o.y-p.y,o.x-p.x)||0);return;}
- const p=it.objects.find(q=>q.id===o.orbit);if(!p)return;
- if(f==='porbR')o.orbitR=Math.round(clamp(+v,svOrbitMin(o,p),svOrbitMax(p)));else if(f==='porbT')o.orbitT=Math.max(clamp(Math.round(+v),1,180)*60,svSatTmin(o));else o.orbitDir=+v===-1?-1:1;}
-function svDur(T){if(!(T>0))return 'Not moving';const m=Math.round(T/60);return m<90?`${Math.max(1,m)} min`:`${Math.floor(m/60)} h ${m%60?(m%60)+' min':''}`.trim();}
-// Layouts made before planets moved: planets start orbiting (unless their path would run through a station or a gate),
-// moons orbit the planet they sit beside, and asteroid fields on a planet's path move with it. Worked out the same way
-// for everyone, so the system looks the same to all visitors until an administrator changes it.
-function svOrbitSetup(it,s){if(it.orb)return;it.orb={speed:4};const K=svGridN(s)/26,C=svOrbitCentres(s),gates=svGates(s);
- const crosses=(ck,r,ext)=>{const c=C[ck];return gates.some(q=>Math.abs(Math.hypot(q.x-c.x,q.y-c.y)-r)<ext+SV_GATE_SIZE*3+900);};
- const pls=it.objects.filter(o=>o.type==='planet'&&!o.moon);
- for(const m of it.objects)if(m.type==='planet'&&m.moon&&!m.orbit){let best=null,bd=1e9;for(const p of pls){const d=Math.hypot(m.x-p.x,m.y-p.y);if(d<bd&&d<=svOrbitMax(p)){bd=d;best=p;}}
-  if(best){m.orbit=best.id;m.orbitR=Math.round(clamp(bd,svOrbitMin(m,best),svOrbitMax(best)));m.orbitDir=1;m.orbitT=Math.max(svSatTmin(m,K),Math.round(2*Math.PI*m.orbitR/(20*Math.sqrt(K/2)*.45)/60)*60);m.orbitA=svNormDeg(Math.atan2(m.y-best.y,m.x-best.x)*180/Math.PI);}}
- const band=o=>{const ck=svPickCentre(o,s);if(!ck)return null;const c=C[ck],r=Math.hypot(o.x-c.x,o.y-c.y);let ext=o.type==='cluster'?o.spread*1.2:o.type==='planet'?svSatR(o):svStR(o);
-  for(const q of it.objects)if(q.orbit===o.id)ext=Math.max(ext,q.orbitR+svSatR(q));return {ck,r,ext:ext+300};};
- const set=(o,b)=>{o.orbit='star';o.orbitC=b.ck;o.orbitR=Math.round(b.r);o.orbitDir=1;o.orbitA=svNormDeg(Math.atan2(o.y-C[b.ck].y,o.x-C[b.ck].x)*180/Math.PI);};
- const moving=[];for(const p of pls){if(p.orbit)continue;const b=band(p);if(b&&!crosses(b.ck,b.r,b.ext)){set(p,b);moving.push([p,b]);}}
- // asteroid fields and stations sitting on a moving planet's path travel with it (so nothing collides); repeated until settled
- for(let pass=0;pass<5;pass++){let changed=false;for(const f of it.objects){if(f.orbit||!(svStarOrbiter(f)&&f.type!=='planet'))continue;const b=band(f);if(!b)continue;
-  const hit=moving.filter(([,pb])=>pb.ck===b.ck&&Math.abs(pb.r-b.r)<pb.ext+b.ext);if(!hit.length)continue;
-  if(!crosses(b.ck,b.r,b.ext)){set(f,b);moving.push([f,b]);changed=true;}else for(const [p] of hit)if(p.type==='planet')svOrbitStarClear(p);}if(!changed)break;}}
-function svOrbitStarClear(o){for(const k of ['orbit','orbitR','orbitT','orbitA','orbitDir','orbitC'])delete o[k];}
-function svCentreName(ck,s){const C=svOrbitCentres(s);return !C.star2?'The star':ck==='star2'?'Star B':ck==='bary'?'Both stars':'Star A';}
-function svOrbitRows(o,s,row){const e=SV.orbPlan&&SV.orbPlan.get(o.id);if(!o.orbit||!e)return '';return row('Orbits',e.p?svName(e.p,s):svCentreName(o.orbitC,s))+row('One orbit',svDur(e.T));}
-function svOrbitEdit(o,s){const it=svInterior(s),e=SV.orbPlan&&SV.orbPlan.get(o.id),dirSel=`<label class="sv-field">Direction<select data-sv-f="porbDir"><option value="1"${o.orbitDir!==-1?' selected':''}>Clockwise</option><option value="-1"${o.orbitDir===-1?' selected':''}>Anticlockwise</option></select></label>`;
- if(svStarOrbiter(o)&&o.type!=='station'&&o.type!=='control'){const C=svOrbitCentres(s),opts=C.star2?[['star','Orbit star A'],['star2','Orbit star B'],['bary','Orbit both stars']]:[['star','Orbit the star']],cur=o.orbit==='star'?(C[o.orbitC]?o.orbitC:'star'):'';
-  return `<label class="sv-field">Orbit<select data-sv-f="sorbit"><option value="">Fixed position</option>${opts.map(([k,l])=>`<option value="${k}"${k===cur?' selected':''}>${l}</option>`).join('')}</select></label>`+
-   (cur?dirSel+`<p class="sv-small">One orbit takes <b data-sv-ot>${svDur(e?e.T:0)}</b>. Set the speed for the whole system under Orbits in the admin tools. Planets and fields whose paths overlap move at the same rate, so they never collide.</p>`:'');}
- const pls=it.objects.filter(q=>q.type==='planet'&&q!==o&&!(o.type==='planet'&&q.moon)),op=o.orbit&&pls.find(q=>q.id===o.orbit),T=Math.max(o.orbitT||0,svSatTmin(o));
- const C=svOrbitCentres(s),sOpts=o.type==='planet'?[]:C.star2?[['star','Orbit star A'],['star2','Orbit star B'],['bary','Orbit both stars']]:[['star','Orbit the star']],cur=o.orbit==='star'?(C[o.orbitC]?o.orbitC:'star'):'';
- return `<label class="sv-field">Orbit<select data-sv-f="porbit"><option value="">Fixed position</option>${sOpts.map(([k,l])=>`<option value="*${k}"${k===cur?' selected':''}>${l}</option>`).join('')}${pls.map(q=>`<option value="${esc(q.id)}"${q.id===o.orbit?' selected':''}>Orbit ${esc(svName(q,s))}</option>`).join('')}</select></label>`+
-  (op?`<label class="sv-field">Distance from the planet's centre: <b data-sv-ov="r">${(o.orbitR/SV_CELL).toFixed(2)} squares</b><input type="range" min="${svOrbitMin(o,op)}" max="${svOrbitMax(op)}" step="10" value="${Math.round(o.orbitR)}" data-sv-f="porbR"></label>`+
-   `<label class="sv-field">One orbit takes: <b data-sv-ov="t">${svDur(T)}</b><input type="range" min="${Math.ceil(svSatTmin(o)/60)}" max="180" value="${Math.round(T/60)}" data-sv-f="porbT"></label>${dirSel}<p class="sv-small">At this distance the quickest orbit is <b data-sv-ov="m">${svDur(svSatTmin(o))}</b>, so shuttles can keep up.</p>`:cur?dirSel+`<p class="sv-small">One orbit takes <b data-sv-ot>${svDur(e?e.T:0)}</b>, at the system's planet speed (Orbits in the admin tools).</p>`:'');}
-function svOrbSpeedText(it,s){const sp=it.orb?it.orb.speed:0;if(!sp)return 'Stopped';const T=[...svOrbitPlan(it,s).values()].filter(e=>e.c&&e.o.type==='planet').map(e=>e.T);return `${sp} / 10`+(T.length?` · inner planet ${svDur(Math.min(...T))}, outer ${svDur(Math.max(...T))}`:'');}
-function svOrbitAuto(o){const s=svSys(),it=svInterior(s);if(!it.orb)return;svOrbitStarClear(o);
- if(o.type==='planet'&&!o.moon){const ck=svPickCentre(o,s);if(ck)svOrbitStar(o,ck);return;}
- if(o.type==='planet'&&o.moon){let best=null,bd=1e9;for(const p of it.objects)if(p.type==='planet'&&!p.moon&&p!==o){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<bd&&d<=svOrbitMax(p)){bd=d;best=p;}}if(best)svSatOrbit(o,'porbit',best.id);}}
 function svTrafficState(s){if(!SV.tr||SV.tr.id!==s.id)SV.tr={id:s.id,ships:[],flashes:[],ports:new Map(),timers:new Map(),pending:[],warm:false,groups:new Set(),radio:[],clock:0,live:false};return SV.tr;}
 function svPort(T,key){let st=T.ports.get(key);if(!st){st={d:0,hold:0,q:[],out:0,busy:null,turn:0,cool:0,mustClose:false};T.ports.set(key,st);}return st;}
 const svExp=rate=>-Math.log(1-Math.random())/rate;
 function svTick(T,key,rate,dt,fn){if(!(rate>0)){T.timers.delete(key);return;}let v=T.timers.get(key);if(v===undefined)v=svExp(rate)*Math.random();v-=dt;while(v<=0){fn();v+=svExp(rate);}T.timers.set(key,v);}
 const SV_ENGINES=['150,200,255','255,190,120','170,255,210','200,180,255'];
-function svNewShip(x,y,to,mode,extra){return Object.assign({x,y,ang:0,to,mode,timer:0,age:0,alpha:1,scale:1,speed:0,col:SV_ENGINES[Math.floor(Math.random()*SV_ENGINES.length)],kind:svPickShip(),liv:Math.floor(Math.random()*SV_SHIP_LIVERIES.length),call:'ABCDEFGHJKLMNPRSTVWXYZ'[Math.floor(Math.random()*22)]+'ABCDEFGHJKLMNPRSTVWXYZ'[Math.floor(Math.random()*22)]+'-'+(100+Math.floor(Math.random()*900))},extra);}
+function svNewShip(x,y,to,mode,extra){return Object.assign({x,y,ang:0,to,mode,timer:0,age:0,alpha:1,scale:1,speed:0,col:SV_ENGINES[Math.floor(Math.random()*SV_ENGINES.length)],kind:svPickShip(),liv:Math.floor(Math.random()*SV_SHIP_LIVERIES.length),...svSingleCall()},extra);}
 // ---------- Ship groups ----------
 // Traffic is single ships or groups of 2 to 18 under one name (Convoy Kestrel, Talon Squadron, Flight Wren...).
 // A group gathers at a rally point after coming through a gate, leaving a docking station or undocking from a
 // station, waits until every ship is there, then flies together in its formation behind the lead ship. At the
 // destination it breaks up: ships dock or jump one at a time.
 const SV_FORMS={v:'V formation',line:'Line abreast',column:'Column',echelon:'Echelon',box:'Box',wedge:'Wedge',diamond:'Diamond'};
-const SV_GROUP_WORDS='Kestrel Harrow Lantern Meridian Corvid Halcyon Bastion Ember Vesper Juniper Cobalt Saber Thistle Wren Talon Sable Gallant Anvil Ironbark Larkspur Quill Tern Osprey Heron Granite Falcon Cinder Atlas Beacon Comet Drover Ferrous Harbor Keel Lodestar Mariner Nomad Onyx Pilgrim Ranger Sentinel Tallow Umber Warden Zephyr Marlin Foundry Grackle Hollis Ridgeback'.split(' ');
+const SV_GROUP_WORDS='Kestrel Harrow Lantern Meridian Corvid Halcyon Bastion Ember Vesper Juniper Cobalt Saber Thistle Wren Talon Sable Osprey Heron Granite Falcon Cinder Atlas Drover Pilgrim'.split(' '); // the names recorded for the sector radio
 const SV_NUM_WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen'];
 function svGroupSize(){return Math.random()<.5?1:2+Math.floor(17*Math.pow(Math.random(),2.8));} // mostly small groups, now and then a big convoy
 function svFormSlots(form,n,sp){const out=[],D=[[0,0],[-1,-1],[-1,1],[-2,0]];
@@ -3228,11 +3285,19 @@ function svGroupArrive(T,L,ports,rings){const g=L.grp;g.state='arrived';const re
   if(to.kind==='ring'){const r=rings.get(to.id);if(!r){m.dead=true;continue;}let best=null,bn=1e9;for(const q of svRings(r.gate)){const n=svPort(T,q.key).q.length;if(n<bn){bn=n;best=q;}}m.to={kind:'ring',id:best.key};svPort(T,best.key).q.push(m);m.mode='queue';continue;}
   m.to=to;svPort(T,to.id).q.push(m);m.mode='queue';}}
 function svStartFly(sh){sh.mode='fly';sh.ax=sh.x;sh.ay=sh.y;sh.p=0;sh.bend=(Math.random()-.5)*.5;sh.v=(55+Math.random()*35)*Math.sqrt(SV.K||2);sh.wp=undefined;sh.leg=0;}
+// Traffic through each gate comes from its lane: the lane's own traffic setting (1-10; half on a caution lane, none
+// when closed), raised by the traffic on the lanes beyond it, because the system at the other end passes on ships
+// from its own lanes (up to 2.5x for a busy hub; a dead end adds nothing). SV_LANE_FLOW sets the overall level.
+const SV_LANE_FLOW=150; // a lane at traffic 1 sends one flight (a single ship or a group) every 150 s
+const svLaneW=l=>l.condition==='closed'?0:(l.traffic||0)*(l.condition==='caution'?.5:1);
+function svGateFeed(g,s){const o=g.to;if(!o)return 1;const beyond=lanesOf(o.id).filter(l=>l!==g.lane).reduce((a,l)=>a+svLaneW(l),0);return Math.min(2.5,1+beyond/20);}
+function svGateRate(g,s){if(g.cond==='closed')return 0;return (g.lane.traffic||0)*(g.cond==='caution'?.5:1)*svGateFeed(g,s)/SV_LANE_FLOW;}
+function svTrafficText(s){const fl=svGates(s).reduce((a,g)=>a+svGateRate(g,s),0)*60;return fl>0?`About ${fl<10?fl.toFixed(1):Math.round(fl)} flights a minute come in through the gates (set by the connecting lanes' traffic and the traffic beyond them).`:'No traffic comes in through the gates (no open lanes with traffic).';}
 function svTrafficStep(s,it,gates,dt){
  const T=svTrafficState(s),net=svBuoyNet(it);T.stars=svStars(s);
  if(!T.warm){T.warm=true;for(let i=0;i<900;i++)svTrafficStep(s,it,gates,.1);T.flashes=[];T.live=true;} // start with traffic already under way
  T.clock+=dt;
- const open=gates.filter(g=>g.cond!=='closed').map(g=>({g,rate:(g.lane.traffic||0)*(g.cond==='caution'?.5:1)/380})) // flights (single ships or groups) per second.filter(e=>e.rate>0);
+ const open=gates.filter(g=>g.cond!=='closed').map(g=>({g,rate:svGateRate(g,s)})).filter(e=>e.rate>0); // flights (single ships or groups) per second
  const gRate=open.reduce((a,e)=>a+e.rate,0),pickGate=()=>{let v=Math.random()*gRate;for(const e of open){v-=e.rate;if(v<=0)return e.g;}return open[open.length-1].g;};
  const ports=new Map(),rings=new Map();for(const g of gates)for(const r of svRings(g)){ports.set(r.key,r);rings.set(r.key,r);}
  for(const p of it.objects)for(const d of svDocks(p))ports.set(d.key,d);
@@ -3257,7 +3322,7 @@ function svTrafficStep(s,it,gates,dt){
   if(n===1){const sh=svNewShip(o.x,o.y,to,'undock',{alpha:0,ang:Math.random()*6.28});T.ships.push(sh);svRadioEvent(T,{k:'depart',sh,from:{st:o}});return;}
   const g=svMakeGroup(T,n,to),tg=ports.get(to.id),dir=tg?Math.atan2(tg.y-o.y,tg.x-o.x):0,D=svStR(o)+150+g.sp*3;g.rally=[o.x+Math.cos(dir)*D,o.y+Math.sin(dir)*D];
   for(let i=0;i<n;i++){const sh=svNewShip(o.x,o.y,to,'undock',Object.assign({alpha:-i*.6,ang:dir},svGroupShip(g,i)));g.members.push(sh);T.ships.push(sh);}g.spawned=n;svRadioEvent(T,{k:'depart',grp:g,from:{st:o}});});
- for(const p of it.objects){const pd=svDocks(p);const rate=pd.length?(p.traffic||0)/480:0;
+ for(const p of it.objects){const pd=svDocks(p);const rate=pd.length?(p.traffic||0)/300:0;
   svTick(T,'pi:'+p.id,rate,dt,()=>{if(!room())return;const [best,bn]=shortest(pd);if(bn>=12)return;const to={kind:'dock',id:best.key};if(gRate)arrive(pickGate(),to);else if(ctl)T.ships.push(svNewShip(ctl.x,ctl.y,to,'undock',{alpha:0}));});
   svTick(T,'po:'+p.id,rate,dt,()=>{const d=pd[Math.floor(Math.random()*pd.length)],st=svPort(T,d.key),n=svGroupSize();if(n===1){if(st.out<4)st.out++;return;}
    st.outG=st.outG||[];if(st.outG.length>=2||!room(n))return;const to=gRate?toGate():ctl?{kind:'station',id:ctl.id}:null;if(!to)return;
@@ -3308,7 +3373,7 @@ function svTrafficStep(s,it,gates,dt){
    if(dist>step){sh.x+=dx/dist*step;sh.y+=dy/dist*step;sh.ang=svTurn(sh.ang,Math.atan2(dy,dx),dt*3);sh.speed=.25;}else{sh.x=tx;sh.y=ty;sh.ang=svTurn(sh.ang,d.face,dt*2);sh.speed=0;}sh.ready=i===0&&dist<=Math.max(2,step);continue;}
   // flying along a gentle curve; slow at the start and the end
   if(sh.wp===undefined){const t0=svShipTarget(T,sh,it,ports);let wp=t0?svRoute(net,sh.x,sh.y,t0[0],t0[1]):null;if(wp)wp=svLaneJitter(sh,wp,t0);
-   if(t0){let full=[[sh.x,sh.y],...(wp||[]),t0];for(const f of it.objects)if(f.type==='cluster'&&f.shape!=='belt')full=svAroundStar(full,f.spread*1.25+350+Math.random()*450,f.x,f.y); /* around asteroid fields */for(const st of T.stars)full=svAroundStar(full,st.r*2.15+600+Math.random()*600,st.x,st.y);wp=full.slice(1,-1);} /* clear of the star and its glow */sh.wp=wp&&wp.length?wp:null;if(sh.wp)sh.bend=(Math.random()-.5)*.2;} // lanes, then steer clear of the star // join the buoy lanes when they help
+   if(t0){let full=[[sh.x,sh.y],...(wp||[]),t0];for(const f of it.objects)if(f.type==='cluster'&&f.shape!=='belt')full=svAroundStar(full,f.spread*1.25+350+Math.random()*450,f.x,f.y); /* around asteroid fields */for(const st of T.stars)full=svAroundStar(full,st.r+svCorona(st)+600+Math.random()*600,st.x,st.y);wp=full.slice(1,-1);} /* clear of the star and its glow */sh.wp=wp&&wp.length?wp:null;if(sh.wp)sh.bend=(Math.random()-.5)*.2;} // lanes, then steer clear of the star // join the buoy lanes when they help
   const fin=!(sh.wp&&sh.wp.length),tg=fin?svShipTarget(T,sh,it,ports):sh.wp[0];if(!tg){sh.dead=true;continue;}
   const [bx,by]=tg,dx=bx-sh.ax,dy=by-sh.ay,L=Math.hypot(dx,dy)||1,mx=(sh.ax+bx)/2-dy*sh.bend*.5,my=(sh.ay+by)/2+dx*sh.bend*.5,gone=sh.p*L,left=(1-sh.p)*L,ease=Math.max(.12,Math.min(1,Math.min(sh.leg?1e9:gone+40,fin?left+15:1e9)/400));
   sh.p=Math.min(1,sh.p+sh.v*ease*dt/(L*1.05));sh.speed=ease;const p=sh.p,q=1-p;
@@ -3402,13 +3467,14 @@ function svShipSprite(kind,liv){
 }
 function svDrawShips(x,T,z,sx,sy,w,h){
  const k0=Math.max(.9,2.5*z); // shuttles: about 5 units long
+ const q=clamp(Math.log(z/svMinZoom(w,h))/Math.log(10),0,1); // 0 all the way out, 1 from 10x in: far-out ships are fainter with short trails
  for(const sh of T.ships){const px=sx(sh.x),py=sy(sh.y);if(px<-30||px>w+30||py<-30||py>h+30||sh.alpha<=0)continue;const k=k0*(sh.scale??1);if(k<.3)continue;x.globalAlpha=Math.max(0,Math.min(1,sh.alpha));
   const c=Math.cos(sh.ang),s=Math.sin(sh.ang),kd=SV_SHIP_KINDS[sh.kind]||SV_SHIP_KINDS.shuttle,Lp=2.2*k*kd[1],moving=(sh.mode==='fly'||sh.mode==='jump')&&sh.speed>.2;
   if(Lp<7||!sh.kind){ // zoomed out: a bluish-white dot with an engine flare trail
-   if(moving){const tl=(8+14*sh.speed)*(sh.scale??1),ex=px-c*tl,ey=py-s*tl,g=x.createLinearGradient(px,py,ex,ey);g.addColorStop(0,'rgba(170,210,255,.5)');g.addColorStop(.35,'rgba(110,170,255,.22)');g.addColorStop(1,'rgba(90,150,255,0)');
-    x.strokeStyle=g;x.lineCap='round';x.lineWidth=1.6;x.beginPath();x.moveTo(px,py);x.lineTo(ex,ey);x.stroke();}
-   const gl=x.createRadialGradient(px,py,0,px,py,4.5);gl.addColorStop(0,'rgba(190,220,255,.32)');gl.addColorStop(1,'rgba(150,200,255,0)');x.fillStyle=gl;x.fillRect(px-4.5,py-4.5,9,9);
-   x.fillStyle='rgba(214,230,250,.78)';x.beginPath();x.arc(px,py,1.2,0,Math.PI*2);x.fill();continue;}
+   if(moving){const tl=(2.5+4.5*sh.speed)*(1+q*.9)*(sh.scale??1),ex=px-c*tl,ey=py-s*tl,g=x.createLinearGradient(px,py,ex,ey);g.addColorStop(0,`rgba(170,210,255,${.22+.2*q})`);g.addColorStop(.35,`rgba(110,170,255,${.09+.1*q})`);g.addColorStop(1,'rgba(90,150,255,0)');
+    x.strokeStyle=g;x.lineCap='round';x.lineWidth=1+.4*q;x.beginPath();x.moveTo(px,py);x.lineTo(ex,ey);x.stroke();}
+   const gr=2.5+1.8*q,gl=x.createRadialGradient(px,py,0,px,py,gr);gl.addColorStop(0,`rgba(190,220,255,${.1+.16*q})`);gl.addColorStop(1,'rgba(150,200,255,0)');x.fillStyle=gl;x.fillRect(px-gr,py-gr,gr*2,gr*2);
+   x.fillStyle=`rgba(214,230,250,${.4+.3*q})`;x.beginPath();x.arc(px,py,.8+.35*q,0,Math.PI*2);x.fill();continue;}
   if(moving){const tl=Lp*.45;x.strokeStyle=`rgba(${sh.col},${.26*sh.speed})`;x.lineWidth=Math.max(1,k*.35);x.beginPath();x.moveTo(px-c*tl,py-s*tl);x.lineTo(px-c*(tl+k*3*sh.speed),py-s*(tl+k*3*sh.speed));x.stroke();}
   {const sc=Lp/112;x.save();x.translate(px,py);x.rotate(sh.ang); // a detailed sprite when big enough to see
    if(sh.mode!=='queue'||sh.speed>0)for(const [ex,ey] of kd[2]){const R=Math.max(2,9*sc*(.6+.4*(sh.speed||0))),g=x.createRadialGradient(ex*sc,ey*sc,0,ex*sc,ey*sc,R);g.addColorStop(0,`rgba(${sh.col},.58)`);g.addColorStop(1,`rgba(${sh.col},0)`);x.fillStyle=g;x.fillRect(ex*sc-R,ey*sc-R,R*2,R*2);}
@@ -3432,34 +3498,36 @@ function svFrame(now){
  if(SV.follow){const sh=SV.follow;if(sh.dead||!SV.tr||!SV.tr.ships.includes(sh)){const msg=sh.mode==='jump'?'left the system':'docked';SV.follow=null;if(SV.sel==='ship'){SV.sel=null;svInfo();}toast(`${sh.call} ${msg}.`);}
   else{SV.cam.x+=(sh.x-SV.cam.x)*Math.min(1,dt*6);SV.cam.y+=(sh.y-SV.cam.y)*Math.min(1,dt*6);if(now-(SV.shipT||0)>500){SV.shipT=now;const [dest,st]=svShipStatus(sh),a=$('sv-info').querySelector('[data-sv-ship-dest]'),b=$('sv-info').querySelector('[data-sv-ship-st]');if(a)a.textContent=dest;if(b)b.textContent=st;}}}
  svClampCam(w,h);if(SV.ctxOpen&&now-(SV.ctxT||0)>1000){SV.ctxT=now;svCtxList();}
- const it=svInterior(s);svOrbitTick(it,s);const z=SV.cam.z,sx=wx=>(wx-SV.cam.x)*z+w/2,sy=wy=>(wy-SV.cam.y)*z+h/2;
+ const it=svInterior(s);SV.spinUntil=performance.now()+6;const z=SV.cam.z,sx=wx=>(wx-SV.cam.x)*z+w/2,sy=wy=>(wy-SV.cam.y)*z+h/2;
  x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#01030a';x.fillRect(0,0,w,h);
  // background nebula (slow parallax) and stars
  const bgc=svBackground(w,h,s,it);x.globalAlpha=1;x.drawImage(bgc,-32,-32,bgc.width*2,bgc.height*2); // the nebula and star field stay still
  if(it.bg.stars>0){const st=svStarField(s),n=Math.round(st.list.length*it.bg.stars);for(let i=0;i<n;i++){const [a,b,sz,al,tw]=st.list[i],px=a,py=b;if(px>w||py>h)continue;x.fillStyle=`rgba(230,240,255,${al*(.75+.25*Math.sin(t*2+i))})`;x.fillRect(px,py,sz,sz);}}
  // star
- const sc=starColor(s),stars=svStars(s),star=stars[0];SV.starsNow=stars;
- for(const stI of stars){const sr=stI.r*z,spx=sx(stI.x),spy=sy(stI.y),pulse=1+.012*Math.sin(t*.7+stI.x);if(spx+sr*2<0||spx-sr*2>w||spy+sr*2<0||spy-sr*2>h)continue;
- const corona=x.createRadialGradient(spx,spy,sr*.85,spx,spy,sr*1.9*pulse);corona.addColorStop(0,`rgba(${sc.glow},.5)`);corona.addColorStop(.3,`rgba(${sc.glow},.16)`);corona.addColorStop(1,`rgba(${sc.glow},0)`);x.fillStyle=corona;x.beginPath();x.arc(spx,spy,sr*1.9*pulse,0,Math.PI*2);x.fill();
- if(s.design==='shattered')svShatteredStar(x,spx,spy,sr,sc,t,s);else{
- const body=x.createRadialGradient(spx,spy,0,spx,spy,Math.max(1,sr));body.addColorStop(0,'#ffffff');body.addColorStop(.55,sc.core);body.addColorStop(.88,`rgb(${sc.glow})`);body.addColorStop(1,`rgba(${sc.glow},.85)`);x.fillStyle=body;x.beginPath();x.arc(spx,spy,Math.max(1.5,sr),0,Math.PI*2);x.fill();
- if(sr>40){x.save();x.beginPath();x.arc(spx,spy,sr,0,Math.PI*2);x.clip();const r2=rng(svHash(s.id+stI.id+'cells'));x.globalCompositeOperation='lighter'; // slowly shifting surface cells
-  for(let i=0;i<46;i++){const a=r2()*Math.PI*2,d=Math.sqrt(r2())*sr*.98,cr=sr*(.05+r2()*.12),cx=spx+Math.cos(a+t*.004*(r2()-.5))*d,cy=spy+Math.sin(a+t*.004*(r2()-.5))*d,g=x.createRadialGradient(cx,cy,0,cx,cy,cr);g.addColorStop(0,`rgba(255,255,255,${.05+.04*Math.sin(t*.5+i)})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(cx-cr,cy-cr,cr*2,cr*2);}
-  x.restore();}}
-  if(sr>500&&s.design!=='shattered')svStarDetail(x,stI,spx,spy,sr,sc,z,t,s);}
- const spx=sx(0),spy=sy(0);
+ const sc=starColor(s),stars=svStars(s),star=stars[0];SV.starsNow=stars;svSetBeltC(stars);
+ for(const stI of stars){const sr=stI.r*z,cw=svCorona(stI)*z,spx=sx(stI.x),spy=sy(stI.y),pulse=1+.012*Math.sin(t*.7+stI.x/997);
+  if(Math.max(0,Math.hypot(Math.max(0,Math.abs(spx-w/2)-w/2),Math.max(0,Math.abs(spy-h/2)-h/2)))>sr+cw*1.2)continue; // nowhere near the screen
+  const big=sr>=6e4||sr>2.5*Math.max(w,h),Lw=Math.min(sr,6000*z); // a star bigger than the screen is shaded by depth below its edge
+  // corona: a glow just past the edge
+  x.fillStyle=big?svLimbGrad(x,spx,spy,sr+cw*pulse,w,h,[[0,`rgba(${sc.glow},0)`],[cw*pulse*.7,`rgba(${sc.glow},.16)`],[cw*pulse,`rgba(${sc.glow},.5)`]]):(()=>{const g=x.createRadialGradient(spx,spy,sr*.98,spx,spy,sr+cw*pulse);g.addColorStop(0,`rgba(${sc.glow},.5)`);g.addColorStop(.3,`rgba(${sc.glow},.16)`);g.addColorStop(1,`rgba(${sc.glow},0)`);return g;})();
+  x.beginPath();svDiscPath(x,spx,spy,sr+cw*pulse,w,h);x.fill();
+  if(s.design==='shattered')svShatteredStar(x,spx,spy,sr,sc,t,s);else{
+  x.fillStyle=big?svLimbGrad(x,spx,spy,sr,w,h,[[0,`rgba(${sc.glow},.85)`],[Lw*.12,`rgb(${sc.glow})`],[Lw*.45,sc.core],[Lw,'#ffffff']]):(()=>{const g=x.createRadialGradient(spx,spy,0,spx,spy,Math.max(1,sr));g.addColorStop(0,'#ffffff');g.addColorStop(.55,sc.core);g.addColorStop(.88,`rgb(${sc.glow})`);g.addColorStop(1,`rgba(${sc.glow},.85)`);return g;})();
+  x.beginPath();svDiscPath(x,spx,spy,Math.max(1.5,sr),w,h);x.fill();
+  if(sr>40){x.save();x.beginPath();svDiscPath(x,spx,spy,sr,w,h);x.clip();const r2=rng(svHash(s.id+stI.id+'cells'));x.globalCompositeOperation='lighter'; // slowly shifting surface cells
+   for(let i=0;i<46;i++){const a=r2()*Math.PI*2,d=Math.sqrt(r2())*sr*.98,cr=sr*(.05+r2()*.12),q1=r2(),q2=r2(),cx=spx+Math.cos(a+t*.004*(q1-.5))*d,cy=spy+Math.sin(a+t*.004*(q2-.5))*d;if(cx+cr<0||cx-cr>w||cy+cr<0||cy-cr>h)continue;const g=x.createRadialGradient(cx,cy,0,cx,cy,cr);g.addColorStop(0,`rgba(255,255,255,${.05+.04*Math.sin(t*.5+i)})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(Math.max(0,cx-cr),Math.max(0,cy-cr),Math.min(w,cx+cr)-Math.max(0,cx-cr),Math.min(h,cy+cr)-Math.max(0,cy-cr));}
+   x.restore();}}
+  if(sr>500&&s.design!=='shattered')svStarDetail(x,stI,spx,spy,sr,sc,z,t,s,w,h);}
+
  const gates=svGates(s),labels=[];
- // orbits (faint) and objects: fields, planets, asteroids, stations
+ // paths (faint) and objects: fields, planets, asteroids, stations
  if(SV.grid)svDrawGrid(x,w,h,z,sx,sy);
- const plan=SV.orbPlan||new Map();x.lineWidth=1;
- x.strokeStyle='rgba(150,190,230,.07)';for(const o of it.objects)if((o.type==='planet'&&!plan.has(o.id))||(o.type==='control'&&!o.orbit)){x.beginPath();x.arc(spx,spy,Math.hypot(o.x,o.y)*z,0,Math.PI*2);x.stroke();}
- x.strokeStyle='rgba(160,200,240,.13)';for(const e of plan.values())if(e.c&&e.o.type==='planet'){x.beginPath();x.arc(sx(e.c.x),sy(e.c.y),e.r*z,0,Math.PI*2);x.stroke();} // planets' paths around the star
- x.setLineDash([6,8]);x.strokeStyle='rgba(170,215,255,.32)';for(const e of plan.values())if(e.p){x.beginPath();x.arc(sx(e.p.x),sy(e.p.y),e.r*z,0,Math.PI*2);x.stroke();}x.setLineDash([]); // moon and station orbits around planets
+ x.strokeStyle='rgba(150,190,230,.07)';x.lineWidth=1;{const C=svBeltC(),cx=sx(C.x),cy=sy(C.y);for(const o of it.objects)if((o.type==='planet'&&!o.moon)||o.type==='control'){x.beginPath();svArcPath(x,cx,cy,Math.hypot(o.x-C.x,o.y-C.y)*z,w,h);x.stroke();}} // faint paths around the star
  for(const o of it.objects)if(o.type==='cluster')svDrawCluster(x,o,z,sx,sy,w,h,t,star,labels,s);
  for(const o of it.objects){
   const px=sx(o.x),py=sy(o.y);
   if(o.type==='cluster')continue; // drawn first, above
-  if(o.type==='planet'){const img=svPlanetImage(o,svLitStar(o.x,o.y)),sz=img.S*(o.size/img.R)*z;if(px+sz<0||px-sz>w||py+sz<0||py-sz>h)continue;x.drawImage(img.c,px-sz/2,py-sz/2,sz,sz);svPlanetDetail(x,o,px,py,z,w,h,img);labels.push([px,o.habitable?py+5:py+o.size*z+18,svName(o,s),'#d8e8ff',o.id]);}
+  if(o.type==='planet'){const lit=svLitStar(o.x,o.y),img=svPlanetImage(o,lit),sz=img.S*(o.size/img.R)*z;if(px+sz<0||px-sz>w||py+sz<0||py-sz>h)continue;const spv=svSpinSpeed(o,it),P=spv>0?svSpinLayer(o,img,lit,svSpinPeriod(spv)):null;x.drawImage(P?P.c:img.c,px-sz/2,py-sz/2,sz,sz);if(!spv)svPlanetDetail(x,o,px,py,z,w,h,img);labels.push([px,o.habitable?py+5:py+o.size*z+18,svName(o,s),'#d8e8ff',o.id]);}
   else if(o.type==='asteroid'){svDrawAsteroid(x,o,px,py,z,star);labels.push([px,py+o.size*z+14,svName(o,s),'#c9c2b8',o.id]);}
  }
  const T=svTrafficStep(s,it,gates,dt);
@@ -3563,17 +3631,18 @@ function svDrawOutside(x,w,h,sx,sy,t){const x0=sx(-SV_GRID_HALF),y0=sy(-SV_GRID_
 function svGranTile(){if(SV.gran)return SV.gran;const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),r=rng(911);x.fillStyle='rgb(70,70,70)';x.fillRect(0,0,S,S);
  const cells=[...Array(150)].map(()=>[r()*S,r()*S,10+r()*12]);for(const [cx,cy,cr] of cells)for(const ox of [-S,0,S])for(const oy of [-S,0,S]){const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,cr);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.7,'rgba(200,200,200,.5)');g.addColorStop(1,'rgba(90,90,90,0)');x.fillStyle=g;x.fillRect(cx+ox-cr,cy+oy-cr,cr*2,cr*2);}
  return SV.gran=c;}
-function svStarDetail(x,st,cx,cy,sr,sc,z,t,s){
- const tile=svGranTile(),pat=x.createPattern(tile,'repeat'),TAU=Math.PI*2;x.save();x.beginPath();x.arc(cx,cy,sr,0,TAU);x.clip();
+function svStarDetail(x,st,cx,cy,sr,sc,z,t,s,w,h){
+ const tile=svGranTile(),pat=x.createPattern(tile,'repeat'),TAU=Math.PI*2,big=sr>=6e4||sr>2.5*Math.max(w,h),Lw=Math.min(sr,6000*z);x.save();x.beginPath();svDiscPath(x,cx,cy,sr,w,h);x.clip();
  for(const G of [120,1200]){const px=G*z,a=Math.min(1,Math.max(0,(px-5)/15))*Math.min(1,Math.max(0,(600-px)/300));if(a<=0)continue;const k=px*16/256;
-  pat.setTransform(new DOMMatrix([k,0,0,k,cx-st.x*z+Math.sin(t*.05+G)*px*.3,cy-st.y*z]));x.globalAlpha=a*.55;x.globalCompositeOperation='soft-light';x.fillStyle=pat;x.fillRect(cx-sr,cy-sr,sr*2,sr*2);}
+  pat.setTransform(new DOMMatrix([k,0,0,k,cx-st.x*z+Math.sin(t*.05+G)*px*.3,cy-st.y*z]));x.globalAlpha=a*.55;x.globalCompositeOperation='soft-light';x.fillStyle=pat;x.fillRect(0,0,w,h);}
  x.globalAlpha=1;x.globalCompositeOperation='source-over';
- const r=rng(svHash(s.id+st.id+'spots'));for(let i=0;i<5;i++){const a=r()*TAU,d=Math.sqrt(r())*.8*sr,rr=sr*(.015+r()*.035),px=cx+Math.cos(a)*d,py=cy+Math.sin(a)*d,sq=Math.sqrt(1-(d/sr)**2);
+ const r=rng(svHash(s.id+st.id+'spots'));for(let i=0;i<5;i++){const a=r()*TAU,d=Math.sqrt(r())*.8*sr,rr=sr*(.015+r()*.035),px=cx+Math.cos(a)*d,py=cy+Math.sin(a)*d,sq=Math.sqrt(1-(d/sr)**2);if(px+rr*2.2<0||px-rr*2.2>w||py+rr*2.2<0||py-rr*2.2>h)continue;
   x.save();x.translate(px,py);x.rotate(a);x.scale(Math.max(.25,sq),1);const g=x.createRadialGradient(0,0,0,0,0,rr*2.2);g.addColorStop(0,'rgba(40,14,4,.95)');g.addColorStop(.35,'rgba(70,26,8,.9)');g.addColorStop(.45,'rgba(150,70,20,.55)');g.addColorStop(1,'rgba(200,110,40,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,rr*2.2,0,TAU);x.fill();x.restore();}
- const ld=x.createRadialGradient(cx,cy,sr*.55,cx,cy,sr);ld.addColorStop(0,'rgba(0,0,0,0)');ld.addColorStop(.8,'rgba(60,20,0,.12)');ld.addColorStop(1,'rgba(60,15,0,.45)');x.fillStyle=ld;x.fillRect(cx-sr,cy-sr,sr*2,sr*2);
+ let ld;if(big)ld=svLimbGrad(x,cx,cy,sr,w,h,[[0,'rgba(60,15,0,.45)'],[Lw*.09,'rgba(60,20,0,.12)'],[Lw*.45,'rgba(0,0,0,0)']]);else{ld=x.createRadialGradient(cx,cy,sr*.55,cx,cy,sr);ld.addColorStop(0,'rgba(0,0,0,0)');ld.addColorStop(.8,'rgba(60,20,0,.12)');ld.addColorStop(1,'rgba(60,15,0,.45)');}x.fillStyle=ld;x.fillRect(0,0,w,h);
  x.restore();
- x.save();x.globalCompositeOperation='lighter';const q=rng(svHash(s.id+st.id+'prom'));for(let i=0;i<7;i++){const a=q()*TAU+t*.002,h=sr*(.04+q()*.08),wd=.04+q()*.06,flick=.75+.25*Math.sin(t*1.3+i*2);
-  x.strokeStyle=`rgba(${sc.glow},${.35*flick})`;x.lineWidth=Math.max(1,sr*.006);x.lineCap='round';for(let k=0;k<3;k++){const a0=a-wd+k*wd*.3,a1=a+wd-k*wd*.2,hh=h*(1-k*.2);x.beginPath();x.moveTo(cx+Math.cos(a0)*sr,cy+Math.sin(a0)*sr);x.quadraticCurveTo(cx+Math.cos(a)*(sr+hh*2),cy+Math.sin(a)*(sr+hh*2),cx+Math.cos(a1)*sr,cy+Math.sin(a1)*sr);x.stroke();}}
+ x.save();x.globalCompositeOperation='lighter';const q=rng(svHash(s.id+st.id+'prom'));const pk=Math.min(1,1.1*SV_GRID_HALF/st.r); // prominences stay a sensible size on a giant star
+ for(let i=0;i<7;i++){const a=q()*TAU+t*.002,ph=sr*(.04+q()*.08)*pk,wd=(.04+q()*.06)*pk,flick=.75+.25*Math.sin(t*1.3+i*2),pmx=cx+Math.cos(a)*sr,pmy=cy+Math.sin(a)*sr;if(Math.hypot(Math.max(0,Math.abs(pmx-w/2)-w/2),Math.max(0,Math.abs(pmy-h/2)-h/2))>sr*wd*2+ph*3)continue;
+  x.strokeStyle=`rgba(${sc.glow},${.35*flick})`;x.lineWidth=Math.max(1,sr*.006);x.lineCap='round';for(let k=0;k<3;k++){const a0=a-wd+k*wd*.3,a1=a+wd-k*wd*.2,hh=ph*(1-k*.2);x.beginPath();x.moveTo(cx+Math.cos(a0)*sr,cy+Math.sin(a0)*sr);x.quadraticCurveTo(cx+Math.cos(a)*(sr+hh*2),cy+Math.sin(a)*(sr+hh*2),cx+Math.cos(a1)*sr,cy+Math.sin(a1)*sr);x.stroke();}}
  x.restore();}
 // A lane buoy: a compact octagonal hull with a hazard-striped collar, two small solar wings and four short antenna
 // masts, a beacon that flashes amber (with a faint expanding ping ring), and green running lights when it is part of a
@@ -3633,7 +3702,7 @@ function svAdd(type,wx,wy){
  else if(type==='buoy')Object.assign(o,{name:'',links:[]});else if(type==='asteroid')Object.assign(o,{name:'Asteroid',size:140});
  else if(type==='cluster')Object.assign(o,{name:'Asteroid field',count:160,spread:1500,style:'rocky',shape:'field'});
  else if(type==='belt'){const d=Math.max(Math.hypot(px,py),svStar(svSys()).r+2000),a=Math.atan2(py,px);Object.assign(o,{type:'cluster',name:'Asteroid belt',count:1200,spread:3000,style:'rocky',shape:'belt',x:Math.round(Math.cos(a)*d),y:Math.round(Math.sin(a)*d)});}else Object.assign(o,{name:'New station',style:'ring',size:'medium'});
- it.objects.push(o);if(o.type==='planet')svOrbitAuto(o);SV.placing=null;svTools();svSelect(id);svHint();svCommit(`${SV_ADD[type]} added.`);
+ it.objects.push(o);SV.placing=null;svTools();svSelect(id);svHint();svCommit(`${SV_ADD[type]} added.`);
 }
 // ---------- sector data: save in this browser, load, export to a file, import from a file (administrator) ----------
 const SV_SAVES='reliquary-sv-saves';
@@ -3667,7 +3736,7 @@ function svWire(){
  c.addEventListener('pointermove',e=>{SV.mouse=svWorld(e);if(SV.grid){const [gx,gy]=svWorld(e);$('sv-cell').textContent=Math.abs(gx)<SV_GRID_HALF&&Math.abs(gy)<SV_GRID_HALF?svCell(gx,gy):'';}const d=SV.down;if(!d){const [wx,wy]=svWorld(e),hit=SV.placing?null:svHit(wx,wy);c.style.cursor=SV.placing?'crosshair':hit?'pointer':'grab';return;}
   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>4)d.moved=true;if(!d.moved)return;
   if(d.obj){const [wx,wy]=svWorld(e);if(!svSys().interior){svOwn();d.obj=svObj(d.obj.id);}[d.obj.x,d.obj.y]=svPos(wx+d.ox,wy+d.oy);if(d.obj.type==='planet')SV.cache.delete(d.obj.id);
-   if(d.obj.orbit){const star=d.obj.orbit==='star',p=star?null:svObj(d.obj.orbit),c=star?svOrbitCentreOf(d.obj,svSys()):p;if(c){const r=Math.hypot(d.obj.x-c.x,d.obj.y-c.y);d.obj.orbitR=Math.round(p?clamp(r,svOrbitMin(d.obj,p),svOrbitMax(p)):Math.max(500,r));svOrbitSet(d.obj,Math.atan2(d.obj.y-c.y,d.obj.x-c.x));}}}
+   }
   else{SV.fly=null;if(SV.follow){SV.follow=null;if(SV.sel==='ship')svSelect(null);}SV.cam.x=d.cam.x-(e.clientX-d.x)/SV.cam.z;SV.cam.y=d.cam.y-(e.clientY-d.y)/SV.cam.z;}});
  const up=e=>{const d=SV.down;SV.down=null;c.style.cursor='grab';if(!d)return;
   if(d.moved){if(d.obj){svSelect(d.obj.id);svCommit();}return;}
@@ -3697,6 +3766,8 @@ function svWire(){
  $('sv-grid').onclick=()=>{SV.grid=!SV.grid;svSetPref('grid',SV.grid);svGridUI();svClampCam();};
  $('sv-close').onclick=svClose;$('sv-fit').onclick=svFit;$('sv-zin').onclick=()=>{const c=svCanvas();svZoom(1.4,c.clientWidth/2,c.clientHeight/2);};$('sv-zout').onclick=()=>{const c=svCanvas();svZoom(1/1.4,c.clientWidth/2,c.clientHeight/2);};
  $('sv').addEventListener('click',e=>{
+  const sp=e.target.closest('[data-sv-secpreset]');if(sp&&isAdmin()){svSetSecSize(svSys(),+sp.dataset.svSecpreset);return;}
+  const spos=e.target.closest('[data-sv-starpos]');if(spos&&isAdmin()){const it=svOwn();if(spos.dataset.svStarpos)it.star=spos.dataset.svStarpos;else delete it.star;SV.cache.clear();if(SV.rockSets)SV.rockSets.clear();svCommit('Star moved.');svInfo();return;}
   const cy=e.target.closest('[data-sv-cyc]');if(cy&&isAdmin()){const sel=cy.parentElement.querySelector('select'),st=sel&&sel.matches('[data-sv-f]')?svObj(SV.sel):null;svCycle(cy);if(st){const nb=$('sv-info').querySelector(`select[data-sv-f="${sel.dataset.svF}"]`);nb?.parentElement.querySelector(`[data-sv-cyc="${cy.dataset.svCyc}"]`)?.focus({preventScroll:true});}return;}
   if(e.target.closest('[data-sv-desel]')){svSelect(null);return;}
   const ps=e.target.closest('[data-sv-psize]');if(ps&&isAdmin()){svOwn();const o=svObj(SV.sel);if(o&&o.type==='planet'){o.size=+ps.dataset.svPsize;svFitSize(o);SV.cache.delete(o.id);svInfo();svCommit();}return;}
@@ -3718,19 +3789,16 @@ function svWire(){
   if(e.target.matches('[data-sv-lanes]')){svSetLanes(e.target.checked);return;}
   if(e.target.matches('[data-sv-snap]')){SV.snap=e.target.checked;svSetPref('snap',SV.snap);svInfo();return;}
   if(e.target.matches('[data-sv-secsize]'))return;
-  if(e.target.matches('[data-sv-orbspeed]')){const it=svOwn(),s2=svSys();it.orb=it.orb||{};it.orb.speed=clamp(Math.round(+e.target.value),0,10);svCommit();const b=$('sv-tools').querySelector('[data-sv-osv]');if(b)b.textContent=svOrbSpeedText(it,s2);return;}
   const bg=e.target.dataset.svBg;if(bg){const it=svOwn(),v=e.target.value;const q=clamp(+v/100,0,1);it.bg[bg]=bg==='bright'?q*2:bg==='scale'?.3+q*2.2:['density','stars','mix','dust'].includes(bg)?q:v;SV.bgKey='';svCommit();return;}
+  if(e.target.matches('[data-sv-flt]')){const k=e.target.dataset.svFlt;SV.flt[k]=e.target.value;svInfo();const q=$('sv-info').querySelector(`[data-sv-flt="${k}"]`);if(q)q.focus();return;}
+  if(e.target.matches('[data-sv-spin]')){const it=svOwn();it.spin=clamp(Math.round(+e.target.value),0,10);svCommit();const b=$('sv-tools').querySelector('[data-sv-spv]');if(b)b.textContent=svSpinText(it.spin);return;}
   const f=e.target.dataset.svF;if(!f||!SV.sel)return;svOwn();const o=svObj(SV.sel);if(!o)return;
+  if(f==='spin'){if(e.target.value==='')delete o.spin;else o.spin=clamp(Math.round(+e.target.value),0,10);svCommit();return;}
   if(f==='rot'&&(o.type==='asteroid'||o.type==='cluster')){o.rot=Math.round(+e.target.value);svCommit();const b=$('sv-info').querySelector('[data-sv-av]');if(b)b.textContent=o.rot+'°';return;}
   if(o.type==='cluster'&&['ecc','tilt','arc','clump'].includes(f)){const v=+e.target.value;o[f]=f==='clump'?v/100:f==='ecc'?v:Math.round(v);svCommit();const b=$('sv-info').querySelector(`[data-sv-bv="${f}"]`);if(b)b.textContent=f==='ecc'?o.ecc.toFixed(2):f==='tilt'?o.tilt+'°':f==='arc'?(o.arc>=360?'Full ring':o.arc+'°'):Math.round(o.clump*100)+'%';return;}
-  if(f==='sorbit'&&svStarOrbiter(o)){svOrbitStar(o,e.target.value||null);svCommit();svInfo();return;}
-  if(['porbit','porbR','porbT','porbDir'].includes(f)&&(o.type==='station'||o.type==='control'||o.type==='planet'||o.type==='cluster')){
-   if(f==='porbDir'&&o.orbit==='star')o.orbitDir=+e.target.value===-1?-1:1;else if(f==='porbit'&&e.target.value.startsWith('*'))svOrbitStar(o,e.target.value.slice(1));else svSatOrbit(o,f,e.target.value);svCommit();if(f==='porbit')svInfo();
-   else if(f==='porbR'||f==='porbT'){const q=k=>$('sv-info').querySelector(`[data-sv-ov="${k}"]`),tm=svSatTmin(o),T=Math.max(o.orbitT||0,tm),sl=$('sv-info').querySelector('[data-sv-f="porbT"]');
-    if(q('r'))q('r').textContent=`${(o.orbitR/SV_CELL).toFixed(2)} squares`;if(q('t'))q('t').textContent=svDur(T);if(q('m'))q('m').textContent=svDur(tm);if(sl&&f==='porbR'){sl.min=String(Math.ceil(tm/60));sl.value=String(Math.round(T/60));}}return;}
   if(f==='orbit'){const d=+e.target.value,[x1,y1]=svBeltXY(o,d,svBeltCentre(o),0);o.x=Math.round(x1);o.y=Math.round(y1);svCommit();const b=$('sv-info').querySelector('[data-sv-rv]');if(b)b.textContent=`${(d/SV_CELL).toFixed(1)} squares`;return;}
   if(f==='shape'){o.shape=e.target.value==='belt'?'belt':'field';if(o.shape==='belt'){const d=Math.max(Math.hypot(o.x,o.y),svStar(svSys()).r+2000),a=Math.atan2(o.y,o.x)||0;o.x=Math.round(Math.cos(a)*d);o.y=Math.round(Math.sin(a)*d);if(o.count<400)o.count=900;}svCommit();svInfo();return;}
-  if(f==='name')o.name=e.target.value.slice(0,80);else if(f==='rings')o.rings=e.target.checked;else if(f==='moon'){o.moon=e.target.checked;svFitSize(o);svOrbitAuto(o);SV.cache.delete(o.id);svCommit();svInfo();return;}else if(f==='habitable'){o.habitable=e.target.checked;o.docks=o.docks||2;o.traffic=o.traffic??5;svOwn();svCommit();svInfo();return;}else if(f==='style'||(f==='size'&&o.type!=='planet'&&o.type!=='asteroid'))o[f]=e.target.value;else o[f]=Math.round(+e.target.value);
+  if(f==='name')o.name=e.target.value.slice(0,80);else if(f==='rings')o.rings=e.target.checked;else if(f==='moon'){o.moon=e.target.checked;svFitSize(o);SV.cache.delete(o.id);svCommit();svInfo();return;}else if(f==='habitable'){o.habitable=e.target.checked;o.docks=o.docks||2;o.traffic=o.traffic??5;svOwn();svCommit();svInfo();return;}else if(f==='style'||(f==='size'&&o.type!=='planet'&&o.type!=='asteroid'))o[f]=e.target.value;else o[f]=Math.round(+e.target.value);
   if(o.type==='cluster'&&(f==='count'||f==='spread')){o[f]=Math.round(+e.target.value);svCommit();const sq=v=>(v/SV_CELL).toFixed(1),b=$('sv-info').querySelector(f==='count'?'[data-sv-cv]':'[data-sv-wv]');if(b)b.textContent=f==='count'?String(o.count):`${sq(o.shape==='belt'?o.spread:o.spread*2)} squares`;return;}
   if(f==='style'&&o.type==='planet'){svFitSize(o);svInfo();}SV.cache.delete(o.id);svCommit();if(e.type==='input'&&e.target.tagName==='SELECT')svInfo();if(f==='size'&&o.type==='planet'){const b=$('sv-info').querySelector('[data-sv-sv]');if(b)b.textContent=`${(o.size*2/SV_CELL).toFixed(2)} squares across`;}if(f==='traffic'){const b=$('sv-info').querySelector('[data-sv-tv]');if(b)b.textContent=`${o.traffic} / 10`;}
   if(f!=='name'){const h=$('sv-info').querySelector('h3');if(h)h.textContent=svName(o,svSys());}else{const h=$('sv-info').querySelector('h3');if(h)h.textContent=svName(o,svSys());}});
