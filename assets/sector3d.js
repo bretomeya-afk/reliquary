@@ -151,7 +151,8 @@ function pickShip(nx,ny,click){const T=SV.tr;if(!T)return;const d=rayDir(nx,ny);
  for(const sh of T.ships){if(sh.dead||sh.alpha<=0)continue;const p=[sh.x-cam.x,-cam.y,sh.y-cam.z],l=Math.hypot(...p);if(l<1)continue;const a=Math.acos(Math.max(-1,Math.min(1,(p[0]*d[0]+p[1]*d[1]+p[2]*d[2])/l)));if(a<ba){ba=a;best=sh;}}
  if(best){follow=best;const len=svLen(best);fdist=Math.max(len*7,30);toast(`Following ${best.grp?best.grp.name+' · '+best.call:best.call}. Esc or any move key stops.`);}
  else if(!click)toast('Point the crosshair at a ship (or click one) to follow it.');}
-const svLen=sh=>5.5*((SV_SHIP_KINDS[sh.kind]||SV_SHIP_KINDS.shuttle)[1])*(sh.scale??1);
+const svLen=sh=>2.75*( // half the earlier size, matching the flat view
+(SV_SHIP_KINDS[sh.kind]||SV_SHIP_KINDS.shuttle)[1])*(sh.lm||1)*(sh.scale??1); // real size by class
 
 // ---------- textures ----------
 function texFrom(src,w,h,mip=true,wrap=gl.CLAMP_TO_EDGE,old=null){const t=old||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
@@ -225,6 +226,8 @@ function frame(s,it,gates,T,t,dt){
   drawCard(c.tex,rel(W3(o.x,o.y)),[half,0,0],[0,0,half],[0,size*.16/9,0],10);}
  for(const o of planets)for(const d of svDocks(o)){const st=T.ports.get(d.key),z=1/SV_DOCK_K,half=64/z,sig=st?Math.round(st.d*10):0;let c=cards.get('pd:'+d.key);
   c=card('pd:'+d.key,128,x=>svDrawDock(x,d,st,64,64,z,t),-1,t,!c||c.sig!==sig);c.sig=sig;drawCard(c.tex,rel(W3(d.body[0],d.body[1])),[half,0,0],[0,0,half],[0,half*.25/5,0],6);}
+ for(const o of planets)if(o.moors){const ms=svMoors(o);for(let i=0;i<ms.length;i+=4){const d=ms[i],busy=ms.slice(i,i+4).map(b=>!!(T.ports.get(b.key)||{}).busy),sig=busy.join(','),z=5,half=64/z;let c=cards.get('pm:'+d.key); // mooring stations
+  c=card('pm:'+d.key,128,x=>svDrawMoorStn(x,64,64,d.sa,z,t,busy),-1,t,!c||c.sig!==sig);c.sig=sig;drawCard(c.tex,rel(W3(d.cx,d.cy)),[half,0,0],[0,0,half],[0,.3,0],6);}}
  for(const g of gates){const col=LANE_CONDITIONS[g.cond].colors[1],lt=svLitStar(g.x,g.y),a=g.angle,half=1.28*SV_GATE_SIZE;
   for(const rg of svRings(g)){const st=T.ports.get(rg.key),charge=g.cond==='closed'?0:st?1-Math.min(1,st.cool/SV_RING_CHARGE):1,dd=st?st.d:0,sig=Math.round(dd*12)+'|'+Math.round(charge*6);let c=cards.get('gr:'+rg.key);
    c=card('gr:'+rg.key,256,x=>{SV.light=Math.atan2(lt.y-g.y,lt.x-g.x);svDrawRing(x,{...g,angle:-Math.PI/2},128,128,100,t+rg.i*1.7,col,charge,dd,svHash(rg.key));},-1,t,!c||c.sig!==sig);c.sig=sig;
@@ -233,7 +236,7 @@ function frame(s,it,gates,T,t,dt){
   const a=sh.ang,hl=.5*128/112*len,hw=.5*80/112*len;drawCard(shipTexture(sh.kind,sh.liv),rel(W3(sh.x,sh.y,.4)),[Math.cos(a)*hl,0,Math.sin(a)*hl],[-Math.sin(a)*hw,0,Math.cos(a)*hw],[0,len*.22/4,0],5,Math.min(1,sh.alpha));}
  // asteroids (fields, belts and single rocks) and lights (ship engines, buoys) as points
  let n=0;const pa=()=>{if((n+1)*8>G.pa.length){const b=new Float32Array(G.pa.length*2);b.set(G.pa);G.pa=b;}return G.pa;},put=(x,y,z,sz,cr,cg,cb,ca)=>{const A=pa(),q=n*8;A[q]=x;A[q+1]=y;A[q+2]=z;A[q+3]=sz;A[q+4]=cr;A[q+5]=cg;A[q+6]=cb;A[q+7]=ca;n++;};
- const rot=t*.0025,RK=40;let nb=0;const big=(x,y,z,r,cr,cg,cb)=>{if(nb>=1024)return false;const A=G.ra,q=nb*7;A[q]=x;A[q+1]=y;A[q+2]=z;A[q+3]=r;A[q+4]=cr;A[q+5]=cg;A[q+6]=cb;nb++;return true;},
+ const rot=0,RK=40; // belts hold stilllet nb=0;const big=(x,y,z,r,cr,cg,cb)=>{if(nb>=1024)return false;const A=G.ra,q=nb*7;A[q]=x;A[q+1]=y;A[q+2]=z;A[q+3]=r;A[q+4]=cr;A[q+5]=cg;A[q+6]=cb;nb++;return true;},
   rock=(x,y,z,r,cr,cg,cb)=>{const d=Math.hypot(x-cam.x,y-cam.y,z-cam.z);if(d<r*1.05)return;if(r*2*K/d>RK&&big(x,y,z,r,cr,cg,cb))return;put(x,y,z,r*2,cr,cg,cb,1);}; // near rocks are drawn as lumpy meshes
  for(const o of it.objects){if(o.type==='asteroid'){const pl=(SV_ROCK_STYLES[o.style]||SV_ROCK_STYLES.rocky)[1][0];rock(o.x,0,o.y,o.size,pl[0]/255,pl[1]/255,pl[2]/255);continue;}
   if(o.type!=='cluster')continue;const set=svRockSet(o),pal=(SV_ROCK_STYLES[o.style]||SV_ROCK_STYLES.rocky)[1],fr=(o.rot||0)*Math.PI/180,cf=Math.cos(fr),sf=Math.sin(fr);let i=0;
