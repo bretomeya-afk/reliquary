@@ -67,6 +67,16 @@ const SH={
   void main(){vec3 d=aP*(1.+.42*(n3(aP*1.6+vec3(fract(aI.x*.0137)*91.,fract(aI.z*.0173)*53.,aI.w))-.5));vW=aI.xyz-uCam+d*aI.w;vCol=aCol;gl_Position=uPV*vec4(vW,1.);vFD=1.+gl_Position.w;}`,
   HEAD+`in vec3 vCol,vW;in float vFD;out vec4 o;uniform vec3 uStar;uniform float uFC;
   void main(){vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(n,vW)>0.)n=-n;float l=max(dot(n,normalize(uStar-vW)),0.);o=vec4(vCol*(.07+.98*l),1.);`+DEPTH+`}`],
+ ship:[HEAD+`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in float aM;uniform mat4 uPV;uniform mat3 uM;uniform vec3 uOff;
+  out vec3 vN,vW,vC;out float vM,vFD;void main(){vW=uOff+uM*aP;vN=uM*aN;vC=aC;vM=aM;gl_Position=uPV*vec4(vW,1.);vFD=1.+gl_Position.w;}`,
+  HEAD+`in vec3 vN,vW,vC;in float vM,vFD;out vec4 o;uniform vec3 uStar,uEng;uniform float uA,uEngK,uFC;
+  void main(){float dz=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);if(uA<dz)discard;
+  vec3 n=normalize(vN),V=normalize(-vW);if(dot(n,V)<0.)n=-n;vec3 L=normalize(uStar-vW),Hh=normalize(L+V);float d=max(dot(n,L),0.),fv=max(dot(n,V),0.);vec3 c;
+  if(vM<.5)c=vC*(.16+.88*d+.12*fv)+vec3(.35)*pow(max(dot(n,Hh),0.),28.)*d;
+  else if(vM<1.5)c=vC*(.18+.55*d)+vec3(.9,.95,1.)*pow(max(dot(n,Hh),0.),70.)*1.4+vec3(.25,.45,.7)*pow(1.-fv,3.)*.45;
+  else if(vM<2.5)c=vC;
+  else c=mix(vec3(.04,.045,.05),uEng*1.15+.15*uEngK,uEngK);
+  o=vec4(min(c,vec3(1.)),1.);`+DEPTH+`}`],
  line:[HEAD+`layout(location=0) in vec3 aP;uniform mat4 uPV;uniform vec3 uCam;out float vFD;void main(){gl_Position=uPV*vec4(aP-uCam,1.);vFD=1.+gl_Position.w;}`,
   HEAD+`in float vFD;out vec4 o;uniform vec4 uCol;uniform float uFC;void main(){o=uCol;`+DEPTH+`}`]
 };
@@ -100,7 +110,7 @@ function init(){
  cv=root.querySelector('canvas');hud={name:$('s3-name'),stat:$('s3-stat'),look:$('s3-look')};$('s3-back').onclick=close;
  gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl)throw Error('nogl');
  ptRange=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1]||64;
- P.sky=mk(...SH.sky);P.pts=mk(...SH.pts);P.planet=mk(SH.sphere,SH.planet);P.star=mk(SH.sphere,SH.star);P.ring=mk(SH.sphere,SH.ring);P.glow=mk(...SH.glow);P.card=mk(...SH.card);P.line=mk(...SH.line);P.rock=mk(...SH.rock);
+ P.sky=mk(...SH.sky);P.pts=mk(...SH.pts);P.planet=mk(SH.sphere,SH.planet);P.star=mk(SH.sphere,SH.star);P.ring=mk(SH.sphere,SH.ring);P.glow=mk(...SH.glow);P.card=mk(...SH.card);P.line=mk(...SH.line);P.rock=mk(...SH.rock);P.ship=mk(...SH.ship);
  // geometry
  G.fs=vao([[0,buf(new Float32Array([-1,-1,1,-1,-1,1,1,1])),2,0,0]]);
  G.q01=vao([[0,buf(new Float32Array([0,0,1,0,0,1,1,1])),2,0,0]]);
@@ -176,6 +186,98 @@ function drawCard(tex,C,Ax,Ay,N,layers,alpha=1,bright=1,dk=1){const p=P.card;gl.
  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,layers);}
 function shipTexture(kind,liv){const k=kind+'|'+liv;let t=shipTex.get(k);if(!t){t=texFrom(svShipSprite(kind,liv),128,80);shipTex.set(k,t);}return t;}
 
+// ---------- 3D ship models ----------
+// Each ship is built from the same parts, in the same places, as its 2D top-down sprite (svShipSprite in starmap.html):
+// the hull outlines become bevelled solid hulls, boxes become blocks, canopies become glass domes, nozzles become
+// engine bells, livery stripes and lamps sit on top. Model units are sprite pixels (x forward, y to the side, z up);
+// 112 units are the ship's length. Models are built once per design and livery and cached.
+const shipMesh=new Map();
+function shipModel(kind,liv){
+ const pos=[],nrm=[],col=[],mat=[];
+ const LIV=SV_SHIP_LIVERIES[liv%SV_SHIP_LIVERIES.length].split(',').map(v=>+v/255),HULL=hexOrRgb(['#a4adb7','#9aa3a8','#b1aba1','#8f9aa6'][liv%4]);
+ const sh=(c,f)=>c.map(q=>Math.max(0,Math.min(1,f>=1?q+(1-q)*(f-1):q*f))),H=c=>hexOrRgb(c);
+ const vtx=(p,n,c,m)=>{pos.push(p[0],p[1],p[2]);nrm.push(n[0],n[1],n[2]);col.push(c[0],c[1],c[2]);mat.push(m);};
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=v=>{const l=Math.hypot(...v)||1;return [v[0]/l,v[1]/l,v[2]/l];};
+ const tri=(a,b,c,cl,m,hint)=>{let n=nz(crs(sub(b,a),sub(c,a)));if(hint&&n[0]*hint[0]+n[1]*hint[1]+n[2]*hint[2]<0)n=n.map(v=>-v);vtx(a,n,cl,m);vtx(b,n,cl,m);vtx(c,n,cl,m);};
+ const quad=(a,b,c,d,cl,m,hint)=>{tri(a,b,c,cl,m,hint);tri(a,c,d,cl,m,hint);};
+ const area=P=>{let A=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1];}return A/2;};
+ const earcut=P=>{const n=P.length,idx=[...Array(n).keys()],out=[],ccw=area(P)>0,cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const inside=(p,a,b,c)=>{const d1=cr(a,b,p),d2=cr(b,c,p),d3=cr(c,a,p);return ccw?(d1>=0&&d2>=0&&d3>=0):(d1<=0&&d2<=0&&d3<=0);};
+  let guard=0;while(idx.length>3&&guard++<500){let cut=false;for(let i=0;i<idx.length;i++){const i0=idx[(i+idx.length-1)%idx.length],i1=idx[i],i2=idx[(i+1)%idx.length],a=P[i0],b=P[i1],c=P[i2],k=cr(a,b,c);
+    if(ccw?k<=1e-9:k>=-1e-9)continue;let ok=true;for(const j of idx){if(j===i0||j===i1||j===i2)continue;if(inside(P[j],a,b,c)){ok=false;break;}}
+    if(ok){out.push([i0,i1,i2]);idx.splice(i,1);cut=true;break;}}
+   if(!cut)break;}
+  if(idx.length>=3)for(let i=1;i<idx.length-1;i++)out.push([idx[0],idx[i],idx[i+1]]);return out;};
+ const inset=(P,d)=>{if(!d)return P.map(p=>[p[0],p[1]]);const s=area(P)>0?1:-1,n=P.length;
+  return P.map((p,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],e1=nz([p[0]-a[0],p[1]-a[1],0]),e2=nz([b[0]-p[0],b[1]-p[1],0]),n1=[e1[1]*s,-e1[0]*s],n2=[e2[1]*s,-e2[0]*s];
+   let m=[n1[0]+n2[0],n1[1]+n2[1]];const ml=Math.hypot(...m)||1;m=[m[0]/ml,m[1]/ml];const k=Math.min(2.2,1/Math.max(.45,m[0]*n1[0]+m[1]*n1[1]));return [p[0]-m[0]*d*k,p[1]-m[1]*d*k];});};
+ // a solid with this top-down outline from z0 to z1, its top and bottom edges bevelled by d
+ const prism=(P,z0,z1,c,d=2,m=0)=>{const n=P.length,s=area(P)>0?1:-1,bv=Math.min(d,(z1-z0)*.35),I=inset(P,d),rings=d?[[I,z0],[P,z0+bv],[P,z1-bv],[I,z1]]:[[P,z0],[P,z1]];
+  for(let r=0;r<rings.length-1;r++){const [A,za]=rings[r],[B,zb]=rings[r+1];for(let i=0;i<n;i++){const j=(i+1)%n,ex=P[j][0]-P[i][0],ey=P[j][1]-P[i][1],hint=[ey*s,-ex*s,(r===0?-1:r===rings.length-2?1:0)*Math.hypot(ex,ey)*.5];
+   quad([A[i][0],A[i][1],za],[A[j][0],A[j][1],za],[B[j][0],B[j][1],zb],[B[i][0],B[i][1],zb],c,m,hint);}}
+  const T=earcut(I);for(const [a,b,e] of T){tri([I[a][0],I[a][1],z1],[I[b][0],I[b][1],z1],[I[e][0],I[e][1],z1],c,m,[0,0,1]);tri([I[a][0],I[a][1],z0],[I[b][0],I[b][1],z0],[I[e][0],I[e][1],z0],sh(c,.8),m,[0,0,-1]);}};
+ const box=(cx,cy,w,h,z0,z1,c,d=1.2,m=0)=>prism([[cx-w/2,cy-h/2],[cx+w/2,cy-h/2],[cx+w/2,cy+h/2],[cx-w/2,cy+h/2]],z0,z1,c,Math.min(d,w*.3,h*.3),m);
+ // a bar from one point to another (miner arm, train spine)
+ const bar=(x0,y0,x1,y1,w,z0,z1,c)=>{const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,px=-dy/l*w/2,py=dx/l*w/2;prism([[x0+px,y0+py],[x1+px,y1+py],[x1-px,y1-py],[x0-px,y0-py]],z0,z1,c,Math.min(.8,w*.25));};
+ // half (or whole) ellipsoid: canopies, turrets, ore, the drill head
+ const dome=(cx,cy,rx,ry,z0,hz,c,m=1,full=false)=>{const NA=14,NB=5,P=(i,j)=>{const a=i/NA*Math.PI*2,b=(full?-1+2*j/NB:j/NB)*Math.PI/2,cb=Math.cos(b),sb=Math.sin(b);
+   return [[cx+Math.cos(a)*cb*rx,cy+Math.sin(a)*cb*ry,z0+sb*hz],nz([Math.cos(a)*cb/rx,Math.sin(a)*cb/ry,sb/hz])];};
+  for(let i=0;i<NA;i++)for(let j=0;j<NB;j++){const A=P(i,j),B=P(i+1,j),C=P(i+1,j+1),D=P(i,j+1);for(const v of [A,B,C,A,C,D])vtx(v[0],v[1],c,m);}};
+ // an engine bell along x, open end at x0 (glows with the ship's engine colour)
+ const nozzle=(cx,cy,w,h,zc=0)=>{const x0=cx-w,x1=cx,ry=h/2,rz=h/2*.85,N=12,dark=H('#3a4048');
+  for(let i=0;i<N;i++){const a=i/N*Math.PI*2,b=(i+1)/N*Math.PI*2,p=(x,t,k)=>[x,cy+Math.cos(t)*ry*k,zc+Math.sin(t)*rz*k],na=[0,Math.cos(a),Math.sin(a)],nb=[0,Math.cos(b),Math.sin(b)];
+   const A=p(x0,a,1.12),B=p(x0,b,1.12),C=p(x1,b,1),D=p(x1,a,1);vtx(A,na,dark,0);vtx(B,nb,dark,0);vtx(C,nb,dark,0);vtx(A,na,dark,0);vtx(C,nb,dark,0);vtx(D,na,dark,0);
+   tri([x0+.6,cy,zc],p(x0+.6,a,.9),p(x0+.6,b,.9),dark,3,[-1,0,0]);tri([x1,cy,zc],p(x1,a,1),p(x1,b,1),dark,0,[1,0,0]);}};
+ const lamp=(cx,cy,z,c)=>box(cx,cy,2.6,2.6,z,z+1.6,H(c),.3,2);
+ const L=LIV,hc=HULL,glass=H('#2f5f8c');
+ switch(kind){
+  case 'shuttle':prism([[-36,-16],[2,-20],[30,-14],[46,-5],[48,0],[46,5],[30,14],[2,20],[-36,16],[-40,8],[-40,-8]],-7,7,hc,3);
+   for(const s of[-1,1])prism([[-26,s*16],[4,s*18],[-6,s*30],[-30,s*31]],-2,1.6,sh(hc,.9),1);box(-8,0,44,5,6.6,7.4,L,.4);dome(32,0,10,7,5.4,4.6,glass);nozzle(-38,0,6,14);
+   lamp(-20,-30,1.4,'#ff5040');lamp(-20,30,1.4,'#40ff80');break;
+  case 'courier':prism([[-34,-6],[18,-8],[50,-2],[52,0],[50,2],[18,8],[-34,6]],-4.5,4.5,hc,2);
+   for(const s of[-1,1]){prism([[-30,s*6],[6,s*8],[-8,s*30],[-24,s*34],[-34,s*22]],-1.5,1.5,sh(hc,.92),.8);box(-30,s*13,26,9,-4.5,4.5,sh(hc,.8),2);box(-15,s*26,10,4,1.4,2,L,.3);}
+   dome(24,0,12,5,3,3.6,glass);box(-10,0,32,3,4.2,4.9,L,.3);nozzle(-42,-13,6,7);nozzle(-42,13,6,7);lamp(-24,-34,.6,'#ff5040');lamp(-24,34,.6,'#40ff80');break;
+  case 'transport':box(-2,0,60,14,-6,6,sh(hc,.85),2);for(const s of[-1,1])for(const cx of[-20,8])box(cx,s*15,24,14,-7,7,s<0?L:sh(hc,1.05),1.6);
+   prism([[26,-14],[42,-12],[52,-4],[52,4],[42,12],[26,14]],-7,7,hc,2.5);dome(44,0,6,8,5,4,glass);box(-40,0,16,26,-8,8,sh(hc,.9),2.5);box(-40,0,8,26,7.6,8.4,L,.3);nozzle(-48,-9,5,8);nozzle(-48,9,5,8);
+   lamp(-40,-14,8,'#ff5040');lamp(-40,14,8,'#40ff80');break;
+  case 'freighter':box(-4,0,74,18,-8,8,sh(hc,.85),2);for(const s of[-1,1]){box(-4,s*24,80,14,-9,9,sh(hc,1.02),2.5);box(26,s*24,8,14,8.6,9.4,L,.3);}
+   for(let i=0;i<4;i++)box(-29.5+i*16,0,13,12,7.5,13,H(['#7a6a52','#5c6c80','#8a5a48','#667a58'][(i+liv)%4]),.8);
+   prism([[34,-12],[48,-9],[54,0],[48,9],[34,12]],-8,8,hc,2.5);dome(46,0,5,6,6,4,glass);box(-48,0,10,56,-10,10,sh(hc,.8),2);nozzle(-52,-22,5,9);nozzle(-52,22,5,9);nozzle(-52,0,5,9);break;
+  case 'train':bar(-48,0,44,0,5,-2.2,2.2,H('#4b525b'));
+   for(let i=0;i<4;i++)box(-30+i*18,0,15,20,-8,8,H(['#7a6a52','#5c6c80','#8a5a48','#667a58','#7d7f86'][(i+liv)%5]),1);
+   prism([[42,-9],[52,-6],[56,0],[52,6],[42,9],[40,0]],-6,6,hc,2);dome(50,0,4,5,4.4,3,glass);box(43,0,4,18,5.6,6.4,L,.3);box(-46,0,12,18,-6,6,sh(hc,.85),2.5);nozzle(-52,-6,4,6);nozzle(-52,6,4,6);break;
+  case 'liner':prism([[-48,-12],[30,-13],[48,-8],[56,0],[48,8],[30,13],[-48,12]],-8,8,hc,3.5);for(const y of[-7,7])box(-2,y,84,2.5,7.6,8.3,L,.3);
+   for(let i=0;i<14;i++){const wx=-38.9+i*5.6;box(wx,-3.7,2.2,1.6,7.7,8.4,[1,.93,.75],.2,2);box(wx,3.8,2.2,1.6,7.7,8.4,[1,.93,.75],.2,2);for(const s of[-1,1])box(wx,s*12.6,2.2,.6,1.2,2.8,[1,.93,.75],.1,2);}
+   prism([[10,-8],[34,-8],[40,0],[34,8],[10,8]],7.5,13,sh(hc,1.1),2);dome(36,0,5,4,11,3,glass);for(const s of[-1,1])prism([[-40,s*12],[-24,s*12],[-34,s*24],[-46,s*24]],-2,2,sh(hc,.85),.8);
+   nozzle(-48,-10,6,6);nozzle(-48,0,6,6);nozzle(-48,10,6,6);lamp(-40,-24,1,'#ff5040');lamp(-40,24,1,'#40ff80');break;
+  case 'fighter':prism([[52,0],[22,-6],[-6,-30],[-26,-30],[-20,-9],[-38,-9],[-38,9],[-20,9],[-26,30],[-6,30],[22,6]],-2,2,hc,1.2);
+   prism([[52,0],[22,-6],[-20,-9],[-38,-9],[-38,9],[-20,9],[22,6]],-5,5,hc,2.5);box(0,0,60,3,4.6,5.3,L,.3);dome(20,0,9,4,3.6,3.6,glass);
+   for(const s of[-1,1]){box(-15,s*27,14,3,1.8,2.4,L,.3);nozzle(-38,s*5,5,6);}lamp(-18,-30,1.4,'#ff5040');lamp(-18,30,1.4,'#40ff80');break;
+  case 'bomber':prism([[42,0],[26,-10],[-4,-38],[-32,-38],[-28,-13],[-40,-13],[-40,13],[-28,13],[-32,38],[-4,38],[26,10]],-2.5,2.5,hc,1.4);
+   prism([[42,0],[26,-10],[-28,-13],[-40,-13],[-40,13],[-28,13],[26,10]],-7,7,hc,3);
+   for(const s of[-1,1]){box(-12,s*22,20,8,2,6,sh(hc,.7),1.5);box(-12,s*22,16,4,5.7,6.3,H('#4a3a2a'),.3);}box(-2,0,64,4,6.6,7.4,L,.3);dome(28,0,8,4.5,5,4,glass);
+   nozzle(-40,-12,5,7);nozzle(-40,0,5,7);nozzle(-40,12,5,7);lamp(-30,-38,1.6,'#ff5040');lamp(-30,38,1.6,'#40ff80');break;
+  case 'strike':prism([[54,0],[34,-5],[-30,-9],[-42,-6],[-42,6],[-30,9],[34,5]],-5,5,hc,2.4);
+   for(const s of[-1,1]){prism([[-6,s*8],[-26,s*28],[-38,s*26],[-28,s*8]],-1.5,1.5,sh(hc,.9),.8);prism([[30,s*5],[22,s*14],[16,s*14],[18,s*5]],-1,1,sh(hc,.95),.6);box(-26,s*22,8,3,1.3,1.9,L,.3);}
+   dome(30,0,8,3.5,3.4,3,glass);box(-8,0,56,2.5,4.5,5.2,L,.3);nozzle(-42,0,6,8);lamp(-32,-26,1,'#ff5040');lamp(-32,26,1,'#40ff80');break;
+  case 'gunboat':prism([[-40,-14],[10,-18],[44,-6],[50,0],[44,6],[10,18],[-40,14]],-8,8,hc,3);
+   for(const s of[-1,1]){box(-18,s*22,40,10,-6,6,sh(hc,.85),2);dome(-4,s*22,3.2,3.2,6,2.6,H('#5a626c'),0);box(4,s*22,12,2,6.6,8.2,H('#2b3138'),.3);}
+   dome(8,0,6,6,8,4,H('#5a626c'),0);box(19,0,18,2.4,9.4,11.6,H('#2b3138'),.4);dome(30,0,8,5,6,4,glass);box(-17,0,34,4,7.6,8.4,L,.3);nozzle(-40,-16,8,8);nozzle(-40,16,8,8);break;
+  case 'miner':box(-6,-2,44,22,-8,8,sh(hc,.9),2.5);prism([[-26,-12],[6,-12],[2,8],[-22,8]],7.5,10,H('#6a5a46'),.8);
+   for(let i=0;i<7;i++)dome(-20+i*3.5,-6+(i%3)*4,2.2,2.2,10,1.8,H('#8f7b5e'),0);
+   prism([[16,-12],[34,-10],[44,-2],[44,6],[34,12],[16,12]],-7,7,hc,2.5);dome(36,1,6,6,5,4,glass);bar(10,12,30,22,3,-1,2.5,H('#4a525a'));bar(30,22,48,18,3,-1,2.5,H('#4a525a'));
+   dome(48,18,3,3,.75,3,H('#c9a640'),0,true);box(-34,1,14,24,-7,7,L,2);nozzle(-42,-6,5,7);nozzle(-42,8,5,7);break;
+  default:prism([[-36,-16],[30,-14],[48,0],[30,14],[-36,16]],-7,7,hc,3);
+ }
+ return {p:new Float32Array(pos),n:new Float32Array(nrm),c:new Float32Array(col),m:new Float32Array(mat),count:pos.length/3};
+}
+function shipMeshFor(kind,liv){const k=kind+'|'+liv;let g=shipMesh.get(k);if(g)return g;const M=shipModel(kind,liv);
+ g={vao:vao([[0,buf(M.p),3,0,0],[1,buf(M.n),3,0,0],[2,buf(M.c),3,0,0],[3,buf(M.m),1,0,0]]),n:M.count};shipMesh.set(k,g);return g;}
+// draw one ship model: centre (x, y) in the sector, heading a, length len (map units), engine colour and strength
+function drawShipModel(kind,liv,x,y,a,len,alpha,eng,engK){const p=P.ship,g=shipMeshFor(kind,liv),k=len/112,c=Math.cos(a),s=Math.sin(a);
+ m3(p,'uM',new Float32Array([c*k,0,s*k,-s*k,0,c*k,0,k,0]));u3(p,'uOff',rel(W3(x,y,0)));u1(p,'uA',alpha);u3(p,'uEng',eng);u1(p,'uEngK',engK);
+ gl.bindVertexArray(g.vao);gl.drawArrays(gl.TRIANGLES,0,g.n);}
+
 function sectorChanged(s){sid=s.id;follow=null;for(const c of cards.values())gl.deleteTexture(c.tex);cards.clear();
  const HX=SV_GRID_HALF,HY=SV_GRID_HY,v=[];for(let x=-HX;x<=HX+1;x+=SV_CELL)v.push(x,0,-HY,x,0,HY);for(let z=-HY;z<=HY+1;z+=SV_CELL)v.push(-HX,0,z,HX,0,z);
  gl.bindBuffer(gl.ARRAY_BUFFER,G.lb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);G.linesN=v.length/3;startView();}
@@ -232,11 +334,17 @@ function frame(s,it,gates,T,t,dt){
   for(const rg of svRings(g)){const st=T.ports.get(rg.key),charge=g.cond==='closed'?0:st?1-Math.min(1,st.cool/SV_RING_CHARGE):1,dd=st?st.d:0,sig=Math.round(dd*12)+'|'+Math.round(charge*6);let c=cards.get('gr:'+rg.key);
    c=card('gr:'+rg.key,256,x=>{SV.light=Math.atan2(lt.y-g.y,lt.x-g.x);svDrawRing(x,{...g,angle:-Math.PI/2},128,128,100,t+rg.i*1.7,col,charge,dd,svHash(rg.key));},-1,t,!c||c.sig!==sig);c.sig=sig;
    drawCard(c.tex,rel(W3(rg.x,rg.y,0)),[-Math.sin(a)*half,0,Math.cos(a)*half],[0,-half,0],[Math.cos(a)*SV_GATE_SIZE*.06,0,Math.sin(a)*SV_GATE_SIZE*.06],6,1,1,0);}}
- for(const sh of T.ships){if(sh.dead||sh.alpha<=0)continue;const len=svLen(sh),d=Math.hypot(sh.x-cam.x,cam.y,sh.y-cam.z);if(d>len*1400)continue;
-  const a=sh.ang,hl=.5*128/112*len,hw=.5*80/112*len;drawCard(shipTexture(sh.kind,sh.liv),rel(W3(sh.x,sh.y,.4)),[Math.cos(a)*hl,0,Math.sin(a)*hl],[-Math.sin(a)*hw,0,Math.cos(a)*hw],[0,len*.22/4,0],5,Math.min(1,sh.alpha));}
+ // ships: solid 3D models matching their 2D designs (traffic, and the static example ships), skipped when under ~2 pixels long
+ {const ps=P.ship;gl.useProgram(ps.p);m4(ps,'uPV',PV);u1(ps,'uFC',FC);
+  const one=(kind,liv,x,y,a,len,alpha,eng,engK)=>{const d=Math.hypot(x-cam.x,cam.y,y-cam.z);if(len*K/Math.max(d,1)<2)return;const lt=svLitStar(x,y);u3(ps,'uStar',rel(W3(lt.x,lt.y)));drawShipModel(kind,liv,x,y,a,len,alpha,eng,engK);};
+  for(const sh of T.ships){if(sh.dead||sh.alpha<=0)continue;const cru=sh.cruise&&sh.speed>.2,idle=(sh.mode==='queue'||sh.mode==='moored')&&!(sh.speed>0);
+   one(sh.kind||'shuttle',sh.liv||0,sh.x,sh.y,sh.ang,svLen(sh),Math.min(1,sh.alpha),rgb(sh.col||'170,210,255'),idle?.12:cru?1:sh.chg>0?.7:.4);}
+  for(const o of it.objects)if(o.type==='ship')one(o.kind,o.liv||0,o.x,o.y,(o.rot||0)*Math.PI/180,o.len/15,1,[.6,.75,1],0);
+  gl.useProgram(p.p);gl.bindVertexArray(G.q01);}
  // asteroids (fields, belts and single rocks) and lights (ship engines, buoys) as points
  let n=0;const pa=()=>{if((n+1)*8>G.pa.length){const b=new Float32Array(G.pa.length*2);b.set(G.pa);G.pa=b;}return G.pa;},put=(x,y,z,sz,cr,cg,cb,ca)=>{const A=pa(),q=n*8;A[q]=x;A[q+1]=y;A[q+2]=z;A[q+3]=sz;A[q+4]=cr;A[q+5]=cg;A[q+6]=cb;A[q+7]=ca;n++;};
- const rot=0,RK=40; // belts hold stilllet nb=0;const big=(x,y,z,r,cr,cg,cb)=>{if(nb>=1024)return false;const A=G.ra,q=nb*7;A[q]=x;A[q+1]=y;A[q+2]=z;A[q+3]=r;A[q+4]=cr;A[q+5]=cg;A[q+6]=cb;nb++;return true;},
+ const rot=0,RK=40; // belts hold still
+ let nb=0;const big=(x,y,z,r,cr,cg,cb)=>{if(nb>=1024)return false;const A=G.ra,q=nb*7;A[q]=x;A[q+1]=y;A[q+2]=z;A[q+3]=r;A[q+4]=cr;A[q+5]=cg;A[q+6]=cb;nb++;return true;},
   rock=(x,y,z,r,cr,cg,cb)=>{const d=Math.hypot(x-cam.x,y-cam.y,z-cam.z);if(d<r*1.05)return;if(r*2*K/d>RK&&big(x,y,z,r,cr,cg,cb))return;put(x,y,z,r*2,cr,cg,cb,1);}; // near rocks are drawn as lumpy meshes
  for(const o of it.objects){if(o.type==='asteroid'){const pl=(SV_ROCK_STYLES[o.style]||SV_ROCK_STYLES.rocky)[1][0];rock(o.x,0,o.y,o.size,pl[0]/255,pl[1]/255,pl[2]/255);continue;}
   if(o.type!=='cluster')continue;const set=svRockSet(o),pal=(SV_ROCK_STYLES[o.style]||SV_ROCK_STYLES.rocky)[1],fr=(o.rot||0)*Math.PI/180,cf=Math.cos(fr),sf=Math.sin(fr);let i=0;
