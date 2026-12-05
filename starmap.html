@@ -1022,6 +1022,12 @@ function drawLane(l){
 // ---- Ship traffic ------------------------------------------------------------------
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const trafficCache=new Map();
+// Shared clock: lane traffic, sector traffic and example ship moves all run on the same time for every visitor. If this
+// computer's clock is more than about a second out, the web server's time corrects it.
+let CLOCK_SKEW=0;
+function nowMs(){return Date.now()+CLOCK_SKEW;}
+(async()=>{try{let best=null;for(let i=0;i<3;i++){const t0=Date.now(),r=await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),t1=Date.now(),d=Date.parse(r.headers.get('date')||'');if(Number.isFinite(d)&&(!best||t1-t0<best.rt))best={rt:t1-t0,off:d+500-(t0+t1)/2};}
+ if(best&&Math.abs(best.off)>1500+best.rt/2)CLOCK_SKEW=Math.round(best.off);}catch(e){}})();
 function strHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function laneShips(l,len){
  const eff=effectiveTraffic(l);if(eff<=0)return [];
@@ -1044,15 +1050,14 @@ function laneArrivals(l,toId,t0,t1){ // lane ships reaching system toId between 
 function laneInRate(l,toId){const len=laneLen(l);if(len<1)return 0;const want=l.b===toId?1:-1;return laneShips(l,len).reduce((a,sh)=>a+(sh.dir===want?1/sh.P:0),0);} // flights a second
 function laneLaunch(l,fromId,t0){const dir=l.a===fromId?1:-1,c=Math.random();LANE_LIVE.push({lane:l.id,dir,t0,P:FLEET_HOP_MS/1000*(.85+Math.random()*.3),jit:(Math.random()-.5)*1.6,size:.9+Math.random()*.9,col:dir>0?(c<.3?'255,236,190':'255,250,235'):(c<.3?'150,220,255':'215,240,255')});
  if(LANE_LIVE.length>600)LANE_LIVE.splice(0,LANE_LIVE.length-600);}
-function laneReplaced(l,sh,u,t){ // a lane ship leaving a system while its sector was running: the live ships stand in for it
- const from=sh.dir>0?l.a:l.b,w=LANE_WIN.get(from);if(!w)return false;const ts=t-u*sh.P;return w.some(x=>ts>=x.from&&ts<=x.to);}
+function laneReplaced(l,sh,u,t){return false;} // lane ships come only from the shared clock, so every visitor sees the same ones
 function trafficLevel(){return clamp((cam.zoom-ZMIN)/(TRAFFIC_FULL_ZOOM-ZMIN),0,1);}
 function drawTraffic(now){
  if(trafficOff())return;
  const lvl=trafficLevel(),glow=.4+.6*lvl;
- const t=reducedMotion.matches?0:Date.now()/1000,zs=Math.min(1.4,Math.max(.6,Math.sqrt(cam.zoom)));
+ const t=reducedMotion.matches?0:nowMs()/1000,zs=Math.min(1.4,Math.max(.6,Math.sqrt(cam.zoom)));
  ctx.save();ctx.globalCompositeOperation='lighter';
- if(t){const tn=Date.now()/1000;for(let i=LANE_LIVE.length-1;i>=0;i--)if(tn-LANE_LIVE[i].t0>=LANE_LIVE[i].P)LANE_LIVE.splice(i,1);}
+ if(t){const tn=nowMs()/1000;for(let i=LANE_LIVE.length-1;i>=0;i--)if(tn-LANE_LIVE[i].t0>=LANE_LIVE[i].P)LANE_LIVE.splice(i,1);}
  for(const l of data.lanes){
   const a=sys(l.a),b=sys(l.b);if(!a||!b)continue;
   const [ax,ay]=toScreen(a.x,a.y),[bx,by]=toScreen(b.x,b.y);
@@ -3383,7 +3388,7 @@ function svSpinLayer(o,img,star,T){
   if(!j||j.k!==jk){const W=Math.max(64,Math.round(2*Math.PI*R)),H=Math.max(32,Math.round(Math.PI*R));SV.spinJobs.set(o.id,{k:jk,base:key,R,img,gen:svPlanetRender(o,star,R,key,null,{W,H})});}
   else j.img=img;}
  if(!P)return null;
- const phase=(Date.now()/1000)/T*2*Math.PI,du=(((phase/(2*Math.PI))%1)+1)%1*P.tex.W;
+ const phase=(nowMs()/1000)/T*2*Math.PI,du=(((phase/(2*Math.PI))%1)+1)%1*P.tex.W;
  let diff=Math.abs(du-P.lastU);diff=Math.min(diff,P.tex.W-diff);
  if(P.lastU<0||(diff>=1&&performance.now()<SV.spinUntil))svSpinShade(P,phase);
  return P.lastU<0?null:P;}
@@ -3990,7 +3995,35 @@ function svRadioMark(x,z,sx,sy){const c=SVR.cur;if(!c||!c.ref)return;let sh=c.re
  x.font='600 12px system-ui,Segoe UI,Arial';x.textAlign='center';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.8)';x.fillStyle='#ffd84a';x.strokeText(c.name,px,py-rr-8);x.fillText(c.name,px,py-rr-8);}
 // station radius (world units) by size
 function svStR(o){return (STATION_SIZES[o.size]||STATION_SIZES.medium)[1];}
-function svTrafficState(s){if(!SV.tr||SV.tr.id!==s.id)SV.tr={id:s.id,ships:[],flashes:[],ports:new Map(),timers:new Map(),pending:[],warm:false,groups:new Set(),radio:[],clock:0,live:false};return SV.tr;}
+// Shared sector traffic: every visitor runs the same simulation. It steps in fixed 0.1 s ticks on the shared clock, with
+// its random choices drawn from a seed made from the sector's layout and the current five-minute period, so the same ships are
+// in the same places for everyone. Every five minutes the traffic restarts from that seed (after a 90 s warm-up), and the
+// previous traffic fades out over a few seconds; any edit to the sector restarts it the same way for everyone. Opening a
+// sector catches up to the present in the background (a moment) before ships show.
+const SV_TDT=.1,SV_TEP=300,SV_TWARM=90,SV_TFADE=4;
+function svTrafficState(s){return SV.tr;}
+function svTrafficSig(s,it,gates){return JSON.stringify([s.id,svGridN(s),s.design||'',SV.K||2,it.objects.filter(o=>o.type!=='ship'),gates.map(g=>[g.id,g.cond,Math.round(g.x),Math.round(g.y),Math.round(svGateRate(g,s)*1e6)]),svStars(s)]);}
+function svTrafficNew(s,sig,ep){const st0=ep-SV_TWARM;return {id:s.id,sig,ep,st0,n:0,st:st0,rng:rng(strHash(sig+'|'+ep)),ships:[],flashes:[],ports:new Map(),timers:new Map(),pending:[],groups:new Set(),radio:[],clock:0,live:false,syncing:true};}
+function svTrafficPoses(T,f){ // ships are drawn between their last two ticks so they move smoothly
+ for(const sh of T.ships){if(sh.sx===undefined)continue;const px=sh.px??sh.sx,py=sh.py??sh.sy,pa=sh.pa??sh.sa;sh.x=px+(sh.sx-px)*f;sh.y=py+(sh.sy-py)*f;sh.ang=pa+Math.atan2(Math.sin(sh.sa-pa),Math.cos(sh.sa-pa))*f;}}
+function svTrafficTicks(T,s,it,gates,until,budget){
+ for(const sh of T.ships)if(sh.sx!==undefined){sh.x=sh.sx;sh.y=sh.sy;sh.ang=sh.sa;}
+ const MR=Math.random,t0=performance.now();Math.random=T.rng;SV.stepT=T;let n=0;
+ try{while(T.st0+(T.n+1)*SV_TDT<=until){for(const sh of T.ships){sh.px=sh.x;sh.py=sh.y;sh.pa=sh.ang;}svTrafficStep(s,it,gates,SV_TDT);n++;if(performance.now()-t0>budget)break;}}finally{Math.random=MR;}
+ for(const sh of T.ships){sh.sx=sh.x;sh.sy=sh.y;sh.sa=sh.ang;}
+ const behind=until-T.st;if(T.syncing&&behind<.5){T.syncing=false;T.flashes=[];}T.live=!T.syncing;
+ svTrafficPoses(T,T.syncing?1:clamp(behind/SV_TDT,0,1));return n;}
+function svTrafficRun(s,it,gates){
+ const now=nowMs()/1000,ep=Math.floor(now/SV_TEP)*SV_TEP;let T=SV.tr;
+ if(!T||T.id!==s.id||T.it!==it||!SV.trSigT||performance.now()-SV.trSigT>1000){SV.trSigT=performance.now();SV.trSig=svTrafficSig(s,it,gates);}
+ if(!T||T.id!==s.id||T.sig!==SV.trSig||T.ep!==ep||now<T.st-2){
+  const old=T&&T.id===s.id&&!T.syncing&&T.ep!==ep&&T.sig===SV.trSig?T:null; // a new five-minute period: the old traffic fades out
+  SV.trOld=old;if(old)old.fade=now;SV.tr=T=svTrafficNew(s,SV.trSig,ep);}
+ T.it=it;
+ if(SV.trOld){const O=SV.trOld;if(O.id!==s.id||now-O.fade>SV_TFADE)SV.trOld=null;else svTrafficTicks(O,s,it,gates,now,8);}
+ svTrafficTicks(T,s,it,gates,now,T.syncing?40:60);
+ return T;}
+function svDrawShipsFading(x,O,z,sx,sy,w,h){const k=clamp(1-(nowMs()/1000-O.fade)/SV_TFADE,0,1);if(k<=0)return;const a=O.ships.map(sh=>sh.alpha);O.ships.forEach(sh=>sh.alpha*=k);const fl=O.flashes;O.flashes=[];try{svDrawShips(x,O,z,sx,sy,w,h);}finally{O.ships.forEach((sh,i)=>sh.alpha=a[i]);O.flashes=fl;}}
 function svPort(T,key){let st=T.ports.get(key);if(!st){st={d:0,hold:0,q:[],out:0,busy:null,turn:0,cool:0,mustClose:false};T.ports.set(key,st);}return st;}
 const svExp=rate=>-Math.log(1-Math.random())/rate;
 function svTick(T,key,rate,dt,fn){if(!(rate>0)){T.timers.delete(key);return;}let v=T.timers.get(key);if(v===undefined)v=svExp(rate)*Math.random();v-=dt;while(v<=0){fn();v+=svExp(rate);}T.timers.set(key,v);}
@@ -4051,11 +4084,8 @@ function svGateFeed(g,s){const o=g.to;if(!o)return 1;const beyond=lanesOf(o.id).
 function svGateRate(g,s){if(laneShut(g.cond))return 0;return laneInRate(g.lane,s.id);} // flights a second: the lane ships heading this way
 function svTrafficText(s){const fl=svGates(s).reduce((a,g)=>a+svGateRate(g,s),0)*60;return fl>0?`About ${fl<10?fl.toFixed(1):Math.round(fl)} flights a minute come in through the gates: the lane ships arriving from the connecting lanes.`:'No traffic comes in through the gates (no open lanes with traffic).';}
 function svTrafficStep(s,it,gates,dt){
- const T=svTrafficState(s),net=svBuoyNet(it);T.stars=svStars(s);
- if(T.wall===undefined)T.wall=Date.now()/1000-90; // wall-clock seconds; the warm-up replays the last 90 s of lane arrivals
- if(!T.warm){T.warm=true;for(let i=0;i<900;i++)svTrafficStep(s,it,gates,.1);T.flashes=[];T.live=true;} // start with traffic already under way
- T.clock+=dt;const w0=T.wall;let wa=w0;if(T.live){const tn=Date.now()/1000;if(tn-w0>30||tn<w0-5){wa=tn;T.win=null;}T.wall=Math.max(w0,tn);}else T.wall+=dt; // live: the wall clock; after a long pause (sector closed) it picks up from now
- if(!T.win){let w=LANE_WIN.get(T.id);if(!w)LANE_WIN.set(T.id,w=[]);T.win={from:wa,to:wa};w.push(T.win);const old=Date.now()/1000-400;LANE_WIN.set(T.id,w.filter(x=>x.to>old||x===T.win));}T.win.to=T.wall;
+ const T=SV.stepT,net=svBuoyNet(it);T.stars=svStars(s);
+ T.clock+=dt;const wa=T.st0+T.n*SV_TDT;T.n++;T.st=T.st0+T.n*SV_TDT; // shared simulation seconds
  const open=gates.filter(g=>!laneShut(g.cond)).map(g=>({g,rate:svGateRate(g,s)})).filter(e=>e.rate>0); // flights (single ships or groups) per second
  const gRate=open.reduce((a,e)=>a+e.rate,0),pickGate=()=>{let v=Math.random()*gRate;for(const e of open){v-=e.rate;if(v<=0)return e.g;}return open[open.length-1].g;};
  const ports=new Map(),rings=new Map();for(const g of gates)for(const r of svRings(g)){ports.set(r.key,r);rings.set(r.key,r);}
@@ -4087,7 +4117,7 @@ function svTrafficStep(s,it,gates,dt){
   const tw=opts.reduce((a,o)=>a+o[0],0);let pk=null;if(tw>0){let v=Math.random()*tw;for(const o of opts){v-=o[0];if(v<=0){pk=o[1]();break;}}}
   if(pk&&pk.kind){if(room(1+T.pending.length)){const inc={to:pk.to,kind:pk.kind};if(!jumpIn(g,inc)&&T.pending.length<60)T.pending.push({g,inc});}return;} // larger ships come in alone for a mooring berth
   arrive(g,pk?pk.to:passTo(g));};
- if(gRate)for(const e of open){const n=Math.min(6,laneArrivals(e.g.lane,s.id,wa,T.wall));for(let i=0;i<n;i++)laneIn(e.g);}
+ if(gRate)for(const e of open){const n=Math.min(6,laneArrivals(e.g.lane,s.id,wa,T.st));for(let i=0;i<n;i++)laneIn(e.g);}
  for(const o of stations)svTick(T,'s:'+o.id,DW&&gRate?gRate*wt(o)*3/DW:0,dt,()=>{const n=svGroupSize();if(!room(n))return;const to=toGate(),ds=svStationDocks(o);
   if(!ds.length){const sh=svNewShip(o.x,o.y,to,'undock',{alpha:0,ang:Math.random()*6.28});T.ships.push(sh);svRadioEvent(T,{k:'depart',sh,from:{st:o}});return;}
   const d=ds[Math.floor(Math.random()*ds.length)],st=svPort(T,d.key);if(n===1){if(st.out<3)st.out++;return;} // single ships wait their turn at the dock
@@ -4139,7 +4169,7 @@ function svTrafficStep(s,it,gates,dt){
   if(sh.mode==='home'){const o=it.objects.find(q=>q.id===sh.to.id);if(!o){sh.dead=true;continue;}const dx=o.x-sh.x,dy=o.y-sh.y,d=Math.hypot(dx,dy),v=Math.min(d,((sh.grp?sh.grp.v:60)*.5+60)*dt);if(d>.01){sh.x+=dx/d*v;sh.y+=dy/d*v;}sh.ang=svTurn(sh.ang,Math.atan2(dy,dx),dt*3);sh.speed=.4;if(d<Math.max(20,svStR(o)*.5))sh.mode='dockst';continue;}
   if(sh.mode==='dockst'){sh.alpha-=dt/.8;sh.scale=Math.max(.3,sh.alpha);if(sh.alpha<=0)sh.dead=true;continue;}
   if(sh.mode==='jump'){const r=rings.get(sh.port);if(!r){sh.dead=true;continue;}if(sh.timer===0){sh.jx=sh.x;sh.jy=sh.y;}sh.timer+=dt/SV_JUMP_TIME;const f=Math.min(1,sh.timer),e=f*f;
-   sh.x=sh.jx+(r.x-sh.jx)*e;sh.y=sh.jy+(r.y-sh.jy)*e;sh.ang=r.face;sh.speed=.3+e*.7;sh.scale=1-e*.5;if(f>=1){T.flashes.push({x:r.x,y:r.y,t:0});sh.dead=true;done(sh);if(r.gate.lane)laneLaunch(r.gate.lane,T.id,T.wall);}continue;}
+   sh.x=sh.jx+(r.x-sh.jx)*e;sh.y=sh.jy+(r.y-sh.jy)*e;sh.ang=r.face;sh.speed=.3+e*.7;sh.scale=1-e*.5;if(f>=1){T.flashes.push({x:r.x,y:r.y,t:0});sh.dead=true;done(sh);}continue;}
   if(sh.mode==='moored'){const d=ports.get(sh.port);if(!d){sh.dead=true;continue;}const [px,py]=d.park(sh);sh.x=px;sh.y=py;if(d.kind==='moor'||d.kind==='pmoor')sh.ang=d.a+Math.PI;sh.speed=0;sh.timer-=dt; // parked at a moor or on a landing pad
    if(sh.timer<=0){const nx=gRate?toGate():ctl?{kind:'station',id:ctl.id}:null;if(!nx){sh.dead=true;done(sh);continue;}sh.mode='exit';sh.timer=0;sh.ex0=d.kind==='moor'||d.kind==='pmoor'?[sh.x,sh.y]:null;sh.to=nx;if(sh.grp){sh.grp=null;}svRadioEvent(T,{k:'depart',sh,from:{dock:d}});}continue;}
   if(sh.mode==='enter'||sh.mode==='exit'){const d=ports.get(sh.port);if(!d){sh.dead=true;continue;}const k=d.kind,park=k==='moor'||k==='pad'||k==='pmoor',top=k==='hatch'||k==='iris'||k==='pad';
@@ -4257,10 +4287,10 @@ function svExPose(o,now){const mv=o.mv,P=svExPlan(o,mv);let e=Math.max(0,(now-mv
   d+=(v0+v1)/2*dur;e-=dur;if(f===2)tc+=dur;}
  if(e>=0||r.done){r.x=mv.tx;r.y=mv.ty;r.v=0;r.q=0;r.cr=false;r.ign=-1;return r;}
  d=Math.min(d,P.D);r.x=mv.x0+P.ux*d;r.y=mv.y0+P.uy*d;return r;}
-function svExOrder(o,wx,wy){svExStep(svSys());o.mv={x0:Math.round(o.x),y0:Math.round(o.y),r0:Math.round(((o.rot||0)%360+360)%360),tx:Math.round(clamp(wx,-SV_LIMIT,SV_LIMIT)),ty:Math.round(clamp(wy,-SV_LIMY,SV_LIMY)),t0:Date.now(),cru:o.cru===false?0:1};
+function svExOrder(o,wx,wy){svExStep(svSys());o.mv={x0:Math.round(o.x),y0:Math.round(o.y),r0:Math.round(((o.rot||0)%360+360)%360),tx:Math.round(clamp(wx,-SV_LIMIT,SV_LIMIT)),ty:Math.round(clamp(wy,-SV_LIMY,SV_LIMY)),t0:nowMs(),cru:o.cru===false?0:1};
  svCommit();svHint();}
 function svExHalt(o){svExStep(svSys());delete o.mv;o.x=Math.round(o.x);o.y=Math.round(o.y);o.rot=Math.round(o.rot||0)%360;if(SV.exPose)delete SV.exPose[o.id];svCommit();}
-function svExStep(s){const it=svInterior(s),now=Date.now();SV.exPose=SV.exPose||{};
+function svExStep(s){const it=svInterior(s),now=nowMs();SV.exPose=SV.exPose||{};
  for(const o of it.objects){if(o.type!=='ship')continue;if(!o.mv){delete SV.exPose[o.id];continue;}const r=svExPose(o,now);
   o.x=r.x;o.y=r.y;o.rot=((r.a*180/Math.PI)%360+360)%360;
   if(r.done){delete SV.exPose[o.id];if(isAdmin()&&s.interior){o.x=o.mv.tx;o.y=o.mv.ty;o.rot=Math.round(o.rot)%360;delete o.mv;svCommit();if(SV.sel===o.id)svInfo();}} // arrived: the administrator's browser saves the spot
@@ -4361,7 +4391,7 @@ function svFrame(now){
  if(svApplyScale(s)){SV.cache.clear();SV.tr=null;svClampCam();svTools();}
  const c=svCanvas(),dpr=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
  const x=c.getContext('2d'),t=now/1000,dt=clamp((now-(SV.last||now))/1000,0,.05);SV.last=now;
- if(window.RQ_COVERED){const it=svInterior(s),gates=svGates(s),st=svStars(s);SV.starsNow=st;svSetBeltC(st);svExStep(s);const T=svTrafficStep(s,it,gates,dt);svRadioTick(now,T,s,it,gates);return;} // Articles window open: traffic and radio keep running, drawing pauses
+ if(window.RQ_COVERED){const it=svInterior(s),gates=svGates(s),st=svStars(s);SV.starsNow=st;svSetBeltC(st);svExStep(s);const T=svTrafficRun(s,it,gates);svRadioTick(now,T,s,it,gates);return;} // Articles window open: traffic and radio keep running, drawing pauses
  if(SV.keys&&SV.keys.size){const sp=600/SV.cam.z*dt;let dx=0,dy=0;if(SV.keys.has('w')||SV.keys.has('arrowup'))dy--;if(SV.keys.has('s')||SV.keys.has('arrowdown'))dy++;if(SV.keys.has('a')||SV.keys.has('arrowleft'))dx--;if(SV.keys.has('d')||SV.keys.has('arrowright'))dx++;if(dx||dy){SV.fly=null;if(SV.follow){SV.follow=null;if(SV.sel==='ship')svSelect(null);}}SV.cam.x+=dx*sp;SV.cam.y+=dy*sp;
   if(SV.keys.has('q'))svZoom(1+dt*1.5,w/2,h/2);if(SV.keys.has('e'))svZoom(1/(1+dt*1.5),w/2,h/2);}
  if(SV.fly){const f=SV.fly,k=Math.min(1,(now-(f.t0??(f.t0=now)))/650),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;SV.cam.x=f.a.x+(f.b.x-f.a.x)*e;SV.cam.y=f.a.y+(f.b.y-f.a.y)*e;SV.cam.z=Math.exp(Math.log(f.a.z)+(Math.log(f.b.z)-Math.log(f.a.z))*e);if(k>=1)SV.fly=null;}
@@ -4413,13 +4443,13 @@ function svFrame(now){
   if(o.type==='planet'){const lit=svLitStar(o.x,o.y),img=svPlanetImage(o,lit),sz=img.S*(o.size/img.R)*z;if(px+sz<0||px-sz>w||py+sz<0||py-sz>h)continue;const spv=svSpinSpeed(o,it),P=spv>0?svSpinLayer(o,img,lit,svSpinPeriod(spv)):null,dk=s.design==='dead';if(dk)x.globalAlpha=.14;x.drawImage(P?P.c:img.c,px-sz/2,py-sz/2,sz,sz);if(dk)x.globalAlpha=1;else if(!spv)svPlanetDetail(x,o,px,py,z,w,h,img);labels.push([px,o.habitable?py+5:py+o.size*z+18,svName(o,s),'#d8e8ff',o.id]);}
   else if(o.type==='asteroid'){if(s.design==='dead')x.globalAlpha=.2;svDrawAsteroid(x,o,px,py,z,star);x.globalAlpha=1;labels.push([px,py+o.size*z+14,svName(o,s),'#c9c2b8',o.id]);}
  }
- const T=svTrafficStep(s,it,gates,dt);
+ const T=svTrafficRun(s,it,gates);
  for(const g of gates){const px=sx(g.x),py=sy(g.y);{const L=svLitStar(g.x,g.y);SV.light=Math.atan2(L.y-g.y,L.x-g.x);}svDrawGate(x,g,z,t,sx,sy,T);labels.push([px+Math.cos(g.angle)*(SV_GATE_SIZE*1.9*z+30),py+Math.sin(g.angle)*(SV_GATE_SIZE*1.9*z+30)+4,`Gate to ${g.to.name}`,`rgb(${LANE_CONDITIONS[g.cond].colors[2]})`,g.id,LANE_CONDITIONS[g.cond].label]);}
  // traffic: docking stations on habitable planets, ships and jump flashes (ships fade into stations, so they draw first)
  for(const o of it.objects)if(o.type==='planet')for(const d of svDocks(o)){const [bx,by]=d.body,bpx=sx(bx),bpy=sy(by);if(bpx<-80*z-40||bpx>w+80*z+40||bpy<-80*z-40||bpy>h+80*z+40)continue;svDrawDock(x,d,T.ports.get(d.key),bpx,bpy,z,t);}
  for(const o of it.objects)if(o.type==='planet'&&o.moors){const ms=svMoors(o);for(let i=0;i<ms.length;i+=4){const d=ms[i],px=sx(d.cx),py=sy(d.cy);if(px<-30*z-40||px>w+30*z+40||py<-30*z-40||py>h+30*z+40)continue;svDrawMoorStn(x,px,py,d.sa,z,t,ms.slice(i,i+4).map(b=>!!(T.ports.get(b.key)||{}).busy));}}
  svDrawBuoys(x,it,z,sx,sy,w,h,t,labels);
- svDrawShips(x,T,z,sx,sy,w,h);svRadioTick(now,T,s,it,gates);
+ if(SV.trOld)svDrawShipsFading(x,SV.trOld,z,sx,sy,w,h);if(!T.syncing)svDrawShips(x,T,z,sx,sy,w,h);svRadioTick(now,T,s,it,gates);
  for(const o of it.objects)if(o.type==='station'||o.type==='control'){const px=sx(o.x),py=sy(o.y);{const L=svLitStar(o.x,o.y);SV.light=Math.atan2(L.y-o.y,L.x-o.x);}svDrawStation(x,o,px,py,z,t);labels.push([px,py+STATION_SIZES[o.size][1]*z+18,svName(o,s),o.type==='control'?'#9dffc4':'#d8e8ff',o.id,o.type==='control'?'Traffic control':'']);}
  // selection ring and labels
  if(SV.follow){const f=SV.follow,px=sx(f.x),py=sy(f.y),rr=Math.max(9,7*z*(SV_SHIP_KINDS[f.kind]?.[1]||1)*(f.lm||1));x.strokeStyle='rgba(152,220,255,.9)';x.setLineDash([4,4]);x.lineWidth=1.5;x.beginPath();x.arc(px,py,rr,0,Math.PI*2);x.stroke();x.setLineDash([]);}
