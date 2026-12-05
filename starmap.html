@@ -722,7 +722,7 @@ body:not(.is-commander) [data-dock="fleet"],body:not(.is-commander) [data-dock="
 
 <div class="audio-ctl" role="group" aria-label="Sound"><button class="btn audio-btn mech-btn" type="button" id="music-toggle" aria-pressed="false" title="Space ambience music"><span class="mech-lever" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path class="mute" d="M3 3l18 18"/></svg><span class="audio-label mech-label">Music off</span></button><label class="audio-vol" id="music-vol-wrap" hidden><span class="screen-reader">Music volume</span><input id="vol-music" type="range" min="0" max="100" step="1"><span class="vol-knob" role="slider" tabindex="0" data-vol-knob="music" aria-label="Music volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="vol-knob-cap"></span></span></label><button class="btn audio-btn mech-btn" type="button" id="radio-toggle" aria-pressed="false" title="Gate traffic radio chatter"><span class="mech-lever" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14v10H5z"/><path d="M7 9l9-5"/><circle cx="9.5" cy="14" r="2"/><path d="M14 12.5h3M14 15.5h3"/><path class="mute" d="M3 3l18 18"/></svg><span class="audio-label mech-label">Radio off</span><span class="rx-dot" aria-hidden="true"></span></button><label class="audio-vol" id="radio-vol-wrap" hidden><span class="screen-reader">Radio volume</span><input id="vol-radio" type="range" min="0" max="100" step="1"><span class="vol-knob" role="slider" tabindex="0" data-vol-knob="radio" aria-label="Radio volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="vol-knob-cap"></span></span></label></div>
 <div class="view-ctl" role="group" aria-label="Map overlays"><button class="btn" type="button" id="show-regions" aria-pressed="false" title="Show or hide regions">Regions</button><button class="btn" type="button" id="show-nebreg" aria-pressed="false" title="Show or hide nebula regions">Nebulae</button></div>
-<button class="btn mech-btn" type="button" id="ed-toggle" aria-pressed="false" aria-controls="ed-panel" title="Editor (Alpha): edit the map. Unless you are the administrator, changes stay in this browser"><span class="mech-lever" aria-hidden="true"></span><span class="mech-label">Editor (Alpha)</span></button>
+<button class="btn mech-btn" type="button" id="ed-toggle" aria-pressed="false" aria-controls="ed-panel" title="Editor (Alpha): edit the map. Changes are saved to the shared map for everyone"><span class="mech-lever" aria-hidden="true"></span><span class="mech-label">Editor (Alpha)</span></button>
 <button class="btn mech-btn" type="button" id="panel-toggle" aria-pressed="true" aria-controls="panel"><span class="mech-lever" aria-hidden="true"></span><span class="mech-label">Details</span></button>
 <button class="btn" type="button" id="admin-toggle">Admin login</button>
 </div>
@@ -737,7 +737,7 @@ body:not(.is-commander) [data-dock="fleet"],body:not(.is-commander) [data-dock="
 <div class="zoom"><button class="btn" type="button" id="zoom-in" aria-label="Zoom in">+</button><button class="btn" type="button" id="zoom-out" aria-label="Zoom out">−</button><button class="btn" type="button" id="zoom-reset" aria-label="Reset view">⌂</button></div>
 <div class="sv" id="sv" hidden role="dialog" aria-modal="true" aria-label="Star system view">
 <canvas id="sv-canvas" tabindex="0" aria-label="Star system. Drag to move, mouse wheel to zoom, click objects for details."></canvas>
-<div class="sv-top"><div class="sv-title-row"><div class="sv-title"><span class="eyebrow">Star system</span><h2 id="sv-name"></h2></div></div><div class="sv-top-actions"><button class="btn sv-ed-btn" type="button" id="sv-ed-btn" aria-pressed="false" title="Editor (Alpha): add objects, edit the selection and set up the sector. Unless you are the administrator, changes stay in this browser">✎ Editor (Alpha)</button><button class="btn" type="button" id="sv-grid" aria-pressed="true" title="Show or hide the grid (G)" aria-label="Grid">#</button><button class="btn" type="button" id="sv-wiki" title="Articles: open the wiki" aria-label="Open the wiki articles" onclick="rqWiki.open()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M4 4.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4Z"/><path d="M20 4.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6Z"/></svg></button><button class="btn" type="button" id="sv-lanes" aria-pressed="false" title="Show or hide buoy lanes (L)" aria-label="Buoy lanes">⋯</button><button class="btn" type="button" id="sv-radio-btn" aria-pressed="false" title="Sector radio: traffic control, stations and ships (R)" aria-label="Sector radio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10 17 4"/><circle cx="9" cy="15" r="2.2"/><path d="M14 14h3M14 17h3"/></svg></button><button class="btn" type="button" id="sv-fit" title="Centre and zoom all the way out (Home)" aria-label="Centre and zoom all the way out">⌂</button><button class="btn" type="button" id="sv-close" title="Back to the starmap (Esc)" aria-label="Back to the starmap">✕</button></div></div>
+<div class="sv-top"><div class="sv-title-row"><div class="sv-title"><span class="eyebrow">Star system</span><h2 id="sv-name"></h2></div></div><div class="sv-top-actions"><button class="btn sv-ed-btn" type="button" id="sv-ed-btn" aria-pressed="false" title="Editor (Alpha): add objects, edit the selection and set up the sector. Changes are saved to the shared map for everyone">✎ Editor (Alpha)</button><button class="btn" type="button" id="sv-grid" aria-pressed="true" title="Show or hide the grid (G)" aria-label="Grid">#</button><button class="btn" type="button" id="sv-wiki" title="Articles: open the wiki" aria-label="Open the wiki articles" onclick="rqWiki.open()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M4 4.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4Z"/><path d="M20 4.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6Z"/></svg></button><button class="btn" type="button" id="sv-lanes" aria-pressed="false" title="Show or hide buoy lanes (L)" aria-label="Buoy lanes">⋯</button><button class="btn" type="button" id="sv-radio-btn" aria-pressed="false" title="Sector radio: traffic control, stations and ships (R)" aria-label="Sector radio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10 17 4"/><circle cx="9" cy="15" r="2.2"/><path d="M14 14h3M14 17h3"/></svg></button><button class="btn" type="button" id="sv-fit" title="Centre and zoom all the way out (Home)" aria-label="Centre and zoom all the way out">⌂</button><button class="btn" type="button" id="sv-close" title="Back to the starmap (Esc)" aria-label="Back to the starmap">✕</button></div></div>
 <div class="sv-tools" id="sv-tools" hidden></div>
 <aside class="sv-info" id="sv-info" hidden aria-live="polite"></aside>
 <button class="sv-ctx-tab" id="sv-ctx-open" type="button" aria-controls="sv-ctx" aria-expanded="false" aria-label="Open the Context Menu: search this system" title="Context Menu: search this system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
@@ -755,7 +755,7 @@ body:not(.is-commander) [data-dock="fleet"],body:not(.is-commander) [data-dock="
 <dialog id="login-dialog" aria-labelledby="login-title"><form id="login-form"><h2 id="login-title">Administrator login</h2><p class="muted">Sign in to place star systems and gate lanes.</p><label class="field">Password<input id="login-password" type="password" autocomplete="current-password" required></label><p class="error" id="login-error" role="alert"></p><div class="dialog-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Sign in</button></div></form></dialog>
 <dialog id="system-dialog" aria-labelledby="system-dialog-title"><form id="system-form"><h2 id="system-dialog-title">New star system</h2><p class="muted" id="system-dialog-pos"></p><label class="field">Name<input id="system-name" maxlength="80" required></label><label class="field">Notes (optional)<textarea id="system-notes" maxlength="2000"></textarea></label><div class="dialog-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Place system</button></div></form></dialog>
 <script src="assets/cloud-config.js"></script>
-<script src="assets/cloud.js?v=20261128a"></script>
+<script src="assets/cloud.js?v=20261205a"></script>
 <script>
 'use strict';
 // ---- Configuration ----------------------------------------------------------
@@ -907,14 +907,13 @@ function validate(raw){
  return {version:2,systems,lanes,nebulae,regions:sanitizeRegions(raw.regions)};
 }
 function save(){
- if(edAlphaOn()&&!isRealAdmin()){try{localStorage.setItem(SANDBOX_KEY,JSON.stringify(data));return true;}catch(e){toast('Could not save in this browser. Use Export to keep a copy.');return false;}} // Editor (Alpha): private copy
  let ok=true;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}catch(e){ok=false;}
  if(Cloud.enabled){queueShare();return true;}
  if(!ok)toast('Could not save in this browser. Use Export to keep a copy.');
  return ok;
 }
 async function load(){
- try{if(localStorage.getItem(ALPHA_KEY)==='1'&&!isRealAdmin()){for(const k in locks)locks[k]=false;const sb=localStorage.getItem(SANDBOX_KEY);if(sb){data=validate(JSON.parse(sb));return;}}}catch(e){}
+ try{if(localStorage.getItem(ALPHA_KEY)==='1'&&!isRealAdmin()){for(const k in locks)locks[k]=false;localStorage.removeItem(SANDBOX_KEY);}}catch(e){} // Editor (Alpha) edits the shared map (old private copies are dropped)
  try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){data=validate(JSON.parse(raw));return;}}catch(e){}
  try{const r=await fetch(PUBLISHED_URL,{cache:'no-cache'});if(r.ok)data=validate(await r.json());}catch(e){}
 }
@@ -922,9 +921,9 @@ async function load(){
 // shared.map: 'off' (not set up), 'waiting' (connecting), 'empty' (nothing shared yet) or 'live'.
 const shared={map:Cloud.enabled?'waiting':'off',timer:0,offered:false,warned:false,errShown:false,chat:[],chatStop:null};
 function queueShare(){
- if(!isRealAdmin())return;
+ if(!isAdmin())return; // the administrator, or anyone with Editor (Alpha) on
  if(shared.map!=='live'){if(!shared.warned){shared.warned=true;toast(shared.map==='empty'?'The shared map is empty. Choose whether to share this map first.':'Still connecting to the shared map. This change is only in this browser for now.');}return;}
- clearTimeout(shared.timer);shared.timer=setTimeout(pushMap,250); // short delay batches rapid edits; others see them almost at once
+ clearTimeout(shared.timer);shared.timer=setTimeout(pushMap,150); // short delay batches rapid edits; others see them almost at once
 }
 function pushMap(){
  clearTimeout(shared.timer);
@@ -934,7 +933,6 @@ function keepLocalBackup(){ // the first time the shared map replaces this brows
  try{const raw=localStorage.getItem(STORAGE_KEY);if(raw&&!localStorage.getItem(LOCAL_BACKUP_KEY))localStorage.setItem(LOCAL_BACKUP_KEY,raw);}catch(e){}
 }
 function applySharedMap(v){
- if(edAlphaOn()&&!isRealAdmin()){shared.pending=v;shared.map='live';return;} // keep the private copy on screen while editing
  let next;try{next=validate(v);}catch(e){return;}
  keepLocalBackup();data=next;shared.map='live';
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}catch(e){}
@@ -1822,15 +1820,14 @@ function edMoveSel(){const box=$('ed-sel');if(!box)return;box.innerHTML='';box.h
 (function(){const K='reliquary-ed-cats';let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){}
  const p=document.getElementById('ed-panel');if(!p)return;for(const d of p.querySelectorAll('details[data-ed-cat]'))if(st[d.dataset.edCat]===0)d.open=false;
  p.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details[data-ed-cat]'))return;st[d.dataset.edCat]=d.open?1:0;try{localStorage.setItem(K,JSON.stringify(st));}catch(er){}},true);})(); // folded map editor sections stay folded
-// ---- Editor (Alpha): everyone can turn on the map and sector editors. The administrator's edits are shared as before;
-// anyone else edits a private copy kept in this browser (the shared map is not changed and stops updating while it is
-// on). Turning the editor off goes back to the shared map; the private copy is kept for next time. Export saves it.
+// ---- Editor (Alpha): everyone can turn on the map and sector editors, and every edit is saved to the shared starmap
+// for every visitor (the database rules allow anyone to save the starmap). Edits from other people appear live.
 const ALPHA_KEY='reliquary-editor-alpha',SANDBOX_KEY='reliquary-starmap-sandbox';
 function edAlphaOn(){return document.body.classList.contains('is-editor');}
 function setEdAlpha(on){on=!!on;if(on===edAlphaOn())return;document.body.classList.toggle('is-editor',on);try{localStorage.setItem(ALPHA_KEY,on?'1':'0');}catch(e){}
  if(!isRealAdmin()){
-  if(on){try{const raw=localStorage.getItem(SANDBOX_KEY);if(raw){data=validate(JSON.parse(raw));nebCache.clear();}}catch(e){}for(const k in locks)locks[k]=false;applyLocks();toast('Editor (Alpha) on. Your changes stay in this browser and are not shared with anyone. Use Export to keep a copy.');}
-  else{if(shared.pending){const v=shared.pending;shared.pending=null;applySharedMap(v);}else{try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)data=validate(JSON.parse(raw));}catch(e){}}nebCache.clear();setMode('select');toast('Editor (Alpha) off. Showing the shared map; your copy is kept for next time.');}
+  if(on){try{localStorage.removeItem(SANDBOX_KEY);}catch(e){}if(shared.pending){const v=shared.pending;shared.pending=null;applySharedMap(v);}for(const k in locks)locks[k]=false;applyLocks();toast(Cloud.enabled?'Editor (Alpha) on. Your changes are saved to the shared map and everyone sees them.':'Editor (Alpha) on. Shared storage is not set up, so changes stay in this browser.');}
+  else{nebCache.clear();setMode('select');toast('Editor (Alpha) off.');}
  }
  selected=null;renderPanel();dirty=true;if(typeof SV!=='undefined'&&SV.open){SV.cache.clear();svTools();svInfo();}}
 function setEdOpen(open){
@@ -3043,7 +3040,7 @@ function svWiden(it,s){const HY=svRowsOf(svGridN(s))*SV_CELL/2,HX=svGridN(s)*SV_
 function svInterior(s=svSys()){if(!s)return null;if(s.interior){if(!s.interior.wide)svWiden(s.interior,s);return s.interior;}const gk=s.id+'|'+svGridN(s)+'|'+(s.design==='binary'?'b':'');let g=SV.gen.get(gk);if(!g){g=svGenerate(s);SV.gen.set(gk,g);}return g;}
 function svOwn(){const s=svSys();if(!s)return null;if(!s.interior)s.interior=JSON.parse(JSON.stringify(svInterior(s)));return s.interior;} // the editable copy
 function svCommit(msg){ // admin edits save to the shared starmap (batched)
- if(!isAdmin())return;clearTimeout(SV.saveTimer);SV.saveTimer=setTimeout(()=>{save();dirty=true;},350);if(msg)toast(msg);
+ if(!isAdmin())return;clearTimeout(SV.saveTimer);SV.saveTimer=setTimeout(()=>{save();dirty=true;},150);if(msg)toast(msg);
 }
 function svObj(id){const it=svInterior();return it&&it.objects.find(o=>o.id===id);}
 function svGates(s){const stars=svStars(s);
@@ -3205,6 +3202,7 @@ function svMakeDead(s){if(!SV.open||SV.id!==s.id)svApplyScale(s);const it=JSON.p
  if(SV.open&&SV.id===s.id){SV.cache.clear();SV.bgKey='';SV.tr=null;if(svObj(SV.sel)===null&&SV.sel&&!String(SV.sel).startsWith('gate:')&&SV.sel!=='star'&&SV.sel!=='star2')SV.sel=null;}
  if(SV.open&&SV.id!==s.id)svApplyScale(svSys());svMusicCheck();}
 function svMusicCheck(){if(audio.ready&&audio.musicOn&&!document.hidden&&soundtrack()!==audio.track)startMusic();}
+function svDragShare(){const t=performance.now();if(t-(SV.dragShareT||0)<600)return;SV.dragShareT=t;save();} // while dragging, others see the object move (a save at most every 0.6 s)
 function svStarSaved(s,msg){SV.cache.clear();SV.bgKey='';clearTimeout(SV.starT);SV.starT=setTimeout(()=>{save();},300);dirty=true;if(msg)toast(msg);}
 function svInfo(){svInfo0();svEdMove();}
 function svInfo0(){
@@ -4839,8 +4837,8 @@ function svWire(){
  c.addEventListener('pointerleave',()=>{$('sv-cell').textContent='';$('sv-tip').hidden=true;});
  c.addEventListener('pointermove',e=>{SV.mouse=svWorld(e);if(SV.grid){const [gx,gy]=svWorld(e);$('sv-cell').textContent=Math.abs(gx)<SV_GRID_HALF&&Math.abs(gy)<SV_GRID_HY?svQCell(gx,gy):'';}const d=SV.down;svHazTip(e,!d||!d.moved);if(!d){const [wx,wy]=svWorld(e),hit=SV.placing?null:svHit(wx,wy);c.style.cursor=SV.placing?'crosshair':hit?'pointer':'grab';return;}
   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>4)d.moved=true;if(!d.moved)return;
-  if(d.gate){const [wx,wy]=svWorld(e),s=svSys(),[gx,gy]=svPos(wx+d.gate.ox,wy+d.gate.oy);s.gatePos=s.gatePos||{};s.gatePos[d.gate.lane]=[gx,gy];dirty=true;}
-  else if(d.obj){const [wx,wy]=svWorld(e);if(!svSys().interior){svOwn();d.obj=svObj(d.obj.id);}[d.obj.x,d.obj.y]=svPos(wx+d.ox,wy+d.oy);if(d.obj.type==='planet')SV.cache.delete(d.obj.id);
+  if(d.gate){const [wx,wy]=svWorld(e),s=svSys(),[gx,gy]=svPos(wx+d.gate.ox,wy+d.gate.oy);s.gatePos=s.gatePos||{};s.gatePos[d.gate.lane]=[gx,gy];dirty=true;svDragShare();}
+  else if(d.obj){const [wx,wy]=svWorld(e);if(!svSys().interior){svOwn();d.obj=svObj(d.obj.id);}[d.obj.x,d.obj.y]=svPos(wx+d.ox,wy+d.oy);if(d.obj.type==='planet')SV.cache.delete(d.obj.id);svDragShare();
    }
   else{SV.fly=null;if(SV.follow){SV.follow=null;if(SV.sel==='ship')svSelect(null);}SV.cam.x=d.cam.x-(e.clientX-d.x)/SV.cam.z;SV.cam.y=d.cam.y-(e.clientY-d.y)/SV.cam.z;}});
  const up=e=>{const d=SV.down;SV.down=null;c.style.cursor='grab';if(!d)return;

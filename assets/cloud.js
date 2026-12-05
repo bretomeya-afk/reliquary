@@ -74,9 +74,11 @@ function watchDoc(name,cb,onError){
  },e=>onError&&onError(friendly(e)));}).catch(e=>onError&&onError(friendly(e)));
  return()=>{closed=true;stop();};
 }
+// The starmap is open to Editor (Alpha): anyone may save it (see firestore.rules). Everything else needs the administrator.
+const OPEN_DOCS=['starmap'];
 async function saveDoc(name,value){
  await ready();
- if(!isAdmin())throw Error('Sign in as administrator to share changes.');
+ if(!isAdmin()&&!OPEN_DOCS.includes(name))throw Error('Sign in as administrator to share changes.');
  const json=JSON.stringify(value);if(json===lastJson[name])return false;
  const F=window.firebase,rev=Date.now().toString(36)+Math.random().toString(36).slice(2,7),parts=Math.max(1,Math.ceil(json.length/PART));
  if(parts>40)throw Error('This is too large to share (over 10 million characters).');

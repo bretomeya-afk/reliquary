@@ -6,10 +6,19 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null && request.auth.token.email == 'bretomeya@gmail.com';
     }
-    // Articles and the starmap: everyone can read, only the administrator can change them.
+    // Articles and the starmap: everyone can read, only the administrator can change them, except the starmap
+    // (site/starmap and its overflow parts starmap~1, starmap~2 ...), which anyone using Editor (Alpha) can save.
+    function isStarmapDoc(doc) {
+      return doc == 'starmap' || doc.matches('^starmap~[0-9]{1,2}$');
+    }
     match /site/{doc} {
       allow read: if true;
       allow write: if isAdmin();
+      allow create, update: if isStarmapDoc(doc)
+        && request.resource.data.keys().hasOnly(['json', 'parts', 'rev', 'updatedAt'])
+        && request.resource.data.json is string && request.resource.data.json.size() <= 250000
+        && request.resource.data.rev is string && request.resource.data.rev.size() <= 40;
+      allow delete: if doc.matches('^starmap~[0-9]{1,2}$');
     }
     // Chat: everyone can read it live; only the administrator can post or clear it.
     match /chat/{message} {
