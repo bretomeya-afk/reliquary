@@ -2996,7 +2996,7 @@ function sanitizeInterior(v,oldK){
   else if(o.type==='asteroid'){c.size=Math.round(num(o.size,40,3,800));c.style=SV_ROCK_STYLES[o.style]?o.style:'rocky';c.rot=Math.round(num(o.rot,0,0,359));}
   else if(o.type==='cluster'){c.count=Math.round(num(o.count,60,o.shape==='belt'?SV_BELT_MIN:20,3000));c.spread=Math.round(num(o.spread,800,150,30000));c.style=SV_ROCK_STYLES[o.style]?o.style:'rocky';c.shape=o.shape==='belt'?'belt':'field';c.ecc=num(o.ecc,1,1,4);c.tilt=Math.round(num(o.tilt,0,0,180));c.arc=Math.round(num(o.arc,360,20,360));c.clump=num(o.clump,.3,0,1);c.rsz=num(o.rsz,.35,.1,1.5);c.rot=Math.round(num(o.rot,0,0,359));}
   else if(o.type==='gas'){c.shape=SV_GAS_SHAPES[o.shape]?o.shape:'cloud';c.size=Math.round(num(o.size,4000,300,40000));c.stretch=num(o.stretch,1,1,4);c.rot=Math.round(num(o.rot,0,0,359));c.density=num(o.density,.6,.05,1);c.c1=NEBULA_COLORS[o.c1]?o.c1:'violet';c.c2=NEBULA_COLORS[o.c2]?o.c2:'none';c.c3=NEBULA_COLORS[o.c3]?o.c3:'none';c.hazard=SV_GAS_HAZ[o.hazard]?o.hazard:'none';c.hazLv=Math.round(num(o.hazLv,5,1,9));}
-  else if(o.type==='ship'){c.cls=SV_EX_KINDS[o.cls]?o.cls:'lit';c.kind=SV_EX_KINDS[c.cls].includes(o.kind)?o.kind:SV_EX_DEF[c.cls][0];const [,a,b]=SV_SHIP_CLASS[c.cls];c.len=Math.round(num(o.len,SV_EX_DEF[c.cls][1],a,b));c.rot=Math.round(num(o.rot,0,0,359));c.liv=Math.round(num(o.liv,0,0,6));if(o.cru===false)c.cru=false;}
+  else if(o.type==='ship'){c.cls=SV_EX_KINDS[o.cls]?o.cls:'lit';c.kind=SV_EX_KINDS[c.cls].includes(o.kind)?o.kind:SV_EX_DEF[c.cls][0];const [,a,b]=SV_SHIP_CLASS[c.cls];c.len=Math.round(num(o.len,SV_EX_DEF[c.cls][1],a,b));c.rot=Math.round(num(o.rot,0,0,359));c.liv=Math.round(num(o.liv,0,0,6));if(o.cru===false)c.cru=false;const m=o.mv;if(m&&typeof m==='object'&&[m.x0,m.y0,m.tx,m.ty,m.t0].every(v=>Number.isFinite(+v)))c.mv={x0:Math.round(+m.x0),y0:Math.round(+m.y0),r0:Math.round(num(m.r0,0,0,359)),tx:Math.round(+m.tx),ty:Math.round(+m.ty),t0:Math.round(+m.t0),cru:m.cru?1:0};}
   else if(o.type==='buoy')c.links=Array.isArray(o.links)?o.links.filter(x=>typeof x==='string').slice(0,8).map(x=>x.slice(0,24)):[];
   else{c.style=STATION_STYLES[o.style]?o.style:'ring';c.size=STATION_SIZES[o.size]?o.size:'medium';}
   out.objects.push(c);
@@ -3106,7 +3106,7 @@ function svOpen(id){svGridUI();setTimeout(svMusicCheck,0);
  $('sv').hidden=false;document.body.classList.add('sv-open');$('sv-name').textContent=s.name;svFit();svTools();svInfo();svHint();svCtxUI();
  svCanvas().focus({preventScroll:true});requestAnimationFrame(svFrame);svRemember();
 }
-function svClose(){if(SV.exMv&&Object.keys(SV.exMv).length){SV.exMv={};svCommit();}SV.open=false;setTimeout(svMusicCheck,0);svRemember();svRadioStop(false);$('sv').hidden=true;document.body.classList.remove('sv-open');clearTimeout(SV.saveTimer);if(SV.saveTimer&&isAdmin())save();SV.saveTimer=0;dirty=true;}
+function svClose(){SV.open=false;setTimeout(svMusicCheck,0);svRemember();svRadioStop(false);$('sv').hidden=true;document.body.classList.remove('sv-open');clearTimeout(SV.saveTimer);if(SV.saveTimer&&isAdmin())save();SV.saveTimer=0;dirty=true;}
 // The view never goes past the edge of the grid: all the way out, the whole sector fits the frame between the side
 // panels, and the camera is held so the grid always fills that frame.
 const SV_ZOOM_MIN=.08,SV_ZOOM_MAX=45;
@@ -3245,7 +3245,7 @@ function svInfo0(){
    `<label class="sv-field">Heading: <b data-sv-xv="rot">${o.rot||0}°</b><input type="range" min="0" max="359" value="${o.rot||0}" data-sv-f="shead"></label>`+
    `<label class="sv-field">Livery<select data-sv-f="sliv">${SV_SHIP_LIVERIES.map((c,i)=>`<option value="${i}"${i===(o.liv||0)?' selected':''}>Livery ${i+1}</option>`).join('')}</select></label>`+
    `<label class="sv-check"><input type="checkbox" data-sv-f="scru"${o.cru===false?'':' checked'}> Use cruise engines on long moves</label>`+
-   `<p class="sv-note">Right-click in the system to send this ship there.${SV.exMv&&SV.exMv[o.id]?' <button class="btn" type="button" data-sv-exstop>Stop</button>':''}</p>`;}
+   `<p class="sv-note">Right-click in the system to send this ship there.${o.mv?' <button class="btn" type="button" data-sv-exstop>Stop</button>':''}</p>`;}
  else if(o.type==='buoy'){const n=svBuoyNet(svInterior()).adj.get(o.id)?.size||0;view=row('Connected to',`${n} buoy${n===1?'':'s'}`)+row('Role','Marks a traffic lane');
   edit=`<p class="sv-small">Connected to ${n} buoy${n===1?'':'s'}. Ships follow connected buoys as lanes between stations, planets and gates. Use Link buoys in the admin tools to connect it.</p>${n?'<button class="btn" type="button" data-sv-unlink>Remove its connections</button>':''}`;}
  else{view=row('Design',STATION_STYLES[o.style])+row('Size',STATION_SIZES[o.size][0])+(o.type==='control'?row('Role','Issues gate clearance and controls traffic'):'')+row('On the radio',svRadioName(o,s));
@@ -4238,28 +4238,34 @@ function svShipSize(kind,R=Math.random){const W=SV_KIND_CLASS[kind]||{lit:1};let
 const SV_SHIP_W=Object.entries(SV_SHIP_KINDS).reduce((a,[,v])=>a+v[0],0);
 function svPickShip(){let v=Math.random()*SV_SHIP_W;for(const [k,d] of Object.entries(SV_SHIP_KINDS)){v-=d[0];if(v<=0)return k;}return 'shuttle';}
 // Example ships take move orders: select one, then right-click where it should go (administrator, or Editor (Alpha)).
-// The ship turns toward the spot and flies there on its normal engines. With cruise engines on (the default) and a long
-// enough trip, it charges them, lights them and goes about four times faster, then drops out of cruise to brake.
-// Bigger ships are a little slower and turn more slowly. The new position is saved when it arrives.
-const SV_EX_IMP=32,SV_EX_CRU=130,SV_EX_COL='150,200,255';
-function svExOrder(o,wx,wy){SV.exMv=SV.exMv||{};const m=SV.exMv[o.id]||{v:0,cr:false,chg:0,chg0:1,ign:-1,q:0,t:0};m.tx=clamp(wx,-SV_LIMIT,SV_LIMIT);m.ty=clamp(wy,-SV_LIMY,SV_LIMY);SV.exMv[o.id]=m;svHint();}
-function svExStep(s,dt){const M=SV.exMv;if(!M||!dt)return;const it=svInterior(s),k=Math.sqrt(SV.K||2);
- for(const id in M){const o=it.objects.find(q=>q.id===id&&q.type==='ship'),m=M[id];if(!o){delete M[id];continue;}
-  const dx=m.tx-o.x,dy=m.ty-o.y,d=Math.hypot(dx,dy),sz=clamp(1.15-.45*o.len/900,.7,1.15),vi=SV_EX_IMP*k*sz,vc=SV_EX_CRU*k*sz,cruOK=o.cru!==false;
-  if(d<1.5){o.x=Math.round(m.tx);o.y=Math.round(m.ty);o.rot=Math.round(o.rot||0)%360;delete M[id];svCommit();if(SV.sel===id)svInfo();continue;} // arrived
-  let a=(o.rot||0)*Math.PI/180;const want=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(want-a),Math.cos(want-a)),off=Math.abs(diff);
-  if(m.cr&&(d<vc*1.8||!cruOK))m.cr=false; // drop out of cruise to brake
-  if(m.chg>0&&!cruOK)m.chg=0;
-  if(!m.cr&&m.chg<=0&&cruOK&&d>vc*4&&off<.3){m.chg=m.chg0=SV_CHARGE[0]+Math.random()*(SV_CHARGE[1]-SV_CHARGE[0]);} // long trip: charge the cruise engines
-  if(m.chg>0){m.chg-=dt;if(m.chg<=0){m.chg=0;m.cr=true;m.ign=0;}}
-  if(m.ign>=0&&m.ign<1)m.ign+=dt;
-  let vmax=m.cr?vc:m.chg>0?vi*.5:vi;vmax*=off<Math.PI/2?Math.max(.3,Math.cos(off)):.3;vmax=Math.min(vmax,d*.9+2);
-  const acc=m.cr?vc*.7:vi*.9;m.v+=clamp(vmax-m.v,-acc*2.5*dt,acc*dt);
-  const tr=clamp(1.8-1.4*o.len/900,.45,1.8)*(m.cr?.35:1);a+=clamp(diff,-tr*dt,tr*dt);
-  const near=d<vi*2,mx=near?dx/d:Math.cos(a),my=near?dy/d:Math.sin(a),step=Math.min(m.v*dt,d); // close in: slide onto the spot
-  o.x=clamp(o.x+mx*step,-SV_LIMIT,SV_LIMIT);o.y=clamp(o.y+my*step,-SV_LIMY,SV_LIMY);o.rot=((a*180/Math.PI)%360+360)%360;
-  m.q=clamp(m.v/vi,0,1);m.t+=dt;if(m.t>6){m.t=0;svCommit();}}}
-function svDrawExShip(x,o,px,py,z){const L=o.len/15*z,a=(o.rot||0)*Math.PI/180,m=SV.exMv&&SV.exMv[o.id],c=Math.cos(a),s=Math.sin(a);
+// The order is saved with the ship (start point, heading, target and start time) and shared like any other map edit,
+// so every visitor works out the same position from the clock: the trip is a fixed plan, not a live simulation.
+// The ship turns toward the spot, speeds up on its normal engines and brakes to a stop. With cruise engines on (the
+// default) and a long enough trip, it charges them, lights them and goes about four times faster, then brakes.
+// Bigger ships are a little slower and turn more slowly. On arrival the administrator's browser saves the new spot.
+const SV_EX_IMP=32,SV_EX_CRU=130,SV_EX_COL='150,200,255',SV_EX_CHG=2.5;
+function svExPlan(o,mv){const k=Math.sqrt(SV.K||2),sz=clamp(1.15-.45*o.len/900,.7,1.15),vi=SV_EX_IMP*k*sz,vc=SV_EX_CRU*k*sz,ai=vi*.9,adi=vi*2.25,ac=vc*.7,ad=vc*1.75;
+ const dx=mv.tx-mv.x0,dy=mv.ty-mv.y0,D=Math.hypot(dx,dy),want=D>.5?Math.atan2(dy,dx):mv.r0*Math.PI/180,a0=mv.r0*Math.PI/180,diff=Math.atan2(Math.sin(want-a0),Math.cos(want-a0)),tr=clamp(1.8-1.4*o.len/900,.45,1.8);
+ const seg=[],dmin=vi*vi/(2*ai)+vi*SV_EX_CHG+(vc*vc-vi*vi)/(2*ac)+vc*vc/(2*ad);
+ if(mv.cru&&D>dmin*1.15)seg.push([vi/ai,0,vi,0],[SV_EX_CHG,vi,vi,1],[(vc-vi)/ac,vi,vc,2],[(D-dmin)/vc,vc,vc,2],[vc/ad,vc,0,0]);
+ else{const dt=vi*vi/(2*ai)+vi*vi/(2*adi);if(D>=dt)seg.push([vi/ai,0,vi,0],[(D-dt)/vi,vi,vi,0],[vi/adi,vi,0,0]);else{const vp=Math.sqrt(2*D/(1/ai+1/adi));seg.push([vp/ai,0,vp,0],[vp/adi,vp,0,0]);}}
+ return {D,ux:D>.5?dx/D:0,uy:D>.5?dy/D:0,want,a0,diff,T1:Math.abs(diff)/tr,seg,vi,total:Math.abs(diff)/tr+seg.reduce((a,q)=>a+q[0],0)};}
+function svExPose(o,now){const mv=o.mv,P=svExPlan(o,mv);let e=Math.max(0,(now-mv.t0)/1000);const r={tx:mv.tx,ty:mv.ty,v:0,q:0,cr:false,chg:0,chg0:SV_EX_CHG,ign:-1,done:e>=P.total};
+ if(e<P.T1){r.x=mv.x0;r.y=mv.y0;r.a=P.a0+P.diff*(e/P.T1);r.v=1;r.q=.25;return r;} // turning toward the target
+ e-=P.T1;r.a=P.want;let d=0,tc=-1;
+ for(const [dur,v0,v1,f] of P.seg){if(f===2&&tc<0)tc=0;if(e<=dur){const v=v0+(v1-v0)*(dur?e/dur:1);d+=(v0+v)/2*e;r.v=v;r.q=clamp(v/P.vi,0,1);if(f===1)r.chg=SV_EX_CHG-e;if(f===2){r.cr=true;r.ign=tc+e;}e=-1;break;}
+  d+=(v0+v1)/2*dur;e-=dur;if(f===2)tc+=dur;}
+ if(e>=0||r.done){r.x=mv.tx;r.y=mv.ty;r.v=0;r.q=0;r.cr=false;r.ign=-1;return r;}
+ d=Math.min(d,P.D);r.x=mv.x0+P.ux*d;r.y=mv.y0+P.uy*d;return r;}
+function svExOrder(o,wx,wy){svExStep(svSys());o.mv={x0:Math.round(o.x),y0:Math.round(o.y),r0:Math.round(((o.rot||0)%360+360)%360),tx:Math.round(clamp(wx,-SV_LIMIT,SV_LIMIT)),ty:Math.round(clamp(wy,-SV_LIMY,SV_LIMY)),t0:Date.now(),cru:o.cru===false?0:1};
+ svCommit();svHint();}
+function svExHalt(o){svExStep(svSys());delete o.mv;o.x=Math.round(o.x);o.y=Math.round(o.y);o.rot=Math.round(o.rot||0)%360;if(SV.exPose)delete SV.exPose[o.id];svCommit();}
+function svExStep(s){const it=svInterior(s),now=Date.now();SV.exPose=SV.exPose||{};
+ for(const o of it.objects){if(o.type!=='ship')continue;if(!o.mv){delete SV.exPose[o.id];continue;}const r=svExPose(o,now);
+  o.x=r.x;o.y=r.y;o.rot=((r.a*180/Math.PI)%360+360)%360;
+  if(r.done){delete SV.exPose[o.id];if(isAdmin()&&s.interior){o.x=o.mv.tx;o.y=o.mv.ty;o.rot=Math.round(o.rot)%360;delete o.mv;svCommit();if(SV.sel===o.id)svInfo();}} // arrived: the administrator's browser saves the spot
+  else SV.exPose[o.id]=r;}}
+function svDrawExShip(x,o,px,py,z){const L=o.len/15*z,a=(o.rot||0)*Math.PI/180,m=SV.exPose&&SV.exPose[o.id],c=Math.cos(a),s=Math.sin(a);
  if(m&&SV.sel===o.id){const tx=px+(m.tx-o.x)*z,ty=py+(m.ty-o.y)*z;x.save();x.setLineDash([5,5]);x.strokeStyle='rgba(140,200,255,.55)';x.lineWidth=1;x.beginPath();x.moveTo(px,py);x.lineTo(tx,ty);x.stroke();x.setLineDash([]); // the move order
   x.strokeStyle='rgba(160,215,255,.85)';x.beginPath();x.arc(tx,ty,6,0,Math.PI*2);x.moveTo(tx-10,ty);x.lineTo(tx-3,ty);x.moveTo(tx+3,ty);x.lineTo(tx+10,ty);x.moveTo(tx,ty-10);x.lineTo(tx,ty-3);x.moveTo(tx,ty+3);x.lineTo(tx,ty+10);x.stroke();x.restore();}
  if(L<5){if(m&&m.v>1){const tl=(m.cr?14:5)*(.4+.6*m.q),g=x.createLinearGradient(px,py,px-c*tl,py-s*tl);g.addColorStop(0,`rgba(${SV_EX_COL},.5)`);g.addColorStop(1,`rgba(${SV_EX_COL},0)`);x.strokeStyle=g;x.lineWidth=1.2;x.lineCap='round';x.beginPath();x.moveTo(px,py);x.lineTo(px-c*tl,py-s*tl);x.stroke();}
@@ -4355,7 +4361,7 @@ function svFrame(now){
  if(svApplyScale(s)){SV.cache.clear();SV.tr=null;svClampCam();svTools();}
  const c=svCanvas(),dpr=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
  const x=c.getContext('2d'),t=now/1000,dt=clamp((now-(SV.last||now))/1000,0,.05);SV.last=now;
- if(window.RQ_COVERED){const it=svInterior(s),gates=svGates(s),st=svStars(s);SV.starsNow=st;svSetBeltC(st);svExStep(s,dt);const T=svTrafficStep(s,it,gates,dt);svRadioTick(now,T,s,it,gates);return;} // Articles window open: traffic and radio keep running, drawing pauses
+ if(window.RQ_COVERED){const it=svInterior(s),gates=svGates(s),st=svStars(s);SV.starsNow=st;svSetBeltC(st);svExStep(s);const T=svTrafficStep(s,it,gates,dt);svRadioTick(now,T,s,it,gates);return;} // Articles window open: traffic and radio keep running, drawing pauses
  if(SV.keys&&SV.keys.size){const sp=600/SV.cam.z*dt;let dx=0,dy=0;if(SV.keys.has('w')||SV.keys.has('arrowup'))dy--;if(SV.keys.has('s')||SV.keys.has('arrowdown'))dy++;if(SV.keys.has('a')||SV.keys.has('arrowleft'))dx--;if(SV.keys.has('d')||SV.keys.has('arrowright'))dx++;if(dx||dy){SV.fly=null;if(SV.follow){SV.follow=null;if(SV.sel==='ship')svSelect(null);}}SV.cam.x+=dx*sp;SV.cam.y+=dy*sp;
   if(SV.keys.has('q'))svZoom(1+dt*1.5,w/2,h/2);if(SV.keys.has('e'))svZoom(1/(1+dt*1.5),w/2,h/2);}
  if(SV.fly){const f=SV.fly,k=Math.min(1,(now-(f.t0??(f.t0=now)))/650),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;SV.cam.x=f.a.x+(f.b.x-f.a.x)*e;SV.cam.y=f.a.y+(f.b.y-f.a.y)*e;SV.cam.z=Math.exp(Math.log(f.a.z)+(Math.log(f.b.z)-Math.log(f.a.z))*e);if(k>=1)SV.fly=null;}
@@ -4374,7 +4380,7 @@ function svFrame(now){
  if(it.bg.stars>0){const st=svStarField(s),n=Math.round(st.list.length*it.bg.stars);for(let i=0;i<n;i++){const [a,b,sz,al,tw]=st.list[i],px=((a-SV.cam.x*z*.06)%2048+2048)%2048,py=((b-SV.cam.y*z*.06)%2048+2048)%2048;if(px>w||py>h)continue;/* distant stars drift slowly as you pan */x.fillStyle=`rgba(230,240,255,${al*(.75+.25*Math.sin(t*2+i))})`;x.fillRect(px,py,sz,sz);}}
  for(const o of it.objects)if(o.type==='gas')svDrawGas(x,o,sx(o.x),sy(o.y),z,t,w,h); // gas clouds tint the space behind the star and planets
  // star
- const sc=starColor(s),stars=svStars(s),star=stars[0];SV.starsNow=stars;svSetBeltC(stars);svExStep(s,dt);
+ const sc=starColor(s),stars=svStars(s),star=stars[0];SV.starsNow=stars;svSetBeltC(stars);svExStep(s);
  const unst=svStarUnstable(s); // 0 steady (round) … 1 restless (8-point)
  for(const stI of stars){const sr=stI.r*z,cw=svCorona(stI)*z*SV_CORONA_VIS,spx=sx(stI.x),spy=sy(stI.y),pulse=1+(.025+.05*unst)*(.6*Math.sin(t*(.45+.5*unst)+stI.x/997)+.4*Math.sin(t*(.27+.3*unst)*1.7+1.3));
   if(Math.max(0,Math.hypot(Math.max(0,Math.abs(spx-w/2)-w/2),Math.max(0,Math.abs(spy-h/2)-h/2)))>sr+cw*1.2)continue; // nowhere near the screen
@@ -4808,7 +4814,7 @@ function svWire(){
    }
   else{SV.fly=null;if(SV.follow){SV.follow=null;if(SV.sel==='ship')svSelect(null);}SV.cam.x=d.cam.x-(e.clientX-d.x)/SV.cam.z;SV.cam.y=d.cam.y-(e.clientY-d.y)/SV.cam.z;}});
  const up=e=>{const d=SV.down;SV.down=null;c.style.cursor='grab';if(!d)return;
-  if(d.moved){if(d.gate){svSelect(d.gate.id);save();}else if(d.obj){if(SV.exMv)delete SV.exMv[d.obj.id];svSelect(d.obj.id);svCommit();}return;}
+  if(d.moved){if(d.gate){svSelect(d.gate.id);save();}else if(d.obj){if(d.obj.mv){delete d.obj.mv;d.obj.rot=Math.round(d.obj.rot||0)%360;}svSelect(d.obj.id);svCommit();}return;}
   const [wx,wy]=svWorld(e);if(SV.placing){svAdd(SV.placing,wx,wy);return;}
   if(SV.linkTool&&isAdmin()){const b=d.hit&&svObj(d.hit);
    if(!b||b.type!=='buoy'){SV.linking=null;svSelect(null);svHint();return;}
@@ -4819,7 +4825,7 @@ function svWire(){
   svSelect(d.hit);};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',()=>{SV.down=null;});
  c.addEventListener('contextmenu',e=>{const o=svObj(SV.sel);if(!o||o.type!=='ship')return;e.preventDefault();if(!isAdmin()){toast('Only the administrator or Editor (Alpha) can move example ships.');return;}const [wx,wy]=svWorld(e);svExOrder(o,wx,wy);svInfo();}); // right-click: move the selected example ship
- $('sv').addEventListener('click',e=>{if(e.target.closest('[data-sv-exstop]')&&SV.exMv){const o=svObj(SV.sel);if(o){delete SV.exMv[o.id];svCommit();svInfo();}}});
+ $('sv').addEventListener('click',e=>{if(e.target.closest('[data-sv-exstop]')){const o=svObj(SV.sel);if(o&&o.mv){svExHalt(o);svInfo();}}});
  document.addEventListener('keydown',e=>{if(!SV.open)return;const k=e.key.toLowerCase();
   if(e.target.closest&&e.target.closest('input,select,textarea'))return;
   if(e.target.closest&&e.target.closest('.sv-ctx')){if(k==='escape'){e.preventDefault();e.stopImmediatePropagation();svCtxToggle(false);}return;}
@@ -4881,7 +4887,7 @@ function svWire(){
    svCommit();if(e.type==='input'&&e.target.tagName==='SELECT')svInfo();return;}
   if(o.type==='ship'&&f!=='name'){const v=e.target.value,lab=(k,t)=>{const b=svEdQ(`[data-sv-xv="${k}"]`);if(b)b.textContent=t;};
    if(f==='scls'&&SV_EX_KINDS[v]){o.cls=v;if(!SV_EX_KINDS[v].includes(o.kind))o.kind=SV_EX_DEF[v][0];const [,a,b]=SV_SHIP_CLASS[v];o.len=Math.round(clamp(o.len,a,b));if(o.len===a||o.len===b)o.len=SV_EX_DEF[v][1];svCommit();svInfo();return;}
-   if(f==='skind'&&SV_EX_KINDS[o.cls].includes(v))o.kind=v;else if(f==='slen'){const [,a,b]=SV_SHIP_CLASS[o.cls];o.len=Math.round(clamp(+v,a,b));lab('len',o.len+' m');}else if(f==='shead'){o.rot=Math.round(clamp(+v,0,359));lab('rot',o.rot+'°');}else if(f==='sliv')o.liv=Math.round(clamp(+v,0,6));else if(f==='scru'){if(e.target.checked)delete o.cru;else o.cru=false;svInfo();}
+   if(f==='skind'&&SV_EX_KINDS[o.cls].includes(v))o.kind=v;else if(f==='slen'){const [,a,b]=SV_SHIP_CLASS[o.cls];o.len=Math.round(clamp(+v,a,b));lab('len',o.len+' m');}else if(f==='shead'){o.rot=Math.round(clamp(+v,0,359));lab('rot',o.rot+'°');}else if(f==='sliv')o.liv=Math.round(clamp(+v,0,6));else if(f==='scru'){if(e.target.checked)delete o.cru;else o.cru=false;if(o.mv)svExOrder(o,o.mv.tx,o.mv.ty);svInfo();}
    svCommit();return;}
   if(f==='spin'){if(e.target.value==='')delete o.spin;else o.spin=clamp(Math.round(+e.target.value),0,10);svCommit();return;}
   if(f==='rsz'&&o.type==='cluster'){o.rsz=clamp(+e.target.value/100,.1,1.5);svCommit();const b=svEdQ('[data-sv-rsz]');if(b)b.textContent=Math.round(o.rsz*100)+'%';return;}
